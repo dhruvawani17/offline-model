@@ -8,7 +8,8 @@ import static org.saath.detector.Pressure.*;
 /** Local cues only. Never fetch, expand or log a URL. No network or reputation lookup. */
 public final class LocalSignals {
     private LocalSignals(){}
-    private static final Pattern LINK=Pattern.compile("(?i)(?:https?://|www\\.|upi://pay\\?)[^\\s<>]+");
+    private static final Pattern LINK=Pattern.compile("(?i)(?:https?://|www\\.|upi://pay\\?)[^\\s<>]+"
+            + "|(?<![\\w@/.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:in|com|net|org|info|xyz|top|online|site|app|link|ly|me|cc|io|co|invalid|example)(?:/[^\\s<>]*)?(?![\\w-])");
     private static Pattern words(String s){
         return Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}])(?:"+s+")(?![\\p{L}\\p{M}\\p{N}])");
     }

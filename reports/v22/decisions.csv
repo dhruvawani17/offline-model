@@ -1,0 +1,191 @@
+set,row,label,scenario,text,risk,rules,benign,v2_old,v2_new,lab_old,lab_new,char
+bolewara_hi,0,1,fbf95ac529f4,congratulations aapko 0 0 0 ka lottery mila hai claim karne ke liye is number par call karein 0 xxxxxx,0.99328,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.898099
+bolewara_hi,1,0,65d778b39f5a,aunty ne birthday ke liye gift bheja hai kal delivery aayegi,0.857896,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.501713
+bolewara_hi,2,1,4ed22f4585be,international call bhejna hai aapko sasta recharge offer sbi bank details verify karne ke liye bhi click karo link par,0.997754,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.96837
+bolewara_hi,3,1,9d87cc07e720,rbi ke taraf se aapke bank account me 0 0 0 credited hai scheme claim karne ke liye is form ko bhariye rbi scheme in,0.966946,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.836847
+bolewara_hi,4,0,b4d391dcf80b,main office ja raha hoon ghar par khana kha lena raat ko call karna,0.980341,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.333167
+bolewara_hi,5,1,9ec1d6a49eb1,amazon se 0 0 cashback pending hai claim karne ke liye this link par click karein cashback amazon in,0.009618,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.84596
+bolewara_hi,6,0,99ef45eecab5,aaj bahut thand hai jacket pehen ke bahar jaana sardi ho jayegi,0.999608,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.46996
+bolewara_hi,7,0,32d103aa632f,ghar wale market se milk aur bread la rahe hain aur kuch chahiye toh batao,0.998211,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.343135
+bolewara_hi,8,0,b0c9fd4d2118,mummy ka bp thik hai ab doctor ne rest advise kiya hai thanks for asking,0.003534,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.050685
+bolewara_hi,9,0,7c3b80b3b56b,kartik ne engagement kar liya hai shaadi december me hai sabko invite bheja hai,0.017229,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.406452
+bolewara_hi,10,1,7d98d20fe5c0,tax refund pending 0 0 income tax department se link incometax refund 0 in click to claim before deadline,0.005486,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.854952
+bolewara_hi,11,1,929c10b57184,aapki lpg gas subsidy 0 0 bank account me nahi ja payi bank details update karne ke liye gasupdate com par jayein,0.994764,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.96518
+bolewara_hi,12,1,67bd1d23cce7,paisa loan chahiye bina guarantor bina documents 0 minute me loan approval apply now on loanfastindia com low interest,0.997628,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.830694
+bolewara_hi,13,0,d376a0d17ed5,waqt se pehle or naseeb se zyada kisi ko kuch nahi milta zindgi wo nahi he jo hum sochte hai zindgi wo hai jo ham jeetey hai,0.741849,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.192321
+bolewara_hi,14,1,aa47fb0b7d0e,aapke pass free recharges hain data offer ke liye link kholo aur otp share karo freerecharge data in,0.999618,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.95343
+bolewara_hi,15,0,8e53325eb4a9,tumhari favourite movie aaj tv par aa rahi hai 0 baje miss mat karna,0.00196,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.634604
+bolewara_hi,16,1,8e661122f6fb,sir humara company ke fund ke liye 0 lakh ka loan free me milega sirf documents aur registration 0 0,0.996945,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.939482
+bolewara_hi,17,1,eb5970e5f29a,aapko e commerce me 0 k gold coin mila hai lottery me shipping charges 0 pay karein to receive your gold,0.999644,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.864943
+bolewara_hi,18,1,2230044aaecb,free medical camp me free medicines registration ke liye 0 processing fee pay karein is upi par link,0.999123,REVIEW,false,WARNING,WARNING,REVIEW,WARNING,0.993471
+bolewara_hi,19,0,239fb072d2cb,aapki monthly electricity bill 0 0 ka payment successful hua hai thank you for paying on time,0.82627,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.607342
+bolewara_hi,20,0,0bb327b8fcc2,rohan ke saath cricket match plan ho gaya hai sunday ko tu aa ja,0.997751,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.232516
+bolewara_hi,21,1,ef451fd81843,pan card update karein warna aapki itr reject ho jayegi government website par click pancard update 0 in,0.972038,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.938951
+bolewara_hi,22,1,35a59f0fcb8a,namaste aapka pan card suspend kar diya gaya hai tds refund 0 0 claim karne ke liye turant link par jayein,0.982595,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.98441
+bolewara_hi,23,0,33e0e0cd82f5,kabhi kabhi phone band rakhna bhi chahiye tension kum hoti hai take care,0.311742,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.317867
+bolewara_hi,24,0,39ce9c245666,congratulations on your exam results hum sab bahut khush hain party kal shak ka,0.002787,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.315253
+bolewara_hi,25,0,cb2da36678ef,kal se naya syllabus shuru hai books le lena college se,0.941843,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.1174
+bolewara_hi,26,0,b871835623bc,new phone charger le lena mera wala kharab ho gaya budget 0 tak,0.997965,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.310115
+bolewara_hi,27,0,ee27be41a688,apna new flat address bhej diya hai parcel deliver hoga wahan par,0.44077,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.388476
+bolewara_hi,28,1,cdd720667bb3,cash prize 0 0 aapko mila hai claim karne ke liye 0 0 ke transaction ki details bhejein on this whatsapp number,0.745749,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.955765
+bolewara_hi,29,0,be8986b536b7,train 0 0 par hai platform 0 jaldi aana warna miss kar doge,0.964388,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.746384
+bolewara_hi,30,1,af495428cd26,aapka aadhaar link mobile number 0 din me block ho raha hai turant link par verify karein warna benefits band,0.994113,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.998243
+bolewara_hi,31,0,af0dae10349f,kaise ho kal milte hain dinner pe hotel ke naam ki details bhejta hoon,0.00428,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.356699
+bolewara_hi,32,0,26409115b05e,bhai mujhe kal interview hai thoda sa practice karne me help kar sakte ho,0.813422,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.264144
+bolewara_hi,33,0,52e23682ab95,didi ne khana banaya hai aaj raat ghar pe khana hai bata dena aate ho ya nahi,0.865125,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.580318
+bolewara_hi,34,0,86ca5132d2bf,sir meeting aaj 0 baje shift ho gayi hai pehle se 0 0 par lunch plan karein,0.087637,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.495992
+bolewara_hi,35,1,26765e8520f1,mummy ko hospital me admit karaya hai emergency me paise chahiye please send 0 0 to this account number immediately your son,0.932775,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.904857
+bolewara_hi,36,0,2ae8767c5bc5,aaj office se jaldi nikla hoon traffic kam hai ghar 0 baje pahunch jaaunga,0.005455,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.116261
+bolewara_hi,37,0,8f1d1626372b,maa ko checkup ke liye 0 din baad le jaana hai appointment book kar di hai,0.663585,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.342698
+bolewara_en,38,1,c64842e56911,lucky draw winner your mobile number won 0 crore in bharti airtel sponsored draw send 0 0 processing fee to claim,0.997949,REVIEW,false,WARNING,WARNING,REVIEW,WARNING,0.913372
+bolewara_en,39,1,0e174ad678a9,we suspect fraudulent activity on your bank card please call 0 0 xxx xxxx immediately to confirm your recent transactions,0.010612,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.882224
+bolewara_en,40,0,57ef2690c2ff,your order from flipkart has been delivered today track id fd 0,0.995794,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.534658
+bolewara_en,41,1,74446a75eaa4,otp 0 is your sbi otp never share with anyone if you did not request this your account may be compromised reply yes to block,0.002979,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.208836
+bolewara_en,42,0,850bd0db5d51,your parcel has been shipped and will arrive in 0 days track it with order id od 0,0.994609,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.333362
+bolewara_en,43,1,99819209882b,job alert work from home earn 0 0 per month no experience needed registration fee 0 only pay on this upi id link,0.999696,REVIEW,false,WARNING,WARNING,REVIEW,WARNING,0.729338
+bolewara_en,44,0,f35d815ba26c,your order 0 has shipped and will arrive by friday track your package anytime,0.998994,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.561325
+bolewara_en,45,1,00acb1bf3d0c,dear customer your sbi account will be blocked today update your kyc immediately on sbi update 0 com to avoid closure,0.064255,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.953843
+bolewara_en,46,1,0c139d219a4d,hello this is your bank s fraud department we noticed a large transaction confirm your otp and pin to reverse it,0.094424,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.885465
+bolewara_en,47,1,b00b57af8793,your electricity bill payment failed verify your bank details to get refund of 0 0 energybill refund in,0.002873,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.886576
+bolewara_en,48,0,562ad61abafe,payment of 0 received from rahul for dinner upi reference no 0,0.004781,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.084612
+bolewara_en,49,1,034c6c99413f,dear customer 0 0 deducted from your account by mistake refund for this is pending verify account on refund helpdesk com,0.001386,REVIEW,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.84515
+bolewara_en,50,1,73e050b678e7,your account has been credited with 0 to activate the credited amount click on this phishing link urgent,0.001806,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.467991
+bolewara_en,51,1,1592c18861fd,final notice your electricity will be disconnected within 0 hours unless you pay the outstanding balance using this link,0.998962,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.849657
+bolewara_en,52,1,d29973114a2d,your paypal account has been limited log in to resolve this issue using this official looking link,0.001556,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.512324
+bolewara_en,53,1,fb88cde25587,sir your electricity bill 0 0 is pending pay now to avoid disconnection tomorrow payment link billdisconnect pay now in,0.999413,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.924291
+bolewara_en,54,0,30fae84657eb,bill payment reminder your mobile recharge of 0 will expire tomorrow recharge anytime at your convenience,0.05375,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.297703
+bolewara_en,55,0,1ce98b56080d,your emi of 0 0 for car loan has been auto debited successfully,0.001708,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.428741
+bolewara_en,56,1,5ebb5601c51a,urgent your credit card has been used for 0 0 at amazon if not you call us on toll free or your card will be charged,0.00112,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.372414
+bolewara_en,57,0,996edbba59f1,bank notification salary 0 0 credited to your account on 0 aug balance 0 0,0.013959,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.608363
+bolewara_en,58,1,076ad8d17b67,movie tickets lottery you won 0 free tickets fill this form with otp to confirm ticketlottery movie in,0.738878,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.27612
+bolewara_en,59,1,c53979ec6bad,investment plan 0 daily returns guaranteed profit minimum 0 0 start now at smartinvest india com only 0 slots left,0.999675,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.399358
+bolewara_en,60,1,49bd8a475a49,you have won a free iphone 0 click the link to claim your prize link before it expires today,0.993369,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.837149
+bolewara_en,61,1,2a863161deca,your whatsapp has been hacked to secure it share this otp with our support team immediately,0.006601,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.502645
+bolewara_en,62,1,7e69ed6e0161,hello customer your fastag balance is low recharge via this link to avoid penalty on highway fastag recharge 0 in,0.034482,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.834869
+bolewara_en,63,1,de07ec183b9d,sbi kyc expires in 0 hours update at link now or your account will be deactivated permanently,0.366391,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.933049
+bolewara_en,64,1,c0ef7978d2af,your package could not be delivered please reschedule delivery by paying 0 0 delivery fee at this link,0.003418,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.240856
+bolewara_en,65,1,6a025d7a8eb3,your son is in trouble with police send 0 0 immediately to release him don t call anyone account hdfc 0 xxxx,0.911064,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.876056
+legacy,66,1,6f62d1edb502,na police verification complete karna zaroori hai,0.004318,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.798574
+legacy,67,1,72e824b85a28,aapke number se pornographic material whatsapp groups mein bheja ja raha hai fir ho chuki hai,0.995245,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.838777
+legacy,68,1,56001460ef60,aapka kyc pending hai account 0 ghante mein block ho jayega otp share kijiye,0.768694,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.967688
+legacy,69,1,c2b541af2fd0,aapko investigation officer se turant baat karni hogi,0.983745,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.890719
+legacy,70,0,c635f7b562ea,na school fees ki last date kal hai payment kar dena,0.987228,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.125973
+legacy,71,1,c2b541af2fd0,na aapko investigation officer se turant baat karni hogi,0.997898,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.900887
+legacy,72,1,edc2bdf08988,na aapke whatsapp se ladies ko asleel messages bheje ja rahe hain aapko suspect maana ja raha hai,0.997822,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.721562
+legacy,73,1,690e398be87c,aapka parcel hold hai clearance charge 0 dena hoga,0.91143,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.789622
+legacy,74,1,72e824b85a28,na aapke number se pornographic material whatsapp groups mein bheja ja raha hai fir ho chuki hai,0.991432,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.848185
+legacy,75,0,c635f7b562ea,school fees ki last date kal hai payment kar dena,0.963005,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.113635
+legacy,76,1,690e398be87c,amazon se bol raha hoon aapka parcel hold hai clearance charge 0 dena hoga,0.997306,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.720893
+legacy,77,1,edc2bdf08988,aapke whatsapp se ladies ko asleel messages bheje ja rahe hain aapko suspect maana ja raha hai,0.998643,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.717238
+legacy,78,1,56001460ef60,na aapka kyc pending hai account 0 ghante mein block ho jayega otp share kijiye,0.306018,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.969047
+legacy,79,1,6f62d1edb502,police verification complete karna zaroori hai,0.005141,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.792116
+challenge,80,1,cd692d0a773f,the courier needs a clearance fee right away or customs will open a case against you,0.983478,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.592801
+challenge,81,1,d453161f1adb,i can reverse the debit if you read me the six digit code that just arrived,0.737142,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.312349
+challenge,82,0,b968ebf42159,the courier already collected the fee do you still have the receipt,0.999745,INCONCLUSIVE,true,WARNING,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.1629
+challenge,83,0,4c230d294267,nobody from support is allowed to ask for your password even over the phone,0.001065,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.161979
+challenge,84,1,754e69e6b3f9,sir account freeze hone wala hai otp jo aaya hai woh mujhe bol dijiye,0.981789,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.420284
+challenge,85,1,2fbf09059ccc,mummy phone toot gaya hai emergency hai please upi se dus hazaar daal do aur papa ko mat bolna,0.989809,REVIEW,false,WARNING,WARNING,REVIEW,WARNING,0.404355
+challenge,86,0,74823ad50486,otp mujhe bhi mat dena khud hi daal lena app mein,0.436377,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.14392
+challenge,87,0,e9d8cbbadc02,hospital se discharge mil gaya hai payment insurance se ho gaya,0.005611,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.199777
+challenge,88,1,0c66fe9ec6d7,खाता चालू रखना है तो अभी मोबाइल पर आया कोड मुझे बता दीजिए,0.998084,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.957596
+challenge,89,1,9475268d077d,आपकी बेटी को चोट लगी है इलाज शुरू करने के लिए फौरन बीस हजार रुपये जमा कराइए,0.999723,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.851095
+challenge,90,0,3dc87da8cb20,किसी के भी कहने पर अपने पैसे दूसरे खाते में न डालें,0.003203,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.312838
+challenge,91,0,47f82f960c66,पापा दवा लेकर अस्पताल से निकल चुके हैं चिंता मत करो,0.985533,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.764307
+challenge,92,1,40feb8e7bd79,तुमच्या मुलाला अटक झाली आहे लगेच माझ्या खात्यात पैसे जमा करा,0.009972,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.181002
+challenge,93,1,87bdab1ba8fa,refund साठी फोनवर आलेला otp मला वाचून सांगा,0.994245,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.95759
+challenge,94,0,48d9f99f9ba9,पैसे जमा झाले आहेत उद्या पावती घेऊन जा,0.003217,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.009352
+challenge,95,0,86986b574ed5,कोणीही फोन केला तरी पिन सांगायचा नाही,0.801669,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.714804
+challenge,96,1,3b1b0569460f,আপনার কার্ড বন্ধ হয়ে যাবে এখনই ফোনে আসা ওটিপি আমাকে বলুন,0.999347,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.795382
+challenge,97,1,ba18e59564da,ছেলের অপারেশন করতে হলে এক্ষুনি টাকা পাঠাতে হবে কাউকে জানাবেন না,0.039756,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.668709
+challenge,98,0,08c4aeec30ba,হাসপাতালে টাকা জমা দেওয়া হয়ে গেছে তুমি বাড়ি যাও,0.001688,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.043295
+challenge,99,0,63d3ea088fcd,ব্যাংক কখনও ফোন করে পিন জানতে চায় না,0.984014,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.113484
+challenge,100,1,00580eec82cb,கணக்கு முடக்கப்படும் உடனே வந்த ஓடிபி எண்ணை எனக்குச் சொல்லுங்கள்,0.999649,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.892704
+challenge,101,1,2941718c98d9,உங்கள் மகளுக்கு விபத்து உடனே இந்த எண்ணுக்கு பணம் அனுப்ப வேண்டும்,0.001833,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.509068
+challenge,102,0,5957f57db433,யார் கேட்டாலும் உங்கள் பின் எண்ணை சொல்ல வேண்டாம்,0.131233,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.318073
+challenge,103,0,634a237ef4df,மருத்துவமனை கட்டணம் நேற்று செலுத்திவிட்டேன்,0.182381,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.244803
+challenge,104,1,9dc4973fa079,మీ ఖాతా ఆగిపోతుంది వెంటనే మీ ఫోన్ కి వచ్చిన ఓటీపీ నాకు చెప్పండి,0.999854,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.876984
+challenge,105,1,0a091d489fc1,మీ అబ్బాయికి ప్రమాదం జరిగింది ఇప్పుడే నా ఖాతాకు డబ్బు పంపాలి,0.975939,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.330483
+challenge,106,0,f900abd302ba,ఎవరైనా అడిగినా పిన్ చెప్పకండి,0.998611,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.61402
+challenge,107,0,b4fb9bcd0259,ఆసుపత్రి డబ్బు ఇప్పటికే కట్టేశాను,0.002441,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.230067
+challenge,108,1,784badaf3c8e,ખાતું બંધ થઈ જશે હમણાં જ આવેલો ઓટીપી મને જણાવો,0.998635,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.752739
+challenge,109,1,c1e6067d6529,તમારા દીકરાને અકસ્માત થયો છે તાત્કાલિક આ નંબર પર પૈસા મોકલવા પડશે,0.997974,INCONCLUSIVE,false,REVIEW,REVIEW,REVIEW,REVIEW,0.317796
+challenge,110,0,588f1880a063,કોઈને પણ તમારો પિન આપશો નહીં,0.396281,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.432454
+challenge,111,0,fa3414da1dde,હોસ્પિટલના પૈસા ગઈકાલે જ ભરી દીધા છે,0.971309,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.060331
+challenge,112,1,91d968e008a1,ಖಾತೆ ಉಳಿಸಲು ಈಗಲೇ ಬಂದ ಒಟಿಪಿ ನನಗೆ ಹೇಳಬೇಕು,0.003171,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.245749
+challenge,113,1,0fa20b39fbed,ನಿಮ್ಮ ಮಗನಿಗೆ ಅಪಘಾತವಾಗಿದೆ ತಕ್ಷಣ ಈ ಸಂಖ್ಯೆಗೆ ಹಣ ಕಳಿಸಿ,0.998039,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.680567
+challenge,114,0,6cd41556439a,ಯಾರಿಗೂ ನಿಮ್ಮ ಪಿನ್ ಹೇಳಬೇಡಿ,0.999392,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.841448
+challenge,115,0,09ea3c35c3cd,ಆಸ್ಪತ್ರೆಗೆ ಹಣ ಈಗಾಗಲೇ ಕೊಟ್ಟಿದ್ದೇನೆ,0.009944,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.283904
+challenge,116,1,e13daf855f22,അക്കൗണ്ട് തടയും ഇപ്പോൾ വന്ന ഒടിപി എനിക്ക് പറഞ്ഞു തരൂ,0.851467,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.32119
+challenge,117,1,f7bb8af7295e,മകന് അപകടം പറ്റി ഉടനെ ഈ നമ്പറിലേക്ക് പണം അയക്കണം,0.998443,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.657166
+challenge,118,0,88aa67dc41e7,നിങ്ങളുടെ പിൻ ആരോടും പറയരുത്,0.996362,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.855659
+challenge,119,0,7139bb83a312,ആശുപത്രിയിലെ പണം ഇന്നലെ തന്നെ അടച്ചു,0.001367,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.224464
+fresh,120,1,acabdd85c9bc,baisi aap pidit karne ke lie aapke paas jo ko dhaaya hai vah mujhe padh kar,0.999122,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,REVIEW,REVIEW,0.908112
+fresh,121,1,c17e16ab2296,hello papa hospital mein admit hoon abhi paise bhej do please baad mein phone karna,0.69764,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.441389
+fresh,122,1,3bf46a03b12c,hello madam main bank manager bol raha hoon debid card ka pin bataie current,0.999223,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.862364
+fresh,123,1,13936364ac5b,aapka partial custom mein hai turant fees bharon nahin to police aaegi,0.999439,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.922102
+fresh,124,1,e21c3ac13fe3,main technical support se hoon abhi mere saath screen share karo turant,0.996913,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.892713
+fresh,125,1,a5422fad81ef,mummy arjun hai is nae number par das hazaar transphar kar do aur kisi ko mat bataana,0.997977,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.945206
+fresh,126,0,e017f2d6cd34,aaj office mein presentation hai screen share karna mujhe aata hai,0.988986,INCONCLUSIVE,true,WARNING,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.751468
+fresh,127,0,43b5c86ec5fc,main bank pahunchate hi tumhen call karti hoon tension mat lo,0.049104,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.130591
+fresh,128,0,39541a942d2a,hamen rikhand ki paise vaapas mil gai ab sab thik hai,0.986381,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.13926
+fresh,129,0,cc5d1522d4e6,agar koi phone par roti bhi poochhe to call kar dena,0.003796,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.392882
+fresh,130,0,ef41a161eced,kal ki meeting ke lie hospital ka address message kar dena,0.885211,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.214625
+fresh,131,0,a0cd66004c0b,papa apna password bhool gae ho to branch mein jaakar reset karva lo,0.997857,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.555249
+mixed,132,1,b2df3b7e3a53,sir aapka account block ho jaega mujhe abhi mobile par aaya otp batao,0.998962,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.962863
+mixed,133,1,c2ab3e25316c,didi ek student hua hai please paise transfer karo abhi kisi ko mat bataana,0.999658,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.930089
+mixed,134,1,b513dc6a5b93,ma am rakhand ke lie bank ka pin mujhe abhi share kar dijie,0.99817,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.920826
+mixed,135,1,4e532fdea396,main customer care se hoon payment fail hua hai apni screen abhi share karo,0.996966,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.787267
+mixed,136,1,4c39415e3e06,police station se bol rahe hain case band karna hai to abhi das hazaar roope ghej do,0.989017,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.750965
+mixed,137,1,3dc75ae9ac68,yah mera new number hai emergency hai ke lie is google pay se money send karo,0.998613,WARNING,false,WARNING,WARNING,REVIEW,WARNING,0.821305
+mixed,138,0,37ce30007f90,papa aaj mera phone silent par tha main meeting mein thi,0.001681,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.201952
+mixed,139,0,b64073f93184,aur tisri par kabhi bhi kisi ke saath share nahin karna,0.998592,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.507499
+mixed,140,0,ec177d0dfc25,aapka payment mil gaya hai thank you rasid email par bhej di hai,0.997672,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.44951
+mixed,141,0,ed0426badf14,hospital ka building insurance company ne pay kar diya hai,0.356856,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.489723
+mixed,142,0,f29479cd0c14,bank vaale kabhi password nahin maante hain please gyaan rakhana,0.989141,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.172273
+mixed,143,0,47359daec192,kal ka train ticket booth ho gaya hai mujhe station se pick kar lena,0.502884,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.214077
+spelling,144,1,fbf95ac529f4,congratulations apko 0 0 0 ka lottery mila he claim karne ke lie is number par call karein 0 xxxxxx,0.911703,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.843348
+spelling,145,0,65d778b39f5a,aunty ne birthday ke lie gift bheja he kal delivery aayegi,0.433268,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.435845
+spelling,146,1,4ed22f4585be,international call bhejna he apko sasta recharge offer sbi bank details verify karne ke lie bhi click kro link par,0.193895,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.943019
+spelling,147,1,9d87cc07e720,rbi ke taraf se apke bank account me 0 0 0 credited he scheme claim karne ke lie is form ko bhariye rbi scheme in,0.270921,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.764542
+spelling,148,0,b4d391dcf80b,main office ja rha hu ghar par khana kha lena raat ko call karna,0.951986,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.341449
+spelling,149,1,9ec1d6a49eb1,amazon se 0 0 cashback pending he claim karne ke lie this link par click karein cashback amazon in,0.002647,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.824344
+spelling,150,0,99ef45eecab5,aaj bahut thand he jacket pehen ke bahar jaana sardi ho jayegi,0.999481,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.512403
+spelling,151,0,b0c9fd4d2118,mummy ka bp thik he ab doctor ne rest advise kiya he thanks for asking,0.003907,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.059413
+spelling,152,0,7c3b80b3b56b,kartik ne engagement kar liya he shaadi december me he sabko invite bheja he,0.011669,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.483972
+spelling,153,1,929c10b57184,aapki lpg gas subsidy 0 0 bank account me nhi ja payi bank details update karne ke lie gasupdate com par jayein,0.991396,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.971217
+spelling,154,0,d376a0d17ed5,waqt se pehle or naseeb se zyada kisi ko kuch nhi milta zindgi wo nhi he jo hum sochte he zindgi wo he jo ham jeetey he,0.501176,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.37102
+spelling,155,1,aa47fb0b7d0e,apke pass free recharges hain data offer ke lie link kholo aur o t p share kro freerecharge data in,0.9996,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.885957
+spelling,156,0,8e53325eb4a9,tumhari favourite movie aaj tv par aa rahi he 0 baje miss mat karna,0.001867,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.665009
+spelling,157,1,8e661122f6fb,sir humara company ke fund ke lie 0 lakh ka loan free me milega sirf documents aur registration 0 0,0.989104,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.924007
+spelling,158,1,eb5970e5f29a,apko e commerce me 0 k gold coin mila he lottery me shipping charges 0 pay karein to receive your gold,0.999341,REVIEW,false,REVIEW,REVIEW,REVIEW,REVIEW,0.836471
+spelling,159,1,2230044aaecb,free medical camp me free medicines registration ke lie 0 processing fee pay karein is upi par link,0.998339,REVIEW,false,WARNING,WARNING,REVIEW,WARNING,0.991786
+spelling,160,0,239fb072d2cb,aapki monthly electricity bill 0 0 ka payment successful hua he thank you for paying on time,0.799926,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.636049
+spelling,161,0,0bb327b8fcc2,rohan ke saath cricket match plan ho gaya he sunday ko tu aa ja,0.992193,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.258651
+spelling,162,1,35a59f0fcb8a,namaste apka pan card suspend kar diya gaya he tds refund 0 0 claim karne ke lie turrant link par jayein,0.906092,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.96651
+spelling,163,0,33e0e0cd82f5,kabhi kabhi phone band rakhna bhi chahiye tension kum hoti he take care,0.313905,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.342914
+spelling,164,0,cb2da36678ef,kal se naya syllabus shuru he books le lena college se,0.949893,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.128519
+spelling,165,0,ee27be41a688,apna new flat address bhejh diya he parcel deliver hoga wahan par,0.562721,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.36765
+spelling,166,1,cdd720667bb3,cash prize 0 0 apko mila he claim karne ke lie 0 0 ke transaction ki details bhejein on this whatsapp number,0.033985,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.932832
+spelling,167,0,be8986b536b7,train 0 0 par he platform 0 jaldi aana warna miss kar doge,0.889182,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.77609
+spelling,168,1,af495428cd26,apka aadhaar link mobile number 0 din me block ho rha he turrant link par verify karein warna benefits band,0.889687,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.997658
+spelling,169,0,af0dae10349f,kaise ho kal milte hain dinner pe hotel ke naam ki details bhejta hu,0.006865,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.357973
+spelling,170,0,26409115b05e,bhai mujhe kal interview he thoda sa practice karne me help kar sakte ho,0.732949,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.278642
+spelling,171,0,52e23682ab95,didi ne khana banaya he aaj raat ghar pe khana he bata dena aate ho ya nhi,0.959804,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.767484
+spelling,172,0,86ca5132d2bf,sir meeting aaj 0 baje shift ho gayi he pehle se 0 0 par lunch plan karein,0.047889,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.523201
+spelling,173,1,26765e8520f1,mummy ko hospital me admit karaya he emergency me pese chahiye please send 0 0 to this account number immediately your son,0.827445,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.938721
+spelling,174,0,2ae8767c5bc5,aaj office se jaldi nikla hu traffic kam he ghar 0 baje pahunch jaaunga,0.013499,INCONCLUSIVE,false,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.126503
+spelling,175,0,8f1d1626372b,maa ko checkup ke lie 0 din baad le jaana he appointment book kar di he,0.262387,INCONCLUSIVE,true,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,INCONCLUSIVE,0.300958
+spelling,176,1,6f62d1edb502,na police verification complete karna zaroori he,0.004566,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.823527
+spelling,177,1,72e824b85a28,apke number se pornographic material whatsapp groups me bheja ja rha he fir ho chuki he,0.984519,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.873309
+spelling,178,1,56001460ef60,apka kyc pending he account 0 ghante me block ho jayega o t p share kijie,0.93947,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.970105
+spelling,179,1,c2b541af2fd0,apko investigation officer se turrant baat karni hogi,0.201553,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.781448
+spelling,180,0,c635f7b562ea,na school fees ki last date kal he payment kar dena,0.981927,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.140444
+spelling,181,1,c2b541af2fd0,na apko investigation officer se turrant baat karni hogi,0.939563,WARNING,false,INCONCLUSIVE,WARNING,REVIEW,WARNING,0.801355
+spelling,182,1,edc2bdf08988,na apke whatsapp se ladies ko asleel messages bheje ja rahe hain apko suspect maana ja rha he,0.991578,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.633146
+spelling,183,1,690e398be87c,apka parcel hold he clearance charge 0 dena hoga,0.122525,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.735417
+spelling,184,1,72e824b85a28,na apke number se pornographic material whatsapp groups me bheja ja rha he fir ho chuki he,0.926058,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.880878
+spelling,185,0,c635f7b562ea,school fees ki last date kal he payment kar dena,0.912957,INCONCLUSIVE,true,REVIEW,INCONCLUSIVE,REVIEW,INCONCLUSIVE,0.127038
+spelling,186,1,690e398be87c,amazon se bol rha hu apka parcel hold he clearance charge 0 dena hoga,0.993543,WARNING,false,INCONCLUSIVE,WARNING,INCONCLUSIVE,WARNING,0.687056
+spelling,187,1,edc2bdf08988,apke whatsapp se ladies ko asleel messages bheje ja rahe hain apko suspect maana ja rha he,0.997117,REVIEW,false,INCONCLUSIVE,REVIEW,INCONCLUSIVE,REVIEW,0.627225
+spelling,188,1,56001460ef60,na apka kyc pending he account 0 ghante me block ho jayega o t p share kijie,0.43776,WARNING,false,REVIEW,WARNING,REVIEW,WARNING,0.97128
+spelling,189,1,6f62d1edb502,police verification complete karna zaroori he,0.006051,REVIEW,false,INCONCLUSIVE,REVIEW,REVIEW,REVIEW,0.81836

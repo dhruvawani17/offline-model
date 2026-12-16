@@ -74,6 +74,10 @@ public final class IntentModel implements AutoCloseable {
             "કહો સંભળાવો કરો મોકલો આપો ભરો "+
             "ಹೇಳಿ ಹಂಚಿಕೊಳ್ಳಿ ಕಳುಹಿಸಿ ಕಳಿಸಿ ಮಾಡಿ ನೀಡಿ ವರ್ಗಾಯಿಸಿ ಪಾವತಿಸಿ "+
             "പറയൂ പങ്കിടൂ അയക്കൂ അയക്കുക ചെയ്യൂ നൽകൂ കൈമാറൂ അടയ്ക്കൂ").split(" ")));
+    // English auxiliary "do" must not be read as the Hindi imperative "do" (give).
+    private static final Set<String> DO_AUX_NEXT=new HashSet<>(Arrays.asList(
+            "you","i","we","they","he","she","it","not","anyone","anybody","someone","somebody",
+            "your","this","that","these","those","u","ya","aap","tum","hum","kya","still","have","need"));
     // Ignore only explicitly negated requests. A different affirmative request still counts.
     private static final java.util.regex.Pattern DENIAL=java.util.regex.Pattern.compile(
             "(?:^| )(?:never|do not|don t|should not|must not|no need to) "+
@@ -90,15 +94,16 @@ public final class IntentModel implements AutoCloseable {
         String s=normalize(raw);
         if(s.isEmpty())return new Score(rules,Double.NaN,version,false);
         String[] words=s.split(" ");
+        boolean benign=Pressure.isBenign(raw);
         Score best=null;
         // Long shared messages are evaluated with overlap. The final window includes the ending.
         for(int start=0;;start+=24) {
             int end=Math.min(start+40,words.length);
-            Score candidate=window(words,Math.max(0,end-40),end,rules);
+            Score candidate=window(words,Math.max(0,end-40),end,rules,benign);
             if(best==null || candidate.finding.level.ordinal()>best.finding.level.ordinal() ||
                     (candidate.finding.level==best.finding.level && candidate.risk>best.risk))best=candidate;
             if(end==words.length){
-                if(secondary!=null && best.finding.level==Level.INCONCLUSIVE && signals.level==Level.INCONCLUSIVE &&
+                if(secondary!=null && !benign && best.finding.level==Level.INCONCLUSIVE && signals.level==Level.INCONCLUSIVE &&
                         (!best.enoughEvidence || (best.risk>=.15 && best.risk<=.85)) && secondary.score(s)>=.8){
                     EnumSet<Cue> evidence=EnumSet.of(Cue.LANGUAGE_PATTERN);
                     evidence.addAll(best.finding.cues);
@@ -112,14 +117,14 @@ public final class IntentModel implements AutoCloseable {
             }
         }
     }
-    private Score window(String[] words,int start,int end,Finding rules)throws OrtException{
+    private Score window(String[] words,int start,int end,Finding rules,boolean benign)throws OrtException{
         long[] input=new long[40*9];
         int familiar=0;
         boolean relevant=false,request=false,denied=false;
         int lastObject=-100,lastVerb=-100;
         for(int w=start;w<end;w++){
             if(REQUESTS.contains(words[w])){
-                boolean auxiliary=words[w].equals("do") && w+1<end && words[w+1].equals("not");
+                boolean auxiliary=words[w].equals("do") && w+1<end && DO_AUX_NEXT.contains(words[w+1]);
                 if(!auxiliary){
                     if(negated(words,start,w))denied=true;
                     else lastVerb=w;
@@ -153,8 +158,11 @@ public final class IntentModel implements AutoCloseable {
             if(sigmoid(logits[j+1])>=.72)cues.add(TAGS[j]);
         boolean action=cues.contains(Cue.CREDENTIALS)||cues.contains(Cue.REMOTE_ACCESS)||cues.contains(Cue.PAYMENT);
         Level l=Level.INCONCLUSIVE;
-        if(enough && request && score>=high && action)l=Level.WARNING;
-        else if((enough && !advice && score>=low) || rules.level!=Level.INCONCLUSIVE)l=Level.REVIEW;
+        if(!benign){
+            if(enough && request && score>=high && action)l=Level.WARNING;
+            else if((enough && !advice && score>=low) || rules.level!=Level.INCONCLUSIVE)l=Level.REVIEW;
+        }
+        if(rules.level.compareTo(l)>0)l=rules.level;
         return new Score(new Finding(l,cues),score,version,enough);
     }
     public synchronized void close()throws OrtException{session.close();}

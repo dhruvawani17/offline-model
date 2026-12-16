@@ -9,19 +9,22 @@ public class CharacterTest {
         try(IntentModel engine=new IntentModel(null,args[0]+"/",true)){
             List<String> vectors=Files.readAllLines(v.resolve("audit_input.tsv"));
             List<String> scores=Files.readAllLines(Path.of("reports/v21/decisions.csv"));
+            Path policy=Path.of(args.length>2?args[2]:"reports/v22/policy.tsv");
+            List<String> expected=Files.readAllLines(policy);
+            if(expected.size()!=vectors.size()+1)throw new AssertionError("Policy snapshot rows: "+expected.size());
             double max=0;
             for(int i=0;i<vectors.size();i++){
                 String[] input=vectors.get(i).split("\t"),col=scores.get(i+1).split(",");
-                double expected=Double.parseDouble(col[13]);
-                double p=m.score(IntentModel.normalize(input[1]));
-                max=Math.max(max,Math.abs(p-expected));
+                String[] p=expected.get(i+1).split("\t");
+                if(Integer.parseInt(p[0])!=i)throw new AssertionError("Policy row order "+i);
+                double charExpected=Double.parseDouble(col[13]);
+                double pchar=m.score(IntentModel.normalize(input[1]));
+                max=Math.max(max,Math.abs(pchar-charExpected));
                 var actual=engine.inspect(input[1]);
-                boolean add=(!Boolean.parseBoolean(col[11]) || (actual.risk>=.15 && actual.risk<=.85)) && expected>=.8;
-                String label=col[12].equals("INCONCLUSIVE") && add?"REVIEW":col[12];
-                if(!actual.finding.level.name().equals(label))throw new AssertionError("Decision "+i);
+                if(!actual.finding.level.name().equals(p[3]))throw new AssertionError("Stage 22 decision "+i+": "+actual.finding.level+" != "+p[3]);
             }
             if(max>.00001)throw new AssertionError(max);
-            System.out.printf(Locale.ROOT,"Text parity %d, max score difference %.9f%n",vectors.size(),max);
+            System.out.printf(Locale.ROOT,"Text parity %d, max score difference %.9f, Stage 22 policy decisions checked%n",vectors.size(),max);
             for(String mode:new String[]{"hi","hi-en","mr","bn","ta","te","kn","ml","gu","all-auto"}){
                 int alerts=0,n=0;
                 for(String row:Files.readAllLines(v.getParent().resolve("final-eval-"+mode+".tsv"))){
