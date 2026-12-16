@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Saath • Family practice</title>
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.5 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#123f37;background:#f4f5ef;--dark:#104f45;--line:#d7e1d9;--dim:#48675f}
+body,h1,h2,h3,p{margin:0}
+body{padding:0 5vw 32px}
+main,header,footer{max-width:1020px;margin:auto}
+header,nav,.row,.person,.logo,.actions,.scenes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-size:1.6rem;font-weight:750;letter-spacing:-1px;gap:8px}
+.logo svg{width:41px;height:40px}
+button,select{font:inherit;font-size:.95rem;font-weight:650;cursor:pointer;border:1px solid #b3c9bf;background:white;color:var(--dark);border-radius:14px;min-height:48px;padding:12px 16px;transition:background .15s}
+select{padding:8px}
+button:hover,select:hover{background:#e8f6e9}
+:focus-visible{outline:4px solid #bd580f;outline-offset:3px}
+.big{background:var(--dark);color:#fff;border-color:var(--dark)}
+.big:hover{background:#083d34}
+.badge,.label{font-size:.78rem;font-weight:750;letter-spacing:.04em}
+.badge{background:#ffedc4;color:#754310;border:1px solid #efd6a0;padding:5px 10px;border-radius:16px;letter-spacing:0}
+.label{display:block;text-transform:uppercase;color:var(--dim)}
+h1{font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.038em;line-height:1.2;margin:26px 0 9px}
+:lang(hi),:lang(mr){letter-spacing:normal;line-height:1.55}
+p,li{color:var(--dim)}
+.scenes{gap:8px;margin:20px 0}
+.scenes button{border-radius:30px;min-height:44px;padding:9px 16px;font-size:.9rem;background:transparent}
+.scenes [aria-pressed=true]{background:#d4eadd;border-color:#2c6c58}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+article{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,28px);box-shadow:0 8px 30px #143b3206}
+.person{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px;flex-wrap:nowrap}
+.person strong{font-size:1.15rem}
+.avatar{width:48px;height:48px;flex:none;border-radius:50%;background:#d6eddf;display:grid;place-items:center;font-weight:750;font-size:1.25rem}
+#child .avatar{background:#e6e4fc;color:#514d87}
+h2{font-size:1.42rem;line-height:1.3;letter-spacing:-.022em;margin:0 0 9px}
+.sub{font-size:.9rem}
+.stack{display:grid;gap:10px;margin-top:20px}
+.note{margin:0 0 19px;padding:14px 16px;border-radius:16px;color:#714411;background:#fff3d9;font-weight:550}
+.mint{background:#e7f5ef;color:#184f43}
+.danger{background:#fce9de;color:#863b24}
+.wait{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:340px;margin:25px auto}
+.wait svg{width:140px;height:110px;margin-bottom:18px}
+.actions{margin:18px 0;gap:10px}
+.actions button{flex:1 1 210px}
+.help{color:#8c331f;border-color:#dda795;background:#fff9f6}
+footer{font-size:.85rem;color:var(--dim)}
+dialog{border:0;border-radius:22px;width:min(92vw,460px);color:inherit;padding:26px}
+dialog::backdrop{background:#09272199}
+dialog button{margin-top:20px;width:100%}
+ol{padding-left:1.35em;margin:8px 0 0}
+li+li{margin-top:10px}
+[hidden]{display:none}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{gap:10px;padding:15px 0}nav{gap:8px}.actions button{flex-basis:145px}.wait{margin:10px auto}.wait svg{height:68px}.scenes button{padding:7px 11px}.logo{font-size:1.3rem}button{padding:10px}.scenes{margin:15px 0}h1{margin-top:18px}.row{gap:6px}}
+@media(max-width:760px) and (min-height:560px){
+  .actions{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:#f4f5ef;box-shadow:0 -10px 12px #f4f5ef}
+  article,button{scroll-margin-bottom:150px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="row"><div class="logo"><svg viewBox="0 0 48 48" fill="none" stroke-width="6"><rect x="5" y="9" width="23" height="30" rx="12" stroke="#166052" transform="rotate(32 17 24)"/><rect x="20" y="9" width="23" height="30" rx="12" stroke="#51a27b" transform="rotate(32 31 24)"/></svg>Saath</div><span class="badge" id="badge"></span></div>
+<nav><select id="language" aria-label="Language / भाषा"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="reset"></button></nav>
+</header>
+<main>
+<h1 id="heading"></h1><p id="intro"></p>
+<div class="scenes" id="scenes"></div>
+<div class="grid">
+<article id="parent" tabindex="-1"></article>
+<article id="child" tabindex="-1"></article>
+</div>
+<div class="actions" id="actions"></div>
+</main>
+<footer id="footer"></footer>
+<dialog id="detail" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="explain"></div><button class="big" id="close"></button></dialog>
+<script>
+'use strict';
+const words = {
+en:{
+badge:'Practice only', reset:'Start over',heading:'Check with family before you pay.',
+intro:'Take turns as Mum and Isha on this screen. No real calls, messages or payments.',
+scenes:['Hospital','Police pressure','New number'],
+claims:['A caller says Isha is in hospital and demands ₹25,000 now.','Someone claiming to be a police officer wants money to release Isha and says to keep it secret.','A message from an unfamiliar number says Isha lost her phone and needs money.'],
+questions:['Someone wants money for your hospital care. Did you ask for this?','Someone wants money for your release. Did you ask for this?','Someone is asking for money from a new number. Is that your request?'],
+parent:'Mum',child:'Isha',pRole:'Received a demand',cRole:'Linked family phone',
+stop:'End the call. Pause the payment.',advice:'Stop screen sharing. Don’t send money or share a PIN or OTP.',ask:'Ask Isha privately',call:'Call a saved number',idle:'Isha’s turn comes next',idleText:'Choose “Ask Isha privately” on Mum’s side to practise a check-in. No location or microphone needed.',
+pending:'No answer yet',wait:'Call a number you already know. You don’t need to wait.',timeout:'Try no reply',offline:'Try no internet',incoming:'Mum wants to check',detail:'Choose your own answer. No reply approves a payment.',
+replies:['I didn’t ask for money','Please call me','I need help'],result:'Isha’s linked phone replied',denied:'Don’t pay the caller. Tell Isha about the request using her saved number.',callback:'Use the number saved before this request. Verify the story and recipient separately.',help:'If there is immediate danger, call 112 now. Ask a trusted person nearby to help. Don’t pay the caller.',
+unknown:'Still unconfirmed',expired:'There was no reply. Silence tells you nothing about Isha’s safety.',disconnected:'The check couldn’t be sent. Try a saved number if voice service works.',fallback:'Try another trusted person. Find the institution’s official number yourself.',answered:'Practice reply sent',end:'This reply cannot prove who called, whether anyone is safe or who should be paid.',closed:'Practice check closed',again:'Start over to practise another response.',backup:'Try a backup contact',
+emergency:'Immediate danger · 112',paid:'Already paid?',close:'Understood',footer:'Simulation for India. Both roles run on this device. Nothing is sent or saved by the demo. In a real emergency, use your phone to call 112.',
+callSteps:['End the original call. Call Isha using a number you knew before the request. Ignore numbers the caller supplies.','If her phone might be lost or compromised, call a second trusted person on their saved number.','Find the hospital or police station number independently. A familiar voice alone is insufficient.'],
+emergencySteps:['For immediate danger in India, call 112 from your phone now. This exercise cannot place a call.','Do not wait for a family reply. Tell the operator what you know and what is unconfirmed.'],
+paidSteps:['Contact your bank immediately through its official app or the number on your card. Report the transfer.','Call 1930 immediately in India. Complete the report at cybercrime.gov.in.','Keep the transaction ID, time and messages. Never share a PIN or OTP.'],
+lost:'If Isha may have lost her phone, call another trusted person first. A reply could come from whoever has the phone.'
+},
+hi:{
+badge:'केवल अभ्यास',reset:'फिर से शुरू करें',heading:'पैसे भेजने से पहले परिवार से पूछें।',intro:'इस स्क्रीन पर बारी-बारी से माँ और ईशा बनें। कोई असली कॉल, संदेश या भुगतान नहीं होगा।',
+scenes:['अस्पताल','पुलिस का दबाव','नया नंबर'],claims:['फ़ोन पर किसी ने कहा कि ईशा अस्पताल में है और अभी ₹25,000 माँगे।','कोई खुद को पुलिसकर्मी बताकर ईशा को छोड़ने के लिए पैसे माँग रहा है। वह कह रहा है कि किसी को न बताएँ।','अनजान नंबर से संदेश आया है कि ईशा का फ़ोन खो गया है और उसे पैसे चाहिए।'],
+questions:['कोई तुम्हारे इलाज के लिए पैसे माँग रहा है। क्या तुमने पैसे माँगे हैं?','कोई तुम्हें छुड़ाने के लिए पैसे माँग रहा है। क्या तुमने पैसे माँगे हैं?','नए नंबर से पैसे माँगे गए हैं। क्या यह तुम्हारा संदेश है?'],
+parent:'माँ',child:'ईशा',pRole:'इनसे पैसे माँगे गए',cRole:'परिवार से जुड़ा फ़ोन',stop:'कॉल काटें। पैसे न भेजें।',advice:'स्क्रीन शेयर करना बंद करें। पैसे, पिन या ओटीपी किसी को न दें।',ask:'ईशा से अलग से पूछें',call:'पहले से सेव नंबर पर कॉल करें',idle:'अब ईशा की बारी आएगी',idleText:'अभ्यास के लिए माँ की तरफ़ से “ईशा से अलग से पूछें” चुनें। लोकेशन या माइक की ज़रूरत नहीं है।',
+pending:'अभी जवाब नहीं आया',wait:'पहले से परिचित नंबर पर कॉल करें। इंतज़ार ज़रूरी नहीं है।',timeout:'अगर जवाब न आए',offline:'अगर इंटरनेट न हो',incoming:'माँ पूछ रही हैं',detail:'अपना जवाब खुद चुनें। कोई भी जवाब पैसे भेजने की मंज़ूरी नहीं देता।',replies:['मैंने पैसे नहीं माँगे','मुझे कॉल करें','मुझे मदद चाहिए'],result:'ईशा के जुड़े फ़ोन से जवाब आया',denied:'कॉलर को पैसे न भेजें। ईशा के पुराने नंबर पर कॉल करके उसे बताएँ।',callback:'पहले से सेव नंबर पर कॉल करें। घटना और पैसे पाने वाले की अलग से जाँच करें।',help:'तुरंत खतरा हो तो अभी 112 पर कॉल करें। पास के किसी भरोसेमंद व्यक्ति की मदद लें। कॉलर को पैसे न भेजें।',
+unknown:'अभी पुष्टि नहीं हुई',expired:'जवाब नहीं आया। इससे ईशा की सुरक्षा का पता नहीं चलता।',disconnected:'संदेश नहीं गया। फ़ोन नेटवर्क हो तो सेव नंबर पर कॉल करें।',fallback:'किसी और भरोसेमंद व्यक्ति से पूछें। संस्था का आधिकारिक नंबर खुद ढूँढें।',answered:'अभ्यास का जवाब भेजा गया',end:'इस जवाब से कॉलर की पहचान, किसी की सुरक्षा या किसे पैसे देने हैं, इसकी पुष्टि नहीं होती।',closed:'अभ्यास समाप्त',again:'दूसरा जवाब आज़माने के लिए फिर से शुरू करें।',backup:'दूसरे भरोसेमंद व्यक्ति से पूछें',
+emergency:'तुरंत खतरा · 112',paid:'पैसे भेज दिए?',close:'समझ गए',footer:'भारत के लिए अभ्यास। दोनों भूमिकाएँ इसी डिवाइस पर हैं। यह अभ्यास कुछ भेजता या सेव नहीं करता। असली आपात स्थिति में अपने फ़ोन से 112 पर कॉल करें।',
+callSteps:['पहली कॉल काटें। ईशा के पहले से परिचित नंबर पर कॉल करें। कॉलर का दिया नंबर न मिलाएँ।','अगर ईशा का फ़ोन खो गया हो या किसी और के पास हो तो दूसरे भरोसेमंद व्यक्ति के सेव नंबर पर कॉल करें।','अस्पताल या पुलिस स्टेशन का नंबर खुद ढूँढें। सिर्फ़ आवाज़ पहचानना काफ़ी नहीं है।'],
+emergencySteps:['भारत में तुरंत खतरा हो तो अपने फ़ोन से अभी 112 पर कॉल करें। इस अभ्यास से कॉल नहीं होती।','जवाब का इंतज़ार न करें। जो पता है और जिसकी पुष्टि नहीं हुई है, दोनों बातें बताएँ।'],
+paidSteps:['बैंक के आधिकारिक ऐप या कार्ड पर दिए नंबर से तुरंत बैंक को लेनदेन की सूचना दें।','भारत में तुरंत 1930 पर कॉल करें। cybercrime.gov.in पर शिकायत पूरी करें।','लेनदेन का आईडी, समय और संदेश संभालें। पिन या ओटीपी न बताएँ।'],lost:'ईशा का फ़ोन खोया हो सकता है तो पहले किसी और भरोसेमंद व्यक्ति से पूछें। फ़ोन जिसके पास है वह जवाब दे सकता है।'
+},
+mr:{
+badge:'फक्त सराव',reset:'पुन्हा सुरू करा',heading:'पैसे पाठवण्यापूर्वी घरच्यांना विचारा.',intro:'या स्क्रीनवर आळीपाळीने आई आणि ईशाची भूमिका घ्या. प्रत्यक्ष कॉल, संदेश किंवा व्यवहार होणार नाही.',
+scenes:['रुग्णालय','पोलिसांचा दबाव','नवीन नंबर'],claims:['फोनवर कोणीतरी ईशा रुग्णालयात आहे असे सांगून लगेच ₹25,000 मागितले आहेत.','पोलीस असल्याचे सांगून कोणीतरी ईशाला सोडण्यासाठी पैसे मागत आहे. कुणालाही सांगू नका असे म्हणत आहे.','अनोळखी नंबरवरून संदेश आला आहे की ईशाचा फोन हरवला आहे आणि तिला पैसे हवे आहेत.'],
+questions:['तुझ्या उपचारांसाठी कोणीतरी पैसे मागत आहे. तू पैसे मागितलेस का?','तुला सोडवण्यासाठी कोणीतरी पैसे मागत आहे. तू पैसे मागितलेस का?','नवीन नंबरवरून पैसे मागितले आहेत. हा तुझा संदेश आहे का?'],
+parent:'आई',child:'ईशा',pRole:'यांच्याकडे पैसे मागितले',cRole:'कुटुंबाशी जोडलेला फोन',stop:'कॉल बंद करा. पैसे पाठवू नका.',advice:'स्क्रीन शेअर करणे थांबवा. कोणालाही पैसे, पिन किंवा ओटीपी देऊ नका.',ask:'ईशाला वेगळे विचारा',call:'आधी सेव्ह केलेल्या नंबरवर कॉल करा',idle:'आता ईशाची पाळी येईल',idleText:'सरावासाठी आईच्या बाजूने “ईशाला वेगळे विचारा” निवडा. लोकेशन किंवा माइकची गरज नाही.',
+pending:'अजून उत्तर आलेले नाही',wait:'आधीपासून माहीत असलेल्या नंबरवर कॉल करा. वाट पाहण्याची गरज नाही.',timeout:'उत्तर आले नाही तर',offline:'इंटरनेट नसेल तर',incoming:'आई विचारत आहे',detail:'स्वतः उत्तर निवडा. कोणतेही उत्तर पैसे पाठवण्याची परवानगी देत नाही.',replies:['मी पैसे मागितले नाहीत','मला कॉल करा','मला मदत हवी आहे'],result:'ईशाच्या जोडलेल्या फोनवरून उत्तर आले',denied:'कॉल करणाऱ्याला पैसे पाठवू नका. ईशाच्या जुन्या नंबरवर कॉल करून तिला सांगा.',callback:'आधी सेव्ह केलेल्या नंबरवर कॉल करा. घटना आणि पैसे कोणाला मिळणार हे स्वतंत्रपणे तपासा.',help:'तातडीचा धोका असल्यास लगेच 112 वर कॉल करा. जवळच्या विश्वासू व्यक्तीची मदत घ्या. कॉल करणाऱ्याला पैसे पाठवू नका.',
+unknown:'अजून खात्री झालेली नाही',expired:'उत्तर आलेले नाही. यावरून ईशा सुरक्षित आहे की नाही हे कळत नाही.',disconnected:'संदेश गेला नाही. फोनला नेटवर्क असल्यास सेव्ह केलेल्या नंबरवर कॉल करा.',fallback:'दुसऱ्या विश्वासू व्यक्तीला विचारा. संस्थेचा अधिकृत नंबर स्वतः शोधा.',answered:'सरावाचे उत्तर पाठवले',end:'या उत्तरावरून कॉल कोणी केला, कोणी सुरक्षित आहे का किंवा पैसे कोणाला द्यायचे हे ठरत नाही.',closed:'सराव संपला',again:'दुसरे उत्तर देऊन पाहण्यासाठी पुन्हा सुरू करा.',backup:'दुसऱ्या विश्वासू व्यक्तीला विचारा',
+emergency:'तातडीचा धोका · 112',paid:'पैसे पाठवले आहेत?',close:'समजले',footer:'भारतातील कुटुंबांसाठी सराव. दोन्ही भूमिका याच साधनावर आहेत. या सरावात काहीही पाठवले किंवा साठवले जात नाही. खऱ्या आपत्कालीन परिस्थितीत तुमच्या फोनवरून 112 वर कॉल करा.',
+callSteps:['पहिला कॉल बंद करा. ईशाच्या आधीपासून माहीत असलेल्या नंबरवर कॉल करा. कॉल करणाऱ्याने दिलेला नंबर वापरू नका.','ईशाचा फोन हरवला असेल किंवा दुसऱ्याच्या हातात असेल तर दुसऱ्या विश्वासू व्यक्तीच्या सेव्ह केलेल्या नंबरवर कॉल करा.','रुग्णालयाचा किंवा पोलीस ठाण्याचा नंबर स्वतः शोधा. फक्त आवाज ओळखणे पुरेसे नाही.'],
+emergencySteps:['भारतात तातडीचा धोका असल्यास तुमच्या फोनवरून लगेच 112 वर कॉल करा. या सरावातून कॉल करता येत नाही.','उत्तराची वाट पाहू नका. काय माहीत आहे आणि कशाची खात्री झालेली नाही ते सांगा.'],
+paidSteps:['बँकेच्या अधिकृत ॲपमधून किंवा कार्डवरील नंबरवरून लगेच बँकेला व्यवहाराची माहिती द्या.','भारतात त्वरित 1930 वर कॉल करा. cybercrime.gov.in वर तक्रार पूर्ण करा.','व्यवहाराचा आयडी, वेळ आणि संदेश जपून ठेवा. पिन किंवा ओटीपी सांगू नका.'],lost:'ईशाचा फोन हरवला असण्याची शक्यता असेल तर आधी दुसऱ्या विश्वासू व्यक्तीला विचारा. फोन ज्याच्याकडे आहे ती व्यक्ती उत्तर देऊ शकते.'
+}};
+const $ = id => document.getElementById(id);
+let scene = 0, state = 'ready';
+const art = '<svg viewBox="0 0 150 110" aria-hidden="true"><circle cx="75" cy="55" r="52" fill="#edf5eb"/><g fill="white" stroke="#24685a" stroke-width="3"><rect x="18" y="17" width="46" height="76" rx="10" transform="rotate(-10 41 55)"/><rect x="86" y="17" width="46" height="76" rx="10" transform="rotate(10 109 55)"/></g><g fill="#92cfb0"><circle cx="40" cy="45" r="8"/><circle cx="110" cy="45" r="8"/><path d="M28 67q8-20 26-5zM96 62q18-15 26 5z"/></g><circle cx="75" cy="54" r="19" fill="#13574d"/><g fill="white"><circle cx="67" cy="54" r="2.2"/><circle cx="75" cy="54" r="2.2"/><circle cx="83" cy="54" r="2.2"/></g></svg>';
+const button = (id, label, cls='') => '<button class="'+cls+'" data-action="'+id+'">'+label+'</button>';
+const person = (name,role) => '<div class="person"><span class="avatar" aria-hidden="true">'+name[0]+'</span><div><span class="label">'+role+'</span><strong>'+name+'</strong></div></div>';
+const note = (msg, cls='') => '<div class="note '+cls+'">'+msg+'</div>';
+const body = (heading, msg) => '<h2>'+heading+'</h2><p>'+msg+'</p>';
+const stack = items => '<div class="stack">'+items+'</div>';
+function render(focus){
+  const lang = $('language').value, w = words[lang];
+  document.documentElement.lang = lang;
+  for(const field of ['badge','reset','heading','intro','footer','close']) $(field).textContent = w[field];
+  $('scenes').innerHTML = w.scenes.map((s,i)=>'<button data-action="scene'+i+'" aria-pressed="'+(i===scene)+'">'+s+'</button>').join('');
+  let p = person(w.parent,w.pRole), c = person(w.child,w.cRole);
+  const backup = button('backup',w.backup,'big');
+  const help = button('emergency',w.emergency,'help');
+  const again = button('again',w.reset);
+  const lost = scene === 2;
+  if(state === 'ready'){
+    p += note(w.claims[scene]) + body(w.stop,w.advice);
+    if(lost) p += '<p style="margin-top:10px">'+w.lost+'</p>';
+    p += stack(lost ? backup+button('ask',w.ask) : button('ask',w.ask,'big')+button('call',w.call));
+    c += '<div class="wait">'+art+body(w.idle,w.idleText)+'</div>';
+  }else if(state === 'waiting'){
+    p += body(w.pending,lost?w.lost:w.wait)+stack((lost?backup:button('call',w.call,'big'))+button('noReply',w.timeout)+button('offline',w.offline));
+    c += body(w.incoming,w.questions[scene])+stack(w.replies.map((s,i)=>button('reply'+i,s,i===0?'big':i===2?'help':'')).join(''))+'<p class="sub" style="margin-top:15px">'+w.detail+'</p>';
+  }else{
+    if(state === 'noReply' || state === 'offline'){
+      p += body(w.unknown,state==='noReply'?w.expired:w.disconnected)+'<p style="margin-top:10px">'+w.fallback+'</p>'+stack(backup+again);
+      c += body(w.closed,w.again);
+    }else{
+      const r = Number(state.slice(-1));
+      p += note(w.result+'<br><strong>“'+w.replies[r]+'”</strong>',r===2?'danger':'mint');
+      p += '<p>'+(lost && r!==2 ? w.advice : [w.denied,w.callback,w.help][r])+'</p>';
+      if(lost) p += '<p style="margin-top:10px">'+w.lost+'</p>';
+      p += '<p class="sub" style="margin-top:10px">'+w.end+'</p>';
+      p += stack((r===2?help:'')+(lost?backup:button('call',w.call,'big'))+again);
+      c += body(w.answered,w.again);
+    }
+  }
+  $('parent').innerHTML = p;
+  $('child').innerHTML = c;
+  $('actions').innerHTML = help+button('paid',w.paid);
+  if(focus){
+    $(focus).focus({preventScroll:true});
+    $(focus).scrollIntoView({block:'nearest'});
+  }
+}
+function explain(action){
+  const w = words[$('language').value];
+  $('dialogTitle').textContent = w[action];
+  const steps = action==='backup' ? w.callSteps.slice(1) : w[action+'Steps'];
+  $('explain').innerHTML = '<ol>'+steps.map(step=>'<li>'+step+'</li>').join('')+'</ol>';
+  $('detail').showModal();
+}
+$('language').onchange = () => render();
+$('close').onclick = () => $('detail').close();
+$('reset').onclick = () => { state = 'ready'; render('parent'); };
+document.querySelector('main').addEventListener('click',event=>{
+  const action = event.target.closest('button')?.dataset.action;
+  if(!action) return;
+  if(['call','backup','emergency','paid'].includes(action)) return explain(action);
+  if(action.startsWith('scene')){
+    scene = Number(action.slice(-1));
+    state = 'ready';
+    render();
+    document.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    return;
+  }
+  if(action==='ask') state='waiting';
+  else if(action==='again') state='ready';
+  else if(state==='waiting') state=action;
+  render(state==='waiting'?'child':'parent');
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+model,examples,maximum_score_delta,p95_ms,secondary_runs,extra_reviews
+lite,190,0.000000000,0.732,126,54
+core,190,0.000000000,3.663,126,72
+pro,190,0.000000000,86.148,126,51

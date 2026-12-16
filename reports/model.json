@@ -1,0 +1,13 @@
+{
+  "version": "2.0-dev",
+  "temperature": 1.2826810732329788,
+  "warning": 0.935,
+  "review": 0.45,
+  "parity": {
+    "float_max_abs_logit": 6.67572021484375e-06,
+    "int8_mean_abs_risk": 0.0002761458163149655,
+    "int8_p99_abs_risk": 0.005702950060367584,
+    "int8_agreement": 0.9986577181208054
+  },
+  "bytes": 579428
+}

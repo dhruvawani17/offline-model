@@ -1,0 +1,11 @@
+Text parity 190, max score difference 0.000000495
+hi,12,3
+hi-en,12,1
+mr,12,0
+bn,12,0
+ta,12,0
+te,12,1
+kn,12,0
+ml,12,0
+gu,12,0
+all-auto,108,6

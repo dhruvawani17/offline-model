@@ -1,0 +1,48 @@
+# Saath · Offline Android scam checks
+
+[Saath Lab 2.1 results and installation](V21.md) cover the separate second-stage experiment. The instructions below describe the original V2 build.
+
+**Evaluation build.** This app can miss scams and interrupt ordinary conversations. Its ability to identify real scam calls is unmeasured. [Results and limitations](RESULTS.md) include false alerts, missed requests, speech error rates and sample counts.
+
+## Try it
+
+1. Install [the debug APK](out/saath-test-arm64.apk) on an ARM64 Android 8+ test phone. The main app requests only microphone permission, which is optional. It works without a network connection.
+2. For Indian speech, copy a matching file from [the signed pack directory](out/packs) onto the device. Under **Automatic · multilingual** choose **Import offline pack**. Import activates it. Change the selection for a different language. The app never fetches packs. Automatic mode uses bundled Whisper and performed substantially worse on Indian speech.
+3. Choose local audio, share text or audio to Saath, or record a sample with consent. The clip check covers the first 24 seconds. Type or paste up to 8,192 characters including links. No link is opened.
+4. A high warning or a request for review is a reason to pause and verify independently. Inconclusive includes poor audio, missing evidence and unsupported phrasing. It never establishes that a person, link or payment is safe.
+
+| Speech | Pack |
+|---|---|
+| Hindi and English mixed | [hi-en](out/packs/hi-en.saath) |
+| Hindi | [hi](out/packs/hi.saath) |
+| Marathi | [mr](out/packs/mr.saath) |
+| Bengali | [bn](out/packs/bn.saath) |
+| Gujarati | [gu](out/packs/gu.saath) |
+| Tamil | [ta](out/packs/ta.saath) |
+| Telugu | [te](out/packs/te.saath) |
+| Kannada | [kn](out/packs/kn.saath) |
+| Malayalam | [ml](out/packs/ml.saath) |
+| English and experimental automatic mode | Included |
+
+The interface is English. Native and English-mixed text was represented in training. Only Hinglish has a dedicated code-switching speech pack. Mixed-language speech for the other languages and Indian English across accents need separate testing. There is no validated language. Pack payloads are below 250 MB each. The trained detector itself is about 0.58 MB plus vocabulary. Speech models and the full APK are much larger.
+
+## What runs locally
+
+- The detector accepts speech, text, or a consented host PCM stream. It transcribes with Whisper Base, an IndicConformer pack or Hinglish Swift. On inconclusive automatic non-English speech it may run Whisper translation locally and use legacy rules for a review. That can add substantial latency.
+- A trained compact transformer scores risky intent and seven tactics. Additional checks look for concrete requests, remote support, job fees, off-platform contact, risky links and deceptive collection requests. The policy uses language-specific words and cannot generalize to arbitrary speech. See [training details](ml/README.md).
+- [Android SDK](out/saath-sdk.zip) and [integration instructions](SDK.md) cover host audio, text, first-party login domains, and payment prompts. The host must supply its own authorized data. Saath cannot read other apps' messages, intercept third-party calls, monitor Chrome, inspect bank accounts or block transactions. [Android audio capture rules](https://developer.android.com/media/platform/sharing-audio-input) apply.
+- The standalone app has no internet permission, account, analytics or saved conversation history. The selected language and imported models persist. Temporary audio and transcripts occupy memory. Immediate erasure cannot be guaranteed. A keyboard, document provider, source app or SDK host has its own privacy boundary.
+- No speaker authentication, verified family check, location tracking or video detection is present. An experimental acoustic diagnostic remains in the SDK for evaluation only. The unrelated HTML practice exercise and family drill are separate from this app.
+
+## Build and verify
+
+Use JDK 17, Android SDK 35 and Build Tools 35.0.0. Set ANDROID_HOME or configure local.properties. The initial build uses public dependencies. The shipped detector weights, vocabulary and pack verification key are in detector/src/main/assets.
+
+```sh
+python3 tools/fetch.py
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+python3 tools/package.py
+(cd out && shasum -a 256 -c SHA256SUMS)
+```
+
+After caching dependencies the Gradle build can run with `--offline`. Large binaries and development keys are excluded from Git. The test APK is debug signed. Keep it out of production. Check third-party license terms before distribution. Model credits and license texts are bundled in the assets. See [test reproduction and the field audit](ml/README.md), [machine-readable results](reports/evaluation.json) and [the previous evaluation](V1-RESULTS.md).

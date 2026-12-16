@@ -1,0 +1,59 @@
+{
+  "raw_rows": 10000,
+  "raw": {
+    "distinct": 743,
+    "conflicts": 0
+  },
+  "normalized": {
+    "distinct": 743,
+    "conflicts": 0
+  },
+  "body": {
+    "distinct": 41,
+    "conflicts": 0
+  },
+  "test": {
+    "sha256": "216c3f644678a393e43f92e2c855e6e4902ae239fa66404546c19e80d3fdf1d6",
+    "n": 144,
+    "counts": {
+      "bolewara_hi_1": 16,
+      "bolewara_hi_0": 22,
+      "bolewara_en_1": 21,
+      "bolewara_en_0": 7,
+      "legacy_1": 12,
+      "legacy_0": 2,
+      "challenge_1": 20,
+      "challenge_0": 20,
+      "fresh_1": 6,
+      "fresh_0": 6,
+      "mixed_1": 6,
+      "mixed_0": 6
+    }
+  },
+  "train": {
+    "sha256": "ec99d52ac03bbdebe5858bd9fc43cfdaf2833a9cab1d33aaa027f27468f47c7c",
+    "n": 4399,
+    "counts": {
+      "composed_0": 1330,
+      "composed_1": 2348,
+      "calls_0": 8,
+      "carnageiron_0": 5,
+      "calls_1": 20,
+      "seerie_quote_1": 450,
+      "ham_0": 198,
+      "contrast_0": 20,
+      "contrast_1": 20
+    }
+  },
+  "val": {
+    "sha256": "6e34741cec7d572ce64c08f37f632e2785c26af3dd54e12ec4f7f339ccebf2ef",
+    "n": 736,
+    "counts": {
+      "composed_1": 523,
+      "composed_0": 202,
+      "calls_1": 9,
+      "carnageiron_0": 1,
+      "calls_0": 1
+    }
+  }
+}

@@ -1,0 +1,17 @@
+.local-build/
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+*.jks
+*.keystore
+.DS_Store
+# Recreate pinned binaries with tools/fetch.py on a clean checkout.
+detector/src/main/assets/*.onnx
+detector/src/main/assets/base-tokens.txt
+vendor/*.aar
+out/
+!detector/src/main/assets/intent.onnx
+__pycache__/
+*.pyc

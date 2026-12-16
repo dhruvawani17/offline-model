@@ -1,0 +1,7 @@
+Experimental Saath 2.1 character classifier. Additional training inputs include
+quotes filtered from the Seerie Scam-Safety Conversations dataset, Jay Tiwari,
+Seerror Technologies, v410. https://huggingface.co/datasets/seerror-technologies/seerie-dataset
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Text was normalized, filtered, weakly labelled and transformed into character
+features. Original sources do not endorse this application. No approved real-call accuracy.
+See third-party-notices.txt for other upstream credits.

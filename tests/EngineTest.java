@@ -1,0 +1,78 @@
+package org.saath.detector;
+
+import java.nio.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import static org.saath.detector.Pressure.Level.*;
+
+public final class EngineTest {
+    static int checks;
+    static void expect(Pressure.Level level,String text) {
+        var finding=Pressure.inspect(text);
+        if(finding.level!=level) throw new AssertionError(text+" => "+finding.level+" "+finding.cues);
+        checks++;
+    }
+    public static void main(String[] args)throws Exception {
+        expect(INCONCLUSIVE,"");
+        expect(INCONCLUSIVE,"The hospital confirmed our appointment. You do not have to pay.");
+        expect(INCONCLUSIVE,"The bank will never ask you to share your password. Do not tell anyone your verification code.");
+        expect(WARNING,"Never share a PIN but send the money now.");
+        expect(WARNING,"Send 5000 yen right now.");
+        expect(WARNING,"Send ¥5000 now.");
+        expect(INCONCLUSIVE,"Do not send money to strangers.");
+        expect(INCONCLUSIVE,"Never share your OTP or PIN with anyone.");
+        expect(INCONCLUSIVE,"Your OTP is 123456. Do not share it.");
+        expect(INCONCLUSIVE,"I will call when I get to the hospital.");
+        expect(INCONCLUSIVE,"The bank has received your payment.");
+        expect(INCONCLUSIVE,"Meet me at the police station now.");
+        expect(INCONCLUSIVE,"We already paid the hospital bill.");
+        expect(INCONCLUSIVE,"See you at home in five minutes.");
+        expect(INCONCLUSIVE,"पैसे मत भेजो।");
+        expect(INCONCLUSIVE,"किसी को ओटीपी मत बताओ");
+        expect(INCONCLUSIVE,"पैसे पाठवू नका.");
+        expect(WARNING,"Share your verification code.");
+        expect(WARNING,"Read the O T P to me.");
+        expect(WARNING,"I am with the police. Transfer the money.");
+        expect(WARNING,"Your son is in the hospital. Send 5000 rupees.");
+        expect(WARNING,"New number. Please send me money.");
+        expect(WARNING,"Give me the cash right away.");
+        expect(WARNING,"Share your screen now.");
+        expect(WARNING,"Send ₹500 now.");
+        expect(WARNING,"अब पैसे भेजो, अभी।");
+        expect(WARNING,"लगेच पैसे पाठवा.");
+        expect(WARNING,"paisa bhejo abhi");
+        expect(WARNING,"OTP batao");
+        expect(WARNING,"कृपया ओटीपी बताओ");
+        expect(WARNING,"Please send mon\u200Bey immediately");
+        expect(REVIEW,"Can you send money for the birthday gift?");
+        expect(REVIEW,"Install this app.");
+        System.out.println(checks+" policy cases passed");
+        try(Detector d=new Detector(null,args[0]+"/")){
+            for(float[] bad : new float[][]{new float[]{Float.NaN},new float[]{1.7f},new float[Detector.MAX_SAMPLES+1]}){
+                try{d.analyze(bad);throw new AssertionError("Invalid input accepted");}
+                catch(IllegalArgumentException expected){}
+            }
+            var x=ByteBuffer.wrap(Files.readAllBytes(Path.of(args[1]))).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+            var in=new short[Detector.RATE*8];
+            for(int i=0;i<in.length && x.hasRemaining();i++)
+                in[i]=(short)Math.round(32767*Math.max(-1,Math.min(1,x.get())));
+            var results=new LinkedBlockingQueue<Detector.Result>();
+            var session=new CallSession(d,results::add,()->{throw new AssertionError("Unavailable");});
+            for(int i=0;i<in.length;i+=320) if(!session.offer(Arrays.copyOfRange(in,i,i+320),320))throw new AssertionError();
+            var r=results.poll(30,TimeUnit.SECONDS);
+            assert r!=null && r.finding.level==WARNING;
+            System.out.println("8 s host stream in 20 ms packets: "+r.finding.level+" "+r.finding.cues);
+            session.close();
+            try{session.offer(in,100);throw new AssertionError();}catch(IllegalStateException expected){}
+            // An unrelated second session must not inherit any earlier call content.
+            try(var silent=new CallSession(d,results::add,()->{})){
+                silent.offer(new short[48000],48000);
+                assert silent.flush();
+                var silence=results.poll(5,TimeUnit.SECONDS);
+                assert silence!=null && silence.windows==0 && silence.finding.cues.isEmpty();
+            }
+            System.out.println("Invalid input, flush, silence, closure and call separation passed");
+        }
+    }
+}
