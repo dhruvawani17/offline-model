@@ -210,7 +210,7 @@ public final class MainActivity extends Activity {
                 if(disposed) return;
                 if(uri==null) runOnUiThread(()->{recording=false;if(!disposed)progress();});
                 if(clip.samples.length<2*Detector.RATE) {fail("Too short. Try a longer clip.");return;}
-                if(engine==null) engine=new Detector(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
+                if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
                 Detector.Result r=engine.analyze(clip.samples);
                 boolean cut=clip.truncated;
                 runOnUiThread(()->{if(!disposed)show(r.finding,r,cut);});

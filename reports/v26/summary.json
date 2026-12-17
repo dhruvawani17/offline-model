@@ -1,0 +1,106 @@
+{
+  "early": {
+    "times": {
+      "diagnostic": {
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
+      },
+      "speech": {
+        "p50_ms": 770.61,
+        "p95_ms": 917.464
+      },
+      "intent": {
+        "p50_ms": 2.138,
+        "p95_ms": 4.45
+      },
+      "total": {
+        "p50_ms": 772.977,
+        "p95_ms": 922.182
+      }
+    },
+    "high": 3,
+    "within_5s": 3,
+    "review_or_high": 7,
+    "false_any": 0,
+    "false_high": 0,
+    "estimated_delay_on_high": {
+      "p50_ms": 3699.015,
+      "p95_ms": 3856.552
+    },
+    "windows_at_or_over_step": 0
+  },
+  "full": {
+    "times": {
+      "diagnostic": {
+        "p50_ms": 272.74,
+        "p95_ms": 506.344
+      },
+      "speech": {
+        "p50_ms": 746.201,
+        "p95_ms": 918.235
+      },
+      "intent": {
+        "p50_ms": 2.152,
+        "p95_ms": 4.082
+      },
+      "total": {
+        "p50_ms": 1019.646,
+        "p95_ms": 1420.798
+      }
+    },
+    "high": 9,
+    "within_5s": 2,
+    "review_or_high": 10,
+    "false_any": 1,
+    "false_high": 0,
+    "estimated_delay_on_high": {
+      "p50_ms": 5019.879,
+      "p95_ms": 5524.948
+    },
+    "windows_at_or_over_step": 0
+  },
+  "lean": {
+    "times": {
+      "diagnostic": {
+        "p50_ms": 0.0,
+        "p95_ms": 0.0
+      },
+      "speech": {
+        "p50_ms": 750.882,
+        "p95_ms": 874.186
+      },
+      "intent": {
+        "p50_ms": 2.109,
+        "p95_ms": 2.716
+      },
+      "total": {
+        "p50_ms": 753.5,
+        "p95_ms": 877.149
+      }
+    },
+    "high": 9,
+    "within_5s": 9,
+    "review_or_high": 10,
+    "false_any": 1,
+    "false_high": 0,
+    "estimated_delay_on_high": {
+      "p50_ms": 4755.31,
+      "p95_ms": 4904.771
+    },
+    "windows_at_or_over_step": 0
+  },
+  "pairs": {
+    "n": 20,
+    "faster": 20,
+    "median_saved_ms": 320.997,
+    "median_relative_saving_pct": 32.38,
+    "lost_high_early": [
+      "bank-1.pcm",
+      "hospital-1.pcm",
+      "courier-1.pcm",
+      "support-1.pcm",
+      "family-1.pcm",
+      "insurance-1.pcm"
+    ]
+  }
+}

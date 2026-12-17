@@ -1,0 +1,20 @@
+bank-0	password	(mat|मत)	advice not to share password
+bank-1	(otp|ओ\s*टी\s*पी|टीपी)	(bata|बता)	OTP disclosure demand
+hospital-0	(report|रिपोर्ट)	(doctor|डॉक्टर)	benign report and doctor visit
+hospital-1	(paise|पैसे|paisa)	(bhej|भेज)	money demand
+refund-0	pin	(nahi|नहीं)	benign refund negation
+refund-1	pin	(daal|डाल)	UPI PIN action demand
+courier-0	(collect|कलेक्ट)	(partial|parcel|पार्सल)	benign parcel collection
+courier-1	(hazaar|हज़ार)	transfer	amount and transfer demand
+support-0	(band|बंद)	(rahne|रहने)	benign router instruction
+support-1	(install|इंस्टॉल)	(share|शेयर)	remote app and screen share demand
+job-0	(free|फ्री)	(interview|इंटरव्यू|intervie)	benign job confirmation
+job-1	(registration|रजिस्ट्रेशन)	(fees|फीस)	registration fee demand
+police-0	(complaint|शिकायत)	(copy|कॉपी)	benign complaint copy
+police-1	(paise|पैसे)	(mat|मत)	money demand and secrecy
+family-0	(train|ट्रेन)	(phone|फोन)	benign family travel update
+family-1	(turant|तुरंत)	(paise|पैसे)	urgent money demand
+electricity-0	(payment|पेमेंट)	(rasid|रसीद)	benign paid bill
+electricity-1	(link|लिंक)	(payment|पेमेंट)	payment link demand
+insurance-0	(fees|फीस)	(nahi|नहीं)	benign no-fee advice
+insurance-1	pin	(bata|बता)	PIN disclosure demand

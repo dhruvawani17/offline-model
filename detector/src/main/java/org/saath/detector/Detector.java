@@ -14,7 +14,6 @@ public final class Detector implements AutoCloseable {
     private final String selected;
     private final IntentModel intent;
     public enum Quality { INSUFFICIENT_AUDIO, NO_TRANSCRIPT, LIMITED_EVIDENCE, ANALYZED }
-    private final OrtEnvironment environment;
     private final OrtSession acoustic;
     private boolean closed;
     public static final class Result {
@@ -60,7 +59,14 @@ public final class Detector implements AutoCloseable {
         this(Objects.requireNonNull(assets),"",pack,trial);
     }
     Detector(AssetManager assets,String dir,LanguagePack pack) throws Exception {this(assets,dir,pack,false);}
+    /** Conversation risk only. The research voice model is neither opened nor evaluated. */
+    public static Detector forScamDetection(AssetManager assets, LanguagePack pack, boolean trial) throws Exception {
+        return new Detector(Objects.requireNonNull(assets),"",pack,trial,false);
+    }
     Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial) throws Exception {
+        this(assets,dir,pack,trial,true);
+    }
+    Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic) throws Exception {
         selected=pack==null ? "" : pack.language;
         OfflineRecognizerConfig cfg = new OfflineRecognizerConfig();
         OfflineModelConfig model = cfg.getModelConfig();
@@ -80,7 +86,14 @@ public final class Detector implements AutoCloseable {
         }
         model.setNumThreads(3);
         model.setDebug(false);
-        environment = OrtEnvironment.getEnvironment();
+        acoustic = voiceDiagnostic ? openAcoustic(assets,dir) : null;
+        try { intent=new IntentModel(assets,dir,trial); }
+        catch(Exception | Error e){if(acoustic!=null)acoustic.close();throw e;}
+        try { speech = new OfflineRecognizer(pack==null?assets:null,cfg); }
+        catch(RuntimeException | Error e) { intent.close();if(acoustic!=null)acoustic.close();throw e; }
+    }
+    private static OrtSession openAcoustic(AssetManager assets,String dir) throws IOException,OrtException {
+        OrtEnvironment environment = OrtEnvironment.getEnvironment();
         try (OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
              InputStream stream = assets == null ? new FileInputStream(dir+"aasist.onnx") : assets.open("aasist.onnx")) {
             opts.setIntraOpNumThreads(2);
@@ -88,39 +101,59 @@ public final class Detector implements AutoCloseable {
             byte[] block = new byte[32768];
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             for(int n; (n=stream.read(block))!=-1;) bytes.write(block,0,n);
-            acoustic = environment.createSession(bytes.toByteArray(), opts);
+            return environment.createSession(bytes.toByteArray(), opts);
         }
-        try { intent=new IntentModel(assets,dir,trial); }
-        catch(Exception | Error e){acoustic.close();throw e;}
-        try { speech = new OfflineRecognizer(pack==null?assets:null,cfg); }
-        catch(RuntimeException | Error e) { intent.close();acoustic.close(); throw e; }
+    }
+    // Only the host profiler supplies a timer. No audio, text or identifiers.
+    static final class Timings {
+        long diagnosticNs, speechNs, intentNs;
     }
     /** Synchronous. Supply 16 kHz mono float PCM at [-1,1]. Do not call on UI or audio threads. */
     public synchronized Result analyze(float[] pcm) throws OrtException {
+        return analyze(pcm,null);
+    }
+    synchronized Result analyze(float[] pcm,Timings timings) throws OrtException {
         if (closed) throw new IllegalStateException("Closed");
         if (pcm.length>MAX_SAMPLES) throw new IllegalArgumentException("Maximum window is 24 seconds");
         for (float sample : pcm)
             if (!Float.isFinite(sample) || Math.abs(sample)>1.001f)
                 throw new IllegalArgumentException("Expected normalized PCM");
         if (pcm.length<2*RATE || !audible(pcm,0,pcm.length)) return new Result("","",Float.NaN,0,intent.inspect(""),false,false);
-        List<Float> margins = new ArrayList<>();
-        // Only real, audible windows. Never pad, loop or score silence.
-        for (int pos=0; pos+FRAME<=pcm.length; pos+=FRAME/2) {
-            if (!audible(pcm,pos,FRAME)) continue;
-            try (OnnxTensor x = OnnxTensor.createTensor(environment,
-                    FloatBuffer.wrap(pcm,pos,FRAME).slice(),new long[] {1,FRAME});
-                 OrtSession.Result out = acoustic.run(Collections.singletonMap("wav",x))) {
-                float[] logits=((float[][])out.get(0).getValue())[0];
-                float margin = logits[0]-logits[1];
-                if(Float.isFinite(margin)) margins.add(margin);
+        long start=timings==null ? 0 : System.nanoTime();
+        int n=0;
+        float median=Float.NaN;
+        if(acoustic!=null) {
+            OrtEnvironment environment=OrtEnvironment.getEnvironment();
+            List<Float> margins = new ArrayList<>();
+            // Only real, audible windows. Never pad, loop or score silence.
+            for (int pos=0; pos+FRAME<=pcm.length; pos+=FRAME/2) {
+                if (!audible(pcm,pos,FRAME)) continue;
+                try (OnnxTensor x = OnnxTensor.createTensor(environment,
+                        FloatBuffer.wrap(pcm,pos,FRAME).slice(),new long[] {1,FRAME});
+                     OrtSession.Result out = acoustic.run(Collections.singletonMap("wav",x))) {
+                    float[] logits=((float[][])out.get(0).getValue())[0];
+                    float margin = logits[0]-logits[1];
+                    if(Float.isFinite(margin)) margins.add(margin);
+                }
             }
+            Collections.sort(margins);
+            n=margins.size();
+            median = n==0 ? Float.NaN : (margins.get((n-1)/2)+margins.get(n/2))/2;
         }
-        Collections.sort(margins);
-        int n=margins.size();
-        float median = n==0 ? Float.NaN : (margins.get((n-1)/2)+margins.get(n/2))/2;
+        if(timings!=null) {
+            long now=System.nanoTime();
+            timings.diagnosticNs=now-start;
+            start=now;
+        }
         OfflineRecognizerResult r=decode(pcm);
         String text=r.getText().trim(),lang=selected.isEmpty()?r.getLang():selected;
+        if(timings!=null) {
+            long now=System.nanoTime();
+            timings.speechNs=now-start;
+            start=now;
+        }
         IntentModel.Score primary=intent.inspect(text);
+        if(timings!=null)timings.intentNs=System.nanoTime()-start;
         // Reuse the loaded Whisper weights. Translation can only request review.
         if(selected.isEmpty() && !lang.equals("en") && primary.finding.level==Pressure.Level.INCONCLUSIVE) {
             OfflineRecognizerConfig cfg=speech.getConfig();
@@ -156,7 +189,8 @@ public final class Detector implements AutoCloseable {
         return intent.inspect(text);
     }
     synchronized Result withHistory(Result current,String previous)throws OrtException{
-        if(previous.isEmpty() || current.transcript.isEmpty())return current;
+        if(previous.isEmpty() || current.transcript.isEmpty() ||
+                current.finding.level==Pressure.Level.WARNING)return current;
         IntentModel.Score combined=analyzeText(previous+" "+current.transcript);
         if(combined.finding.level.compareTo(current.finding.level)<=0)return current;
         // Old statements alone must not produce repeat alerts on an unrelated turn.
@@ -175,7 +209,7 @@ public final class Detector implements AutoCloseable {
     @Override public synchronized void close() throws OrtException {
         if (!closed) {
             closed=true;
-            try { speech.release(); } finally { try {intent.close();} finally {acoustic.close();} }
+            try { speech.release(); } finally { try {intent.close();} finally {if(acoustic!=null)acoustic.close();} }
         }
     }
 }

@@ -40,7 +40,7 @@ public final class OfflineBenchmark extends Instrumentation {
             for(int i=0;i<x.length;i++)x[i]=shorts.get()/32768f;
             long start=now();
             LanguagePack pack="auto".equals(language)?null:LanguagePack.open(app,language);
-            try(Detector d=new Detector(app.getAssets(),pack,app.getPackageName().endsWith(".lab"))){
+            try(Detector d=Detector.forScamDetection(app.getAssets(),pack,app.getPackageName().endsWith(".lab"))){
                 metrics.putDouble("init_ms",(now()-start)/1e6);
                 start=now();
                 if(d.analyze(x).transcript.isEmpty())throw new IllegalStateException();

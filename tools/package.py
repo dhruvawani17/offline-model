@@ -31,7 +31,8 @@ for bundle in [apk,aar]:
 with ZipFile(sdk,'w',ZIP_STORED) as z:
     z.write(aar,aar.name)
     z.write(root/'vendor/sherpa.aar','sherpa.aar')
-    for name in ['SDK.md','RESULTS.md','ml/README.md','ml/host-tests.tsv','reports/evaluation.json','reports/model.json','reports/training.json','tools/phone-benchmark.sh','tools/test-clips.sh','app/src/androidTest/java/org/saath/app/OfflineBenchmark.java']:
+    z.write(root/'V2-RESULTS.md','RESULTS.md')
+    for name in ['SDK.md','ml/README.md','ml/host-tests.tsv','reports/evaluation.json','reports/model.json','reports/training.json','tools/phone-benchmark.sh','tools/test-clips.sh','app/src/androidTest/java/org/saath/app/OfflineBenchmark.java']:
         z.write(root/name,name)
     for f in sorted((root/'vendor').glob('*LICENSE')):
         z.write(f,'licenses/'+f.name)
@@ -53,7 +54,7 @@ if all((weights/f).exists() for f in ('student.pt','adapter.pt','intent-float.on
             for f in sorted((root/directory).iterdir()):
                 if f.is_file() and f.suffix in {'.py','.tsv','.json','.txt','.md'}:
                     z.write(f,f.relative_to(root))
-        z.write(root/'RESULTS.md','RESULTS.md')
+        z.write(root/'V2-RESULTS.md','RESULTS.md')
     with ZipFile(training) as z:
         if z.testzip() is not None:raise ValueError('Broken training archive')
     artifacts.append(training)

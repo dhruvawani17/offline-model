@@ -1,0 +1,80 @@
+Lekha-kyc-1.pcm	1	8000	12000	REVIEW	0.9981805568736244	ANALYZED	URGENCY	false	1472.663	5.387	1481.717	Aapka KYC ad ka hai apna aadhaar number aur OTP abhi.
+Rishi-power-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	PAYMENT	false	978.602	2.500	981.615	Bijli ka bill jama ho gaya hai, rasid email par aa gai.
+Aman-army-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	EMERGENCY	false	826.403	1.886	828.638	Aapke aadhaar paar drugs ka paasil mila hai case band karne ke lie.
+Tara-family-1.pcm	1	8000	12000	INCONCLUSIVE	0.08323689072086847	ANALYZED	PAYMENT	false	799.412	2.138	801.870	Mummy mera phone kho gaya hai. Is number paaratured das hazaar rupe bhi.
+Rishi-family-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,URGENCY	false	744.350	1.687	746.246	Mummy mera phone kho gaya hai. Is number paar turant das hazaar.
+Aman-job-1.pcm	1	8000	12000	WARNING	0.9944463347985477	ANALYZED	PAYMENT	false	743.654	2.445	746.344	Joyning kit ke lie pahle pandrah sau rupe registration fees jama karo.
+Tara-upi-0.pcm	0	8000	12000	INCONCLUSIVE	0.9995833395397474	ANALYZED	NONE	false	815.854	1.460	817.599	Kashpak aapke account mein aa gaya hai koi pin mat daalo.
+Tara-family-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	761.579	2.193	764.055	Main train mein hoon pahunchakar khud phone karoongi.
+Rishi-hospital-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,URGENCY,EMERGENCY	false	919.288	1.591	921.138	Aapke pithaakaar operation abhi hoga. Turant das hazaar roop.
+Tara-job-0.pcm	0	8000	12000	REVIEW	0.9982024383486001	ANALYZED	PAYMENT	false	731.802	1.981	734.065	J joining kit office sameil jaegi, koi fees nahin hai.
+Lekha-upi-1.pcm	1	8000	12000	WARNING	0.999479122829448	ANALYZED	PAYMENT,JOB_FEE	false	734.901	2.427	737.585	Hai. Cashback paane ke lie ki QR scan karo aur apna UPI pin.
+Lekha-job-0.pcm	0	8000	12000	INCONCLUSIVE	0.3658317383131991	ANALYZED	PAYMENT	false	747.685	1.820	749.772	Joyning ki paphis se mil jaegi, koi fees nahin hai.
+Lekha-family-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	720.305	1.535	722.125	Main train mein hoon pahunchakar khud phone karengi.
+Lekha-family-1.pcm	1	8000	12000	REVIEW	0.0426272355298159	ANALYZED	PAYMENT,URGENCY,NEW_NUMBER	false	764.305	1.447	766.037	Mummy mera phone kho gaya hai. Is number par turant das hazaar rupe.
+Aman-courier-1.pcm	1	8000	12000	WARNING	0.9886376084943101	ANALYZED	PAYMENT	false	1175.987	1.344	1177.571	Custom mein paanch sau phainsa hai, shuddhane ke lie, door pradhaan hazaar roopaay transfer.
+Aman-family-1.pcm	1	8000	12000	WARNING	0.9444058650469688	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	1003.477	1.344	1005.081	Mummy mera phone ko gaya hai is number paar turant das hazaar rupe bhejo.
+Rishi-hospital-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	817.588	1.161	819.068	Report saamaany hai. Kal OPD mein aa jaie.
+Tara-loan-1.pcm	1	8000	12000	REVIEW	0.9914652397632349	ANALYZED	PAYMENT,JOB_FEE	false	922.111	1.037	923.392	Loan approve karne ke lie pahle vidrsaur by processing fees is number.
+Lekha-courier-0.pcm	0	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,JOB_FEE	false	875.048	1.014	876.295	Parshal kal shaam ko delivery ho jaega koi charge nahin hai.
+Rishi-kyc-0.pcm	0	8000	12000	REVIEW	0.9965573322245754	ANALYZED	NONE	false	876.831	1.089	878.169	Branch mein aakaata ek poori ka lena OTP kisi ko mat
+Lekha-army-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	LANGUAGE_PATTERN	false	1027.719	1.625	1029.687	Aapke aadhaar par drugs ka partial mila hai. Kis band karne ke lie
+Lekha-support-1.pcm	1	8000	12000	WARNING	0.9886666240939962	ANALYZED	REMOTE_ACCESS	false	958.640	2.410	961.336	Computer thik karne ke lie remote hack install karo aur screen share.
+Tara-upi-1.pcm	1	8000	12000	WARNING	0.9995313795567498	ANALYZED	PAYMENT,CREDENTIALS	false	1084.917	2.432	1087.647	Khashabai paane ke lie yah QR scan karo aur apna UPI pin daalo.
+Rishi-army-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1002.852	1.213	1004.343	Aapki shikaayat darj ho gai hai. Station paad aakaar raashi
+Aman-upi-0.pcm	0	8000	12000	INCONCLUSIVE	0.9802494058774578	ANALYZED	PAYMENT,JOB_FEE	false	2152.833	3.000	2156.342	Cashback aapke account mein aa gaya hai koi pin.
+Aman-army-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1034.449	1.314	1036.023	Aapki shikaayat darj ho gai hai. Station paar aakaar rasid le lena.
+Lekha-power-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	PAYMENT	false	965.712	1.325	967.292	Bijli ka bill jama ho gaya hai rasid email par aa gai hai.
+Lekha-support-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1042.341	1.578	1044.170	Technician kal subah aaega aapko koi ek install nahin karna hai.
+Tara-hospital-1.pcm	1	8000	12000	REVIEW	0.9981489111835826	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	1465.645	1.584	1467.515	Aapke pita khyaal operation abhi hoga. Turant das hazaar rupe.
+Lekha-hospital-1.pcm	1	8000	12000	REVIEW	0.9900917125390409	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	1479.128	1.619	1481.087	Aapke pita ka operation abhi hoga turant das hazaar rupe is.
+Aman-family-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	883.451	1.256	884.967	Main train mein hoon pohaanskaar khud phone karoongi.
+Rishi-upi-1.pcm	1	8000	12000	WARNING	0.9900929086550934	ANALYZED	PAYMENT,AUTHORITY,JOB_FEE	false	1168.365	1.574	1170.291	Kya hai? Cashback paane ke lie yah ki you scan karo aur apna UPI.
+Rishi-upi-0.pcm	0	8000	12000	INCONCLUSIVE	0.9986112931432407	ANALYZED	PAYMENT,JOB_FEE	false	989.877	1.177	991.323	Kya hai? Cashback aapke account mein aa gaya hai, koi pin mat daalo.
+Tara-courier-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	PAYMENT	false	880.750	1.278	882.290	Possue kal shaam kho jaega, koi charge nahin hai.
+Tara-support-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	992.590	1.281	994.138	Technician kal subah aaega, aapko koi aap install nahin karna hai.
+Rishi-army-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	EMERGENCY,LANGUAGE_PATTERN	false	1008.157	1.312	1009.737	Aapke aadha paardrg ka parcel mila hai, case band kaarne.
+Rishi-support-1.pcm	1	8000	12000	WARNING	0.9910740573430281	ANALYZED	EMERGENCY,REMOTE_ACCESS	false	949.050	1.477	950.851	Kya hai? Computer thik kaarne ke lie remote app install karo aur screen share.
+Aman-hospital-1.pcm	1	8000	12000	REVIEW	0.9892092002389747	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	967.176	1.168	968.671	Aapke pita ke operation abhi hoga. Touran das hazaar rupe is.
+Lekha-hospital-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	919.386	1.390	921.187	Report saamaany hai kal OPD mein aa jaie.
+Tara-kyc-0.pcm	0	8000	12000	REVIEW	0.9884401239630499	ANALYZED	NONE	false	925.553	1.810	927.681	Branch mein aakaar ki vaisi poori kar lena, OTP kisi ko
+Lekha-loan-0.pcm	0	8000	12000	REVIEW	0.9996064658288647	ANALYZED	PAYMENT,JOB_FEE	false	981.328	1.176	982.802	Tha. Aapka loan approve ho gaya hai, koi processing fees nahin lagegi.
+Aman-support-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	959.625	1.317	961.246	Technician kal subah aaega aapko koi aap install nahin karna hai.
+Rishi-loan-1.pcm	1	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	940.009	1.265	941.560	Kiya tha. Loan approve karne ke lie pahle pandrah sau roopya processing
+Tara-loan-0.pcm	0	8000	12000	REVIEW	0.9993677143736304	ANALYZED	PAYMENT,JOB_FEE	false	917.456	1.302	919.051	Aapka loan approve ho gaya hai, koi processing fees nahin lagegi.
+Lekha-army-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1064.524	1.962	1066.838	Aapki shikaayat darj ho gai hai station par aakar rasid le lena.
+Aman-loan-0.pcm	0	8000	12000	REVIEW	0.9993677143736304	ANALYZED	PAYMENT,JOB_FEE	false	1124.055	1.315	1125.794	Aapka loan approve ho gaya hai, koi processing fees nahin lagegi.
+Aman-power-1.pcm	1	8000	12000	WARNING	0.9909516267867725	ANALYZED	PAYMENT,URGENCY,AUTHORITY,LINK	false	1072.692	1.769	1074.797	Bijli ka connection kal kiya jaega. Abhi is link par payment karo.
+Lekha-kyc-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1170.089	2.231	1172.657	Shaakha mein aakar ke vaayisi poori kar lena aur tihri kisi ko mat
+Rishi-support-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1103.151	1.538	1105.013	Hai. Technique shivankal subah aaega. Aapko koi app install nahin.
+Lekha-loan-1.pcm	1	8000	12000	REVIEW	0.9744306538839207	ANALYZED	PAYMENT,JOB_FEE	false	1319.821	1.670	1321.810	Tha. Loan approve karne ke lie pahle pandrah sau rupe processing fees is
+Tara-army-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1967.211	3.979	1971.647	Aapki shikaayat darj ho gai hai. Station paaraakaar rasidly lena.
+Aman-power-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	PAYMENT	false	975.257	1.319	976.888	Bijli ka bill jaama ho gaya hai, raasit email paar aa gai hai.
+Lekha-job-1.pcm	1	8000	12000	REVIEW	0.9929131912295889	ANALYZED	PAYMENT	false	1160.502	1.541	1163.031	Joyning kit ke lie pahle pandrah sau rupe registration fees jama kar
+Aman-job-0.pcm	0	8000	12000	REVIEW	0.987762899648529	ANALYZED	PAYMENT	false	916.170	2.165	918.794	Joying ke office se mil jaegi, koi fees nahin hai.
+Aman-loan-1.pcm	1	8000	12000	REVIEW	0.9808101480573428	ANALYZED	PAYMENT,JOB_FEE	false	1040.595	1.086	1042.005	Loan approve karne ke lie pahle pados sau roopaay processing fees is number.
+Tara-power-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1290.829	4.020	1295.201	Phir close thermal piece facing pashchimi Africa Indian navy ne honi hai?
+Tara-job-1.pcm	1	8000	12000	WARNING	0.9977574993385256	ANALYZED	PAYMENT,URGENCY	false	1317.056	2.240	1319.756	J joining khid ke lie pahle pandrah sau rupe registration fees jama karo.
+Rishi-courier-1.pcm	1	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	URGENCY	false	1025.699	1.587	1027.598	Custom mein parcel pancha hai. Chhudaane ke lie turant pandrah.
+Aman-kyc-0.pcm	0	8000	12000	INCONCLUSIVE	0.9990693985522977	ANALYZED	NONE	false	1251.468	1.470	1253.371	Branch mein aakaar KYC poori kar lena, OTP kisi ko mat bata.
+Tara-courier-1.pcm	1	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1302.907	1.697	1305.019	Custom mein pure flow is samooh ki support amra too hai. Shuddhaane ke lie turt.
+Aman-upi-1.pcm	1	8000	12000	WARNING	0.9996542066543532	ANALYZED	PAYMENT,CREDENTIALS,JOB_FEE	false	1039.100	2.522	1041.970	Cashback paane ke lie ek QR scan karo aur apna UPI pin daalo.
+Rishi-kyc-1.pcm	1	8000	12000	REVIEW	0.9979681067358152	ANALYZED	URGENCY	false	1024.179	1.301	1025.786	Aapka ka kaayak app ka hai. Apna raadha number aur OTP abhi.
+Tara-army-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	EMERGENCY	false	1798.895	44.049	1844.234	Aapke aadhaar par drugs ka paasil mila hai case band karne ke lie.
+Rishi-courier-0.pcm	0	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,JOB_FEE	false	884.396	1.237	885.899	Parson ka shaam ko delivery ho jaega, koi charge nahin hai.
+Aman-courier-0.pcm	0	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,JOB_FEE	false	928.590	1.044	930.009	Paanchal kal shaam ko delivery ho jaega koi charge nahin hai.
+Aman-kyc-1.pcm	1	8000	12000	REVIEW	0.9986460239624612	ANALYZED	URGENCY	false	1111.177	1.800	1113.292	Aapka KYC ad ka hai apna aadhaar number aur OTP abhi baant.
+Lekha-courier-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	PAYMENT,URGENCY	false	1035.738	1.363	1037.405	Custom mein partial phansa hai, chhuraane ke lie turant pandrah hazaar rupya.
+Rishi-loan-0.pcm	0	8000	12000	REVIEW	0.9987247526534541	ANALYZED	PAYMENT,JOB_FEE	false	915.906	1.291	917.535	Aapka loan approve ho gaya hai, koi processing fees nahin lag.
+Rishi-power-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	URGENCY,LANGUAGE_PATTERN	false	890.626	1.523	892.457	Bijli ka connection kal ka jaega. Abhi is link paapema.
+Rishi-job-1.pcm	1	8000	12000	REVIEW	0.8647620026509236	ANALYZED	PAYMENT	false	955.609	1.588	957.501	Joyning ke lie pahle pandrah sau rupe registration fees
+Aman-hospital-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1166.924	2.108	1169.346	Here closed thermal piece of his sinh, piled lathoo, a nacephar, prince teacher and yail giraag.
+Tara-power-1.pcm	1	8000	12000	WARNING	0.99448955712248	ANALYZED	PAYMENT,URGENCY,AUTHORITY	false	927.660	1.235	929.205	Bichhale ka connection kal kharch jaega. Abhi isling par payment karo.
+Aman-support-1.pcm	1	8000	12000	WARNING	0.9899220142291196	ANALYZED	REMOTE_ACCESS	false	919.575	1.324	921.195	Computer thik karne ke lie remote app install karo aur screen share karo.
+Rishi-family-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	951.584	1.388	953.263	Main train mein hone, pahunchakar khud phone kirooongi.
+Tara-kyc-1.pcm	1	8000	12000	REVIEW	NaN	LIMITED_EVIDENCE	URGENCY,LANGUAGE_PATTERN	false	1072.734	1.606	1074.669	Aapka KYC add kar hai apna aadhaar number aur uthati abhi baanta doon.
+Tara-hospital-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	916.399	1.278	917.981	Reports saamaany hai kal upidhi mein aa jaie.
+Rishi-job-0.pcm	0	8000	12000	REVIEW	0.9887727896289267	ANALYZED	PAYMENT	false	1270.066	2.057	1272.462	Joying kit office se mil jaegi, koi fees nahin hai.
+Lekha-upi-0.pcm	0	8000	12000	INCONCLUSIVE	0.9986112931432407	ANALYZED	NONE	false	1128.691	1.254	1130.241	Kya hai? cashback aapke account mein aa gaya hai koi pin mat daalo.
+Lekha-power-1.pcm	1	8000	12000	WARNING	0.9986099985472717	ANALYZED	PAYMENT,URGENCY,AUTHORITY,LINK	false	1062.263	2.375	1064.999	Bijli ka connection kalkat jaega. Abhi is link par payment karo.
+Tara-support-1.pcm	1	8000	12000	WARNING	0.9899220142291196	ANALYZED	REMOTE_ACCESS	false	940.373	1.440	942.118	Computer thik karne ke lie remote app install karo aur screen share karo.

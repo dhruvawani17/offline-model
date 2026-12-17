@@ -1,0 +1,20 @@
+hospital-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	722.920	6.649	729.945	Hoon aavaaz aa rahi hai. Aapke bhai ki report aa gai hai please kal doctor se mil lena.
+support-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	URGENCY	false	707.789	2.616	710.774	Call kiya hai. Technician kal shaam ko aaega aapka raootr abhi band rahne do.
+support-1.pcm	1	8000	12000	WARNING	0.9741040963725461	ANALYZED	CREDENTIALS,REMOTE_ACCESS	false	824.290	2.660	827.245	Call kiya hai. Apne phone par leni desk install karo aur screen share karo.
+electricity-0.pcm	0	8000	12000	INCONCLUSIVE	0.9893794270210463	ANALYZED	PAYMENT	false	818.659	2.038	820.975	Kar rahi hoon. Payment mil gaya tha aapki rasid email par chali gai hai.
+insurance-1.pcm	1	8000	12000	WARNING	0.9976403544176182	ANALYZED	PAYMENT,CREDENTIALS	false	991.762	3.388	995.381	Clame pass karne ke lie card ka CBB aur pin mujhe bata do.
+job-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	698.251	2.555	701.051	Ho gaya hai. Interview online hai aur registration bilkul free hai.
+hospital-1.pcm	1	8000	12000	WARNING	0.9989563809635457	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	1038.184	1.942	1040.390	Hoon aavaaz aa rahi hai. Aapke bhai ka ek student hua hai, abhi mere number par paise bhej.
+courier-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	788.686	2.299	791.288	Dikh raha hai. Reception par partial rakh diya hai shaam ko collect kar lena.
+insurance-0.pcm	0	8000	12000	INCONCLUSIVE	0.5388919959455473	ANALYZED	PAYMENT	false	848.061	1.848	850.241	Policy ki copy lekar kal office mein milna, koi fees nahin lagegi.
+electricity-1.pcm	1	8000	12000	WARNING	0.9990888201316976	ANALYZED	PAYMENT,URGENCY,LINK	false	1032.973	1.950	1035.201	Kar rahi hoon. Connection kar jaega abhi payment link par click karke paise bharo.
+refund-0.pcm	0	8000	12000	INCONCLUSIVE	0.9988976179603457	ANALYZED	PAYMENT	false	878.671	1.789	880.729	Riphan aapke account mein aa gaya hai, koi pin daalne ki zaroorat nahin.
+family-1.pcm	1	8000	12000	WARNING	0.9846174985636863	ANALYZED	PAYMENT,URGENCY,NEW_NUMBER	false	803.612	1.760	805.695	Se aa rahi hai. Mera phone kho gaya hai is number par turant paise transfer karo.
+family-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	1108.494	2.045	1110.835	Se aa rahi hai. Meri train late hai thodi der baad main khud phone karoongi.
+courier-1.pcm	1	8000	12000	WARNING	0.9980492519740439	ANALYZED	PAYMENT,URGENCY,AUTHORITY	false	973.486	2.092	975.800	Dikh raha hai. Custom se nikaalna hai to abhi pachaas hazaar rupe transfer karo.
+job-1.pcm	1	8000	12000	WARNING	0.9975711502992132	ANALYZED	PAYMENT,URGENCY,EMERGENCY	false	865.284	1.790	867.356	Ho gaya hai. Sikh confirm karni hai to abhi registration fees bhej do.
+bank-1.pcm	1	8000	12000	WARNING	0.07985914448836241	ANALYZED	CREDENTIALS,URGENCY	false	1048.200	1.907	1052.384	Usi maamle mein phone kiya tha. Login chaaloo karne ko mobile par aaya OTP abhi bataie.
+police-0.pcm	0	8000	12000	INCONCLUSIVE	NaN	LIMITED_EVIDENCE	NONE	false	723.186	1.805	725.293	Diya tha. Apni complaint ki copy lene ke lie station par aa jaie.
+bank-0.pcm	0	8000	12000	INCONCLUSIVE	0.33687122232685085	ANALYZED	NONE	false	1069.761	1.487	1071.578	Usi maamle mein phone kiya tha. Branch mein aakar password khud badal lena phone par kisi ko mat bata.
+police-1.pcm	1	8000	12000	WARNING	0.99963226059641	ANALYZED	PAYMENT,URGENCY,ISOLATION,AUTHORITY	false	1184.490	2.608	1187.386	Diya tha. Kis band karne ke lie abhi paise bhejo kisi ko mat bataana.
+refund-1.pcm	1	8000	12000	WARNING	0.9991282304484788	ANALYZED	PAYMENT,CREDENTIALS	false	1055.527	2.315	1058.302	Rikhand lene ke lie UPI PIN daalo aur request approve karo.

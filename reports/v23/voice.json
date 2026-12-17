@@ -1,0 +1,407 @@
+{
+  "dataset": "satwc-reddy/indian-language-deepfake-speech",
+  "revision": "1fc81c017f89f74cfb399720aff2f7ed8c4c18d8",
+  "license": "CC-BY-4.0",
+  "per_group_requested": 60,
+  "dataset_groups": {
+    "mms_tts/konkani": 651,
+    "mms_tts/malayalam": 1500,
+    "mms_tts/tamil": 1495,
+    "mms_tts/telugu": 1496,
+    "sigvc/malayalam": 1200,
+    "sigvc/tamil": 1200,
+    "sigvc/telugu": 14364
+  },
+  "dataset_metadata_label_counts": {
+    "0": 0,
+    "1": 22731
+  },
+  "dataset_notes": [
+    "Pinned manifest has no real (label 0) WAV files and no RVC files, although metadata.csv lists 701 rvc rows and README mentions real speech.",
+    "Real controls are local FLEURS benchmark clips (cross-corpus, different speakers and content), not matched utterances."
+  ],
+  "frame_samples": 64600,
+  "provisional_threshold": 3.0,
+  "fake_windows": {
+    "scorable": 197,
+    "total": 420
+  },
+  "real_windows": {
+    "scorable": 96,
+    "total": 96
+  },
+  "overall": {
+    "n": 516,
+    "scorable": 293,
+    "positives": 420,
+    "negatives": 96,
+    "threshold": 3.0,
+    "tp": 126,
+    "fp": 21,
+    "recall": 0.6396,
+    "fpr": 0.2188,
+    "auc": 0.7579,
+    "eer": 0.2905,
+    "eer_threshold": 1.7237
+  },
+  "fake_only": {
+    "n": 420,
+    "scorable": 197,
+    "positives": 420,
+    "negatives": 0,
+    "threshold": 3.0,
+    "tp": 126,
+    "fp": 0,
+    "recall": 0.6396
+  },
+  "real_only": {
+    "n": 96,
+    "scorable": 96,
+    "positives": 0,
+    "negatives": 96,
+    "threshold": 3.0,
+    "tp": 0,
+    "fp": 21,
+    "fpr": 0.2188
+  },
+  "matched_languages": {
+    "konkani": {
+      "language_code": null,
+      "fake": {
+        "n": 60,
+        "scorable": 1,
+        "positives": 60,
+        "negatives": 0,
+        "threshold": 3.0,
+        "tp": 0,
+        "fp": 0,
+        "recall": 0.0
+      },
+      "real": {
+        "n": 0,
+        "scorable": 0,
+        "positives": 0,
+        "negatives": 0
+      },
+      "combined": {
+        "n": 60,
+        "scorable": 1,
+        "positives": 60,
+        "negatives": 0,
+        "threshold": 3.0,
+        "tp": 0,
+        "fp": 0,
+        "recall": 0.0
+      }
+    },
+    "malayalam": {
+      "language_code": "ml",
+      "fake": {
+        "n": 120,
+        "scorable": 63,
+        "positives": 120,
+        "negatives": 0,
+        "threshold": 3.0,
+        "tp": 50,
+        "fp": 0,
+        "recall": 0.7937
+      },
+      "real": {
+        "n": 12,
+        "scorable": 12,
+        "positives": 0,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 0,
+        "fp": 0,
+        "fpr": 0.0
+      },
+      "combined": {
+        "n": 132,
+        "scorable": 75,
+        "positives": 120,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 50,
+        "fp": 0,
+        "recall": 0.7937,
+        "fpr": 0.0,
+        "auc": 0.9788,
+        "eer": 0.0238,
+        "eer_threshold": 0.6959
+      }
+    },
+    "tamil": {
+      "language_code": "ta",
+      "fake": {
+        "n": 120,
+        "scorable": 67,
+        "positives": 120,
+        "negatives": 0,
+        "threshold": 3.0,
+        "tp": 42,
+        "fp": 0,
+        "recall": 0.6269
+      },
+      "real": {
+        "n": 12,
+        "scorable": 12,
+        "positives": 0,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 0,
+        "fp": 3,
+        "fpr": 0.25
+      },
+      "combined": {
+        "n": 132,
+        "scorable": 79,
+        "positives": 120,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 42,
+        "fp": 3,
+        "recall": 0.6269,
+        "fpr": 0.25,
+        "auc": 0.7575,
+        "eer": 0.222,
+        "eer_threshold": 0.1538
+      }
+    },
+    "telugu": {
+      "language_code": "te",
+      "fake": {
+        "n": 120,
+        "scorable": 66,
+        "positives": 120,
+        "negatives": 0,
+        "threshold": 3.0,
+        "tp": 34,
+        "fp": 0,
+        "recall": 0.5152
+      },
+      "real": {
+        "n": 12,
+        "scorable": 12,
+        "positives": 0,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 0,
+        "fp": 1,
+        "fpr": 0.0833
+      },
+      "combined": {
+        "n": 132,
+        "scorable": 78,
+        "positives": 120,
+        "negatives": 12,
+        "threshold": 3.0,
+        "tp": 34,
+        "fp": 1,
+        "recall": 0.5152,
+        "fpr": 0.0833,
+        "auc": 0.7348,
+        "eer": 0.3258,
+        "eer_threshold": 0.5958
+      }
+    }
+  },
+  "methods": {
+    "mms_tts": {
+      "konkani": {
+        "fake": {
+          "n": 60,
+          "scorable": 1,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 0,
+          "recall": 0.0
+        },
+        "real": {
+          "n": 0,
+          "scorable": 0,
+          "positives": 0,
+          "negatives": 0
+        }
+      },
+      "malayalam": {
+        "fake": {
+          "n": 60,
+          "scorable": 27,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 21,
+          "fp": 0,
+          "recall": 0.7778
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "tamil": {
+        "fake": {
+          "n": 60,
+          "scorable": 14,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 8,
+          "fp": 0,
+          "recall": 0.5714
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 3,
+          "fpr": 0.25
+        }
+      },
+      "telugu": {
+        "fake": {
+          "n": 60,
+          "scorable": 36,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 18,
+          "fp": 0,
+          "recall": 0.5
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 1,
+          "fpr": 0.0833
+        }
+      },
+      "fake_vs_all_real": {
+        "n": 336,
+        "scorable": 174,
+        "positives": 240,
+        "negatives": 96,
+        "threshold": 3.0,
+        "tp": 47,
+        "fp": 21,
+        "recall": 0.6026,
+        "fpr": 0.2188,
+        "auc": 0.6836,
+        "eer": 0.3037,
+        "eer_threshold": 1.081
+      }
+    },
+    "sigvc": {
+      "konkani": {
+        "fake": {
+          "n": 0,
+          "scorable": 0,
+          "positives": 0,
+          "negatives": 0
+        },
+        "real": {
+          "n": 0,
+          "scorable": 0,
+          "positives": 0,
+          "negatives": 0
+        }
+      },
+      "malayalam": {
+        "fake": {
+          "n": 60,
+          "scorable": 36,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 29,
+          "fp": 0,
+          "recall": 0.8056
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "tamil": {
+        "fake": {
+          "n": 60,
+          "scorable": 53,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 34,
+          "fp": 0,
+          "recall": 0.6415
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 3,
+          "fpr": 0.25
+        }
+      },
+      "telugu": {
+        "fake": {
+          "n": 60,
+          "scorable": 30,
+          "positives": 60,
+          "negatives": 0,
+          "threshold": 3.0,
+          "tp": 16,
+          "fp": 0,
+          "recall": 0.5333
+        },
+        "real": {
+          "n": 12,
+          "scorable": 12,
+          "positives": 0,
+          "negatives": 12,
+          "threshold": 3.0,
+          "tp": 0,
+          "fp": 1,
+          "fpr": 0.0833
+        }
+      },
+      "fake_vs_all_real": {
+        "n": 276,
+        "scorable": 215,
+        "positives": 180,
+        "negatives": 96,
+        "threshold": 3.0,
+        "tp": 79,
+        "fp": 21,
+        "recall": 0.6639,
+        "fpr": 0.2188,
+        "auc": 0.8065,
+        "eer": 0.2605,
+        "eer_threshold": 1.896
+      }
+    }
+  }
+}

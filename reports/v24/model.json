@@ -1,0 +1,8 @@
+{
+  "source": "V21 development texts with downweighted non-call ASR negatives",
+  "training": 4610,
+  "extra": 211,
+  "negative_weight": 0.35,
+  "features": 21707,
+  "sha256": "6f11018dc57ceff57b956bae61ae9a504736538d8c202815a37a1b51f4c5ef90"
+}

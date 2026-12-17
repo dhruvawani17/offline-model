@@ -1,8 +1,10 @@
 # Saath · Offline Android scam checks
 
+**Project records** — [Work plan and priorities](plan.md) · [Results and decisions](results.md) · [In-call benchmark](BENCHMARK.md)
+
 [Saath Lab 2.1 results and installation](V21.md) cover the separate second-stage experiment. The instructions below describe the original V2 build.
 
-**Evaluation build.** This app can miss scams and interrupt ordinary conversations. Its ability to identify real scam calls is unmeasured. [Results and limitations](RESULTS.md) include false alerts, missed requests, speech error rates and sample counts.
+**Evaluation build.** This app can miss scams and interrupt ordinary conversations. Its ability to identify real scam calls is unmeasured. [V2 results and limitations](V2-RESULTS.md) include false alerts, missed requests, speech error rates and sample counts.
 
 ## Try it
 

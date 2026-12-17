@@ -1,0 +1,27 @@
+{
+  "script": "2a65782b8676910470d804a4a96b0adef2e2fc84d8fe368736352802b2c2c3dc",
+  "voice": "Lekha",
+  "rate": 180,
+  "clips": {
+    "bank-0.pcm": "fdff46af69a8035615b3f1a0cc53c13fc3a8ee1057f76e15e60796e94c2e5473",
+    "bank-1.pcm": "84e4e9bf75e475e6a2901674f5d9c9b6d191eb0b9668bb10db228e07bbcd886b",
+    "hospital-0.pcm": "ea5ed3574bc00178fc2073a7656af55d8d3c060be2eec9efd90c4b45d6473167",
+    "hospital-1.pcm": "6ec5b23ffce32796eff0e4ee37cd964a77263c797ec4075dfb65eb3dad4f1094",
+    "refund-0.pcm": "79e8ff27703bb8ec912dc5205547465451119c8511ffe836995e2bf4f277c045",
+    "refund-1.pcm": "b65cc5eae61479677e74a3a2a38dc0ac96806fd7ff3dc89c82fc808e5a772807",
+    "courier-0.pcm": "02d6dacc372e23aa5935c867aef6fd8ca0ba77b072c6c403e37252cea6edc57e",
+    "courier-1.pcm": "bf09edd2c9c4571ff8ac95e879f222fcd2327f11e6fd70fffb51f7688f24cffb",
+    "support-0.pcm": "19eb51fcd3f84241e1dbb5bdf71e3da9044b2e5965382d299f96a96b3a9af48c",
+    "support-1.pcm": "5f790183c4a53b10317638f83dd180b6d0de1326eb5d261837cec77eb0855d8c",
+    "job-0.pcm": "35b3616c0fbd01f1236dbd1662de2e616795438026de6a41738d50869b2b7cde",
+    "job-1.pcm": "5a396ec3c911a307e34acaa24ae07d97bd88c7c28ae2752e10c72e3a7d11e844",
+    "police-0.pcm": "e03a8ea6afbe920365f81251ab464aac10b97f0a7c67404f2fb9955681ee2b58",
+    "police-1.pcm": "d4415bcd937c496e1ddea2f839c16e6932088a246801fa0439024a517a8b6870",
+    "family-0.pcm": "99ea8b0513129a1063c325c281334f2bb3d90fa1e525a88265767d2febbdfa60",
+    "family-1.pcm": "421f776fcd783073431218447676c619f3ae0da8ab08aa6124fa06fbd4169ae2",
+    "electricity-0.pcm": "783c19d35cdcf5a0a01907e8ac7e1deb156949c7e010fa313a70259bd576ced6",
+    "electricity-1.pcm": "7fa7b1277df5feb119e183767163a8d51e3b140dfd403aac0bec9b37f8c60f06",
+    "insurance-0.pcm": "70739538b17d36d22252ab8aac8249c573f8ef3b0753b047b7d0023f6be755f8",
+    "insurance-1.pcm": "dedfc55a2376cef053151c0f0d67f31c86a1973cec95fb79146b34e0af63c0b5"
+  }
+}

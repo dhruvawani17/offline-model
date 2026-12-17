@@ -23,6 +23,8 @@ For a source build, use the app module in the repository as the reference. Avoid
 
 ## Audio checks
 
+For conversation-risk checks on the current source build use `Detector.forScamDetection(context.getAssets(), pack, false)`. Pass null for the automatic speech model. This skips loading and running the experimental acoustic model. The returned diagnostic fields are zero windows and a NaN margin. That indicates no voice assessment. Legacy constructors still run the diagnostic. The trial flag requires separate character-model assets. Earlier packaged SDKs do not expose the factory.
+
 Initialize once on a worker. For a clip, call `engine.analyze(mono)` on that worker with normalized float samples at 16 kHz and no more than 24 seconds. Read `transcript`, `finding`, `quality` and `translationReview`. Automatic mode uses Whisper. A second local translation can suggest REVIEW when native processing is inconclusive. Explicit packs skip this pass. `language` for a pack is a selection, not an estimate. `languages` is a script heuristic and cannot identify the languages reliably. Never log, persist or forward private content. Avoid displaying the experimental acoustic margin or an identity claim. It triggered on 26 of 108 human recordings.
 
 For text up to 8,192 characters, call `engine.analyzeText(text)` or create `new IntentModel(context.getAssets())` in a try-with-resources block on a worker. `Pressure.inspect` alone runs only the legacy policy. Trained scores cover the transcript, while the final decision includes rule evidence. `Score.risk` is an uncalibrated model output outside the training domain. Disregard it when `enoughEvidence` is false. A standalone signal may still prompt review. None of the levels should be used to approve a transaction.
@@ -30,7 +32,7 @@ For text up to 8,192 characters, call `engine.analyzeText(text)` or create `new 
 For rolling checks, create a fresh session for each conversation. Host methods below represent the host's own warning UI. Callbacks run on the SDK worker. Post any UI work to the main thread.
 
 ```java
-Detector engine = new Detector(context.getAssets());
+Detector engine = Detector.forScamDetection(context.getAssets(), null, false);
 CallSession session = new CallSession(engine, result -> {
     if (result.finding.level == Pressure.Level.WARNING) {
         presentWarning(result.finding.cues);

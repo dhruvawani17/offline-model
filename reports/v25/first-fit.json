@@ -1,0 +1,9 @@
+{
+  "source": "V21 development texts with downweighted non-call ASR negatives and authored disclosure requests and controls",
+  "training": 4634,
+  "extra": 211,
+  "negative_weight": 0.35,
+  "features": 21799,
+  "sha256": "9b4d56645f9c36b1dc9697d914b3996185f3963af425e3e890c485d6cbfa1084",
+  "additional_authored_examples": 24
+}

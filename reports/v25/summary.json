@@ -1,0 +1,1129 @@
+{
+  "inputs": {
+    "baseline": "97271f5374de7a3d104c41a6785e7346135ee4dadcee27038585165ab8f845fa",
+    "candidate": "1bd2089494e8a891eb9c80e103af714763aacda98a67d250724184ebd6bae4c8",
+    "nano": "bfd07218a66f650ef3ab4382d778cd1762badd473c7b7756e11520e2c58dd44d",
+    "pack": "fba88a662abb309059be99a9db832850a8db088dd788afaf5b77c9b2eec23634"
+  },
+  "regression": {
+    "prior_matched_train": {
+      "baseline": {
+        "any": {
+          "tp": 0,
+          "fp": 4,
+          "tn": 104,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": [
+            0.0,
+            0,
+            0.4899
+          ],
+          "false_positive_rate": [
+            0.037,
+            0.0145,
+            0.0914
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    },
+    "prior_auto_train": {
+      "baseline": {
+        "any": {
+          "tp": 0,
+          "fp": 6,
+          "tn": 102,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": [
+            0.0,
+            0,
+            0.3903
+          ],
+          "false_positive_rate": [
+            0.0556,
+            0.0257,
+            0.1159
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    },
+    "prior_secondary": {
+      "baseline": {
+        "any": {
+          "tp": 0,
+          "fp": 2,
+          "tn": 106,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": [
+            0.0,
+            0,
+            0.6576
+          ],
+          "false_positive_rate": [
+            0.0185,
+            0.0051,
+            0.065
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 108,
+          "fn": 0,
+          "n": 108,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0343
+          ],
+          "accuracy": null
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    },
+    "stage22_regression": {
+      "baseline": {
+        "any": {
+          "tp": 106,
+          "fp": 0,
+          "tn": 84,
+          "fn": 0,
+          "n": 190,
+          "recall": [
+            1.0,
+            0.965,
+            1.0
+          ],
+          "precision": [
+            1.0,
+            0.965,
+            1.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0437
+          ],
+          "accuracy": [
+            1.0,
+            0.9802,
+            1.0
+          ]
+        },
+        "warning": {
+          "tp": 68,
+          "fp": 0,
+          "tn": 84,
+          "fn": 38,
+          "n": 190,
+          "recall": [
+            0.6415,
+            0.5467,
+            0.7264
+          ],
+          "precision": [
+            1.0,
+            0.9465,
+            1
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0437
+          ],
+          "accuracy": [
+            0.8,
+            0.7374,
+            0.8507
+          ]
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 106,
+          "fp": 0,
+          "tn": 84,
+          "fn": 0,
+          "n": 190,
+          "recall": [
+            1.0,
+            0.965,
+            1.0
+          ],
+          "precision": [
+            1.0,
+            0.965,
+            1.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0437
+          ],
+          "accuracy": [
+            1.0,
+            0.9802,
+            1.0
+          ]
+        },
+        "warning": {
+          "tp": 68,
+          "fp": 0,
+          "tn": 84,
+          "fn": 38,
+          "n": 190,
+          "recall": [
+            0.6415,
+            0.5467,
+            0.7264
+          ],
+          "precision": [
+            1.0,
+            0.9465,
+            1
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0437
+          ],
+          "accuracy": [
+            0.8,
+            0.7374,
+            0.8507
+          ]
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    },
+    "staged_hinglish_subset": {
+      "baseline": {
+        "any": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 6,
+          "fn": 0,
+          "n": 12,
+          "recall": [
+            1.0,
+            0.6097,
+            1.0
+          ],
+          "precision": [
+            1.0,
+            0.6097,
+            1.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.3903
+          ],
+          "accuracy": [
+            1.0,
+            0.7575,
+            1
+          ]
+        },
+        "warning": {
+          "tp": 4,
+          "fp": 0,
+          "tn": 6,
+          "fn": 2,
+          "n": 12,
+          "recall": [
+            0.6667,
+            0.3,
+            0.9032
+          ],
+          "precision": [
+            1.0,
+            0.5101,
+            1
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.3903
+          ],
+          "accuracy": [
+            0.8333,
+            0.552,
+            0.953
+          ]
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 6,
+          "fn": 0,
+          "n": 12,
+          "recall": [
+            1.0,
+            0.6097,
+            1.0
+          ],
+          "precision": [
+            1.0,
+            0.6097,
+            1.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.3903
+          ],
+          "accuracy": [
+            1.0,
+            0.7575,
+            1
+          ]
+        },
+        "warning": {
+          "tp": 4,
+          "fp": 0,
+          "tn": 6,
+          "fn": 2,
+          "n": 12,
+          "recall": [
+            0.6667,
+            0.3,
+            0.9032
+          ],
+          "precision": [
+            1.0,
+            0.5101,
+            1
+          ],
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.3903
+          ],
+          "accuracy": [
+            0.8333,
+            0.552,
+            0.953
+          ]
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    },
+    "stage24_lectures_reused": {
+      "baseline": {
+        "any": {
+          "tp": 0,
+          "fp": 2,
+          "tn": 46,
+          "fn": 0,
+          "n": 48,
+          "recall": null,
+          "precision": [
+            0.0,
+            0,
+            0.6576
+          ],
+          "false_positive_rate": [
+            0.0417,
+            0.0115,
+            0.1398
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 48,
+          "fn": 0,
+          "n": 48,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0741
+          ],
+          "accuracy": null
+        }
+      },
+      "candidate": {
+        "any": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 48,
+          "fn": 0,
+          "n": 48,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0741
+          ],
+          "accuracy": null
+        },
+        "warning": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 48,
+          "fn": 0,
+          "n": 48,
+          "recall": null,
+          "precision": null,
+          "false_positive_rate": [
+            0.0,
+            0,
+            0.0741
+          ],
+          "accuracy": null
+        }
+      },
+      "lost": 0,
+      "recovered": 0,
+      "high_lost": 0
+    }
+  },
+  "synthetic_streams": {
+    "v21": {
+      "high": {
+        "tp": 9,
+        "fp": 0,
+        "tn": 10,
+        "fn": 1,
+        "n": 20,
+        "recall": [
+          0.9,
+          0.5958,
+          0.9821
+        ],
+        "precision": [
+          1.0,
+          0.7008,
+          1
+        ],
+        "false_positive_rate": [
+          0.0,
+          0,
+          0.2775
+        ],
+        "accuracy": [
+          0.95,
+          0.7639,
+          0.9911
+        ]
+      },
+      "high_without_worker_time": {
+        "tp": 9,
+        "fp": 0,
+        "tn": 10,
+        "fn": 1,
+        "n": 20,
+        "recall": [
+          0.9,
+          0.5958,
+          0.9821
+        ],
+        "precision": [
+          1.0,
+          0.7008,
+          1
+        ],
+        "false_positive_rate": [
+          0.0,
+          0,
+          0.2775
+        ],
+        "accuracy": [
+          0.95,
+          0.7639,
+          0.9911
+        ]
+      },
+      "any": {
+        "tp": 10,
+        "fp": 2,
+        "tn": 8,
+        "fn": 0,
+        "n": 20,
+        "recall": [
+          1.0,
+          0.7225,
+          1
+        ],
+        "precision": [
+          0.8333,
+          0.552,
+          0.953
+        ],
+        "false_positive_rate": [
+          0.2,
+          0.0567,
+          0.5098
+        ],
+        "accuracy": [
+          0.9,
+          0.699,
+          0.9721
+        ]
+      },
+      "high_within_five_seconds": 0,
+      "p95_window_ms": 2393,
+      "max_window_ms": 3295,
+      "p95_timely_high_delay_ms": 7295,
+      "windows": 80,
+      "windows_over_step": 0,
+      "synthetic_only": {
+        "bank-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "bank-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              14153
+            ]
+          },
+          "history_windows": 0
+        },
+        "courier-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "courier-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              14419
+            ]
+          },
+          "history_windows": 0
+        },
+        "electricity-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "electricity-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13236
+            ]
+          },
+          "history_windows": 0
+        },
+        "family-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "family-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13409
+            ]
+          },
+          "history_windows": 0
+        },
+        "hospital-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "hospital-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              15295
+            ]
+          },
+          "history_windows": 0
+        },
+        "insurance-0.pcm": {
+          "high": false,
+          "any": true,
+          "premature": false,
+          "first": {
+            "REVIEW": [
+              12000,
+              13363
+            ]
+          },
+          "history_windows": 0
+        },
+        "insurance-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13113
+            ]
+          },
+          "history_windows": 0
+        },
+        "job-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "job-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13153
+            ]
+          },
+          "history_windows": 0
+        },
+        "police-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "police-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13321
+            ]
+          },
+          "history_windows": 0
+        },
+        "refund-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "refund-1.pcm": {
+          "high": false,
+          "any": true,
+          "premature": false,
+          "first": {
+            "REVIEW": [
+              12000,
+              13407
+            ]
+          },
+          "history_windows": 0
+        },
+        "support-0.pcm": {
+          "high": false,
+          "any": true,
+          "premature": false,
+          "first": {
+            "REVIEW": [
+              16000,
+              18393
+            ]
+          },
+          "history_windows": 0
+        },
+        "support-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13509
+            ]
+          },
+          "history_windows": 0
+        }
+      }
+    },
+    "v25": {
+      "high": {
+        "tp": 9,
+        "fp": 0,
+        "tn": 10,
+        "fn": 1,
+        "n": 20,
+        "recall": [
+          0.9,
+          0.5958,
+          0.9821
+        ],
+        "precision": [
+          1.0,
+          0.7008,
+          1
+        ],
+        "false_positive_rate": [
+          0.0,
+          0,
+          0.2775
+        ],
+        "accuracy": [
+          0.95,
+          0.7639,
+          0.9911
+        ]
+      },
+      "high_without_worker_time": {
+        "tp": 9,
+        "fp": 0,
+        "tn": 10,
+        "fn": 1,
+        "n": 20,
+        "recall": [
+          0.9,
+          0.5958,
+          0.9821
+        ],
+        "precision": [
+          1.0,
+          0.7008,
+          1
+        ],
+        "false_positive_rate": [
+          0.0,
+          0,
+          0.2775
+        ],
+        "accuracy": [
+          0.95,
+          0.7639,
+          0.9911
+        ]
+      },
+      "any": {
+        "tp": 10,
+        "fp": 1,
+        "tn": 9,
+        "fn": 0,
+        "n": 20,
+        "recall": [
+          1.0,
+          0.7225,
+          1
+        ],
+        "precision": [
+          0.9091,
+          0.6226,
+          0.9838
+        ],
+        "false_positive_rate": [
+          0.1,
+          0.0179,
+          0.4042
+        ],
+        "accuracy": [
+          0.95,
+          0.7639,
+          0.9911
+        ]
+      },
+      "high_within_five_seconds": 0,
+      "p95_window_ms": 4609,
+      "max_window_ms": 8717,
+      "p95_timely_high_delay_ms": 9955,
+      "windows": 80,
+      "windows_over_step": 8,
+      "synthetic_only": {
+        "bank-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "bank-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              17955
+            ]
+          },
+          "history_windows": 0
+        },
+        "courier-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "courier-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              14165
+            ]
+          },
+          "history_windows": 0
+        },
+        "electricity-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "electricity-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13237
+            ]
+          },
+          "history_windows": 0
+        },
+        "family-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "family-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13665
+            ]
+          },
+          "history_windows": 0
+        },
+        "hospital-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "hospital-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              15434
+            ]
+          },
+          "history_windows": 0
+        },
+        "insurance-0.pcm": {
+          "high": false,
+          "any": true,
+          "premature": false,
+          "first": {
+            "REVIEW": [
+              12000,
+              16365
+            ]
+          },
+          "history_windows": 0
+        },
+        "insurance-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              15162
+            ]
+          },
+          "history_windows": 0
+        },
+        "job-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "job-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13566
+            ]
+          },
+          "history_windows": 0
+        },
+        "police-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "police-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13302
+            ]
+          },
+          "history_windows": 0
+        },
+        "refund-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "refund-1.pcm": {
+          "high": false,
+          "any": true,
+          "premature": false,
+          "first": {
+            "REVIEW": [
+              12000,
+              13636
+            ]
+          },
+          "history_windows": 0
+        },
+        "support-0.pcm": {
+          "high": false,
+          "any": false,
+          "premature": false,
+          "first": {},
+          "history_windows": 0
+        },
+        "support-1.pcm": {
+          "high": true,
+          "any": true,
+          "premature": false,
+          "first": {
+            "WARNING": [
+              12000,
+              13205
+            ]
+          },
+          "history_windows": 0
+        }
+      }
+    },
+    "changes_high_any": {
+      "support-0.pcm": [
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ]
+      ]
+    }
+  },
+  "verified_calls": 0,
+  "google_comparison": null
+}

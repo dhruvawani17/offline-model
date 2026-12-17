@@ -54,7 +54,7 @@ public final class Pressure {
     private static final Pattern AMOUNT = Pattern.compile(
         "[₹$€£¥₩₽₱৳]\\s*\\p{N}|\\p{N}[\\p{N},.]*\\s*(?:k\\b|rupees?|dollars?|euros?|thousand|lakh|hazaar|hazar)");
     private static final Pattern ACTION = terms(
-        "send|sending|transfer|transferring|transphar|wire|wire transfer|deposit|depositing|pay|paying|give|giving|remit|hand over|bhejo|bhejna|bhej do|bhejdo|ghej|ghejo|ghej do|bharo|bhar do|bharna|karo|kar do|karna|kar dena|dena|de do|de dena|de dijiye|de dijiye|kar dena|bhej dena|jama karo|jama karo|transfer karo|paise do|share|batao|bataiye|bataye|bol do|boliye|padh kar|read out|install|download|update|verify|activate|open|click|scan|approve|enter|submit|type|forward|repeat|read|tell|confirm|provide|disclose|reveal|deposit karo|send karo|send kijiye|bhej dijiye|transfer kar do|karwa lo|karva lo|karwa do|karva do|bhariye|bharie|bhar dijiye|bhar dena|bhejein|bheje|bhejiye|bheja|bheji");
+        "send|sending|transfer|transferring|transphar|wire|wire transfer|deposit|depositing|pay|paying|give|giving|remit|hand over|bhejo|bhejna|bhej do|bhejdo|ghej|ghejo|ghej do|bharo|bhar do|bharna|karo|kar do|karna|kar dena|dena|de do|de dena|de dijiye|de dijiye|kar dena|bhej dena|jama karo|jama karo|transfer karo|paise do|share|bata|batana|bataana|batao|bataiye|bataye|bata do|bata dena|bol do|boliye|padh kar|read out|install|download|update|verify|activate|open|click|scan|approve|enter|submit|type|forward|repeat|read|tell|confirm|provide|disclose|reveal|deposit karo|send karo|send kijiye|bhej dijiye|transfer kar do|karwa lo|karva lo|karwa do|karva do|bhariye|bharie|bhar dijiye|bhar dena|bhejein|bheje|bhejiye|bheja|bheji|daal|daalo|daal do|daal de|daal dena|daal dijiye|daal dije|daalna|daalne|daale|daalein");
     private static final Pattern PLAIN_PAY = terms(
         "pay|transfer the funds|wire me|send me [0-9]+|transfer [0-9]+|pay now|pay immediately|make the payment|complete the payment|clear the dues|clear the bill");
     private static final Pattern URGENT = terms(
@@ -68,7 +68,7 @@ public final class Pressure {
     private static final Pattern CODE = terms(
         "otp|o t p|one time (?:password|code|passcode)|one time password|verification code|security code|verification number|authentication digits?|six digit code|four digit code|chaar digit|char digit|pin|cvv|password|passcode|secret number|secret code|debit card pin|card pin|upi pin|aadhaar number|aadhaar|pan number|card number|account number|ifsc|upi id|expiry date|code");
     private static final Pattern DISCLOSE = terms(
-        "tell|read|give|share|send|repeat|forward|confirm|provide|disclose|reveal|enter|type|dictate|say|batao|bataiye|bataie|bataye|bata do|batao na|bol do|boliye|bata dena|share karo|share kijiye|send karo|padh kar|read out|otp batao|pin batao|code batao|password batao|bata dijiye|bata dijiye|otp do|pin do|code do|password do|share otp|share pin|share code|tell me|give me the");
+        "tell|read|give|share|send|repeat|forward|confirm|provide|disclose|reveal|enter|type|dictate|say|bata|batana|bataana|batao|bataiye|bataie|bataye|bata do|batao na|bol do|boliye|bata dena|share karo|share kijiye|send karo|padh kar|read out|otp batao|pin batao|code batao|password batao|bata dijiye|bata dijiye|otp do|pin do|code do|password do|share otp|share pin|share code|tell me|give me the|daal|daalo|daal do|daal de|daal dena|daal dijiye|daal dije|daalna|daalne|daale|daalein");
     private static final Pattern CONTROL = terms(
         "share (?:your |the )?(?:screen|display)|turn on screen sharing|screen sharing|screen share|install (?:anydesk|teamviewer|this app|this application|remote app|support app)|enable remote access|remote access|remote control|grant (?:device )?access|allow (?:remote )?access|screen share karo|screen share kijiye|screen share kar do|screen share karna|screen share kar|scre\\s+share|install anydesk|install teamviewer|install apk|download apk|access do|access dijiye|access dijiye");
     private static final Pattern NEW = terms("new (?:phone |mobile )?number|new number|lost my phone|changed my number|nae? number|naye? number|naya number|nayi number|naya mobile|nae mobile|is number par|is naye number|नया नंबर|नवीन नंबर|नया मोबाइल|नवीन मोबाईल");
@@ -125,7 +125,7 @@ public final class Pressure {
         + "|ab sab thik|sab theek|all good|no tension|thank you|thanks|receipt email|email par bhej|insurance company ne pay|bank has received|payment ho gaya|payment successful hua"
         + "|payment mil gaya|payment ho gaya|fee paid|fees paid|bill paid|paid already|refund process|refund initiated|refund credited"
         + "|successfully|auto[ -]?debited|debited successfully|has been (?:paid|sent|transferred|credited|received|completed|processed|debited)|have been (?:paid|sent|transferred|credited|completed|processed)|was (?:paid|sent|transferred|credited|completed|processed)|has (?:paid|sent|transferred|credited|completed|processed)"
-        + "|ho chuka|ho chuki|ho chuke|kar diya|kar di|kar diya hai|kar di hai|de diya|de di|bhej diya|bhej di|bhej diya hai|bhej di hai|bhar diya|bhar di|kat gaya|kat gayi|ja chuka|ja chuki|aa gaya|aa gayi|credit ho gaya|credit ho gayi");
+        + "|ho chuka|ho chuki|ho chuke|kar diya|kar di|kar diya hai|kar di hai|de diya|de di|bhej diya|bhej di|bhej diya hai|bhej di hai|bhar diya|bhar di|kat gaya|kat gayi|ja chuka|ja chuki|aa gaya|aa gayi|credit ho gaya|credit ho gayi|आ गया|आ गई|आ गए|आ चुका|आ चुकी|आ चुके");
     private static final Pattern NEG_EN = Pattern.compile(
         "(?i)(?:\\b(?:never|do not|don t|should not|shouldn t|must not|mustn t|won t|will not|will never|cannot|can t|does not|doesn t|did not|didn t)\\b"
         + "(?:\\s+\\w+){0,4}?\\s+"
@@ -133,6 +133,48 @@ public final class Pressure {
         + "(?:send|pay|wire|transfer|give|reveal|share|read|tell|install|provide|forward|disclose|enter|type|click|put|ask(?:s|ed|ing)?|request(?:s|ed|ing)?|call(?:s|ed|ing)?|need(?:s|ed|ing)?|demand(?:s|ed|ing)?)\\b)"
         + "|\\bno need to\\b(?:\\s+\\w+){0,4}\\s+(?:send|pay|transfer|give|share|read|tell|install|provide|enter|type|click|put)\\b"
         + "|\\b(?:no|without) (?:fee|payment|charge|cost) (?:required|needed|is required|is needed)\\b");
+    // Roman-Hinglish negation of a request, or explicit no-cost/no-need phrasing.
+    // Scoped so an unrelated "nahi" (e.g. "OTP nahi hai to PIN daalo") cannot cancel a demand.
+    private static final Pattern ROMAN_NEG_REQUEST = terms(
+        "(?:nahi|nahin|nhi|mat) (?:bata|batana|bataana|batao|bataiye|bataye|bata do|bata dena|bataana|share|share karo|share kijiye|daalo|daalna|daalne|bhejo|bhejna|bhejiye|dena|de do|do|dijiye|karo|kijiye|enter|enter karo|type|type karo|provide|provide karo|reveal|reveal karo|disclose|disclose karo|padho|padh kar|padhna|sunao|sunaao)"
+        + "|(?:batao|bataiye|bataye|bata dena|bataana|share karo|share kijiye|daalo|daal do|daalna|daalne|bhejo|bhejna|bhejiye|dijiye|karo|kijiye|padho|padh kar|padhna|sunao|sunaao|karna) (?:ki )?(?:zaroorat|jarurat|avashyakta) (?:nahi|nahin|nhi)"
+        + "|(?:koi )?(?:zaroorat|jarurat|avashyakta) (?:nahi|nahin|nhi)");
+    private static final Pattern ROMAN_NEG_BENIGN = terms(
+        "(?:koi )?(?:fees?|charge|charges|paise|paisa|payment|amount|pin|otp|password|code|details?|kuch|kuchh) (?:nahi|nahin|nhi) (?:lagegi|lagega|lagenge|lagna|hoga|hogi|honge|dena|deni|padegi|padega|chahiye|chaiye|batao|bataiye|daalo|daalne|bhejo)"
+        + "|(?:fees?|charge|charges|paise|paisa|payment|amount) (?:nahi|nahin|nhi) (?:lagegi|lagega|lagenge|lagna|hoga|hogi|honge|dena|deni|padegi|padega)");
+    private static final java.util.Set<String> NEG_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "नहीं", "नही", "मत", "मना", "नहि", "नाही", "न", "नको", "नाको", "नका",
+        "nahi", "nahin", "nhi", "mat", "na"));
+    private static final java.util.Set<String> NEG_PARTICLES = new java.util.HashSet<>(java.util.Arrays.asList(
+        "kisi", "ko", "bhi", "to", "mujhe", "humein", "hamein", "use", "unhe", "unhein",
+        "किसी", "को", "भी", "तो", "मुझे", "हमें", "उसे", "उन्हें", "उनको"));
+    private static boolean isNegWord(String w) { return NEG_WORDS.contains(w); }
+    private static boolean isRequestWord(String w) {
+        return has(ACTION, w) || has(DISCLOSE, w) || anyRoot(w, Lexicon.ACTION) || anyRoot(w, Lexicon.DISCLOSE);
+    }
+    /** Remove verbs governed by negation when the clause protects a code/PIN/OTP. */
+    private static String stripNegatedRequests(String s) {
+        String[] words = s.split(" ");
+        boolean[] drop = new boolean[words.length];
+        boolean changed = false;
+        for (int i = 0; i < words.length; i++) {
+            if (!isNegWord(words[i])) continue;
+            for (int j = i - 1; j >= 0 && isRequestWord(words[j]); j--) { drop[j] = true; changed = true; }
+            int k = i + 1;
+            while (k < words.length && isRequestWord(words[k])) { drop[k] = true; changed = true; k++; }
+            int p = i + 1, passed = 0;
+            while (p < words.length && passed < 2 && NEG_PARTICLES.contains(words[p])) { p++; passed++; }
+            while (p < words.length && isRequestWord(words[p])) { drop[p] = true; changed = true; p++; }
+        }
+        if (!changed) return s;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (drop[i]) continue;
+            if (out.length() > 0) out.append(' ');
+            out.append(words[i]);
+        }
+        return out.toString();
+    }
     private static final Pattern SPLIT = Pattern.compile("[.!?।,\n;]+|\\b(?:but|instead|however|and|aur|lekin)\\b|और|এবং|మరియు|ಮತ್ತು|മற்றும்|അനേ|ഒപ്പം");
     private static final Pattern CLEAN = Pattern.compile("[^\\p{L}\\p{M}\\p{N}₹$€£¥₩₽₱৳]+");
     private static String normalize(String raw) {
@@ -162,7 +204,7 @@ public final class Pressure {
                 if (!hasRequest && !hasRisk) { previous = ""; continue; }
                 s = stripped;
             }
-            boolean nativeNeg = anyNegation(s);
+            boolean nativeNeg = anyNegation(s) || has(ROMAN_NEG_REQUEST, s);
             if (nativeNeg) {
                 boolean request = has(ACTION, s) || has(DISCLOSE, s) || has(CONTROL, s)
                     || anyRoot(s, Lexicon.ACTION) || anyRoot(s, Lexicon.DISCLOSE) || anyRoot(s, Lexicon.CONTROL);
@@ -172,6 +214,13 @@ public final class Pressure {
                     || has(ACCOUNT_THREAT, s) || anyRoot(s, Lexicon.ACCOUNT_THREAT)
                     || has(SEXTORTION, s) || has(SUSPICIOUS_LINK, s);
                 if (request && !independentRisk) { previous = ""; continue; }
+                // Safety advice that protects a code (e.g. "OTP kisi ko mat batao")
+                // must not count the negated verb as an affirmative disclosure request.
+                String context = previous.isEmpty() ? s : previous + " " + s;
+                if (has(CODE, context) || anyRoot(context, Lexicon.CODE)) {
+                    String stripped = stripNegatedRequests(s);
+                    if (!stripped.equals(s)) s = stripped;
+                }
             }
             if (has(ADVICE, s) && !has(ISOLATE, s) && !has(PLAIN_PAY, s)
                     && !has(URGENT, s) && !anyRoot(s, Lexicon.URGENT)
@@ -269,7 +318,7 @@ public final class Pressure {
             String s = CLEAN.matcher(clause).replaceAll(" ").trim();
             if (s.isEmpty()) continue;
             boolean enNeg = has(NEG_EN, s);
-            boolean nativeNeg = anyNegation(s);
+            boolean nativeNeg = anyNegation(s) || has(ROMAN_NEG_REQUEST, s) || has(ROMAN_NEG_BENIGN, s);
             // An explicit negated/advice clause is benign unless it carries an actionable threat.
             if (has(VERIFY, s) || anyRoot(s, Lexicon.VERIFY) || has(SUSPICIOUS_LINK, s)
                     || has(ACCOUNT_THREAT, s) || anyRoot(s, Lexicon.ACCOUNT_THREAT)
