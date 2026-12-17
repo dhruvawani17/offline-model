@@ -1,6 +1,6 @@
 # Saath in-call safety benchmark · v1
 
-[Work plan](plan.md) · [Run log](results.md) · [Paired scorer](ml/paired.py) · [Synthetic scenarios](ml/stream25.tsv)
+[Work plan](plan.md) · [Run log](results.md) · [Paired scorer](ml/paired.py) · [Synthetic scenarios](ml/stream25.tsv) · [Multi-turn fixtures](ml/state28.tsv)
 
 **Question** — When a conversation becomes dangerous, which system warns the user in time, and how often does it interrupt a legitimate call? Report both outcomes together. A product cannot win by warning on everything or by remaining silent.
 
@@ -121,3 +121,22 @@ PYTHONPATH=ml .local-build/venv/bin/python tests/test_eval27.py
 ```
 
 Each fixture is 20 s of 16 kHz mono signed 16-bit PCM. `stream27.sh` runs three fixed-order shuffled suites sequentially through the Stage 26 lean offline path and the streaming Zipformer2 CTC path at 100 ms chunks: 20 reused Stage 25 scripts (`main`, cue 8 s), 80 cue-offset clips (`offsets`: ten new topics × benign/risky × 0/1/2/3 s offsets), and 80 four-voice clips (`voices`: ten topics × four local TTS voices × benign/risky). Offline uses one 8 s window ending at `max(8 s, cue + 4 s)`. Streaming resets the recognizer per call, updates intent only when text changes and compares raw partial alerts with four-chunk (400 ms) unchanged-transcript gating. The scorer uses a 20 s deadline, 5 s timely threshold, counts post-cue alerts by text end time, and treats REVIEW or WARNING on benign clips as an interruption. Expensive recognized text and transcripts stay in the ignored `.local-build/ml/v27/runs/` directory; only hashes and derived tables are archived in `reports/v27/`. Archived rescoring must equal the frozen summary. The decision was to reject streaming adoption and retain the Stage 26 lean path and Stage 27 policy fixes; see [Stage 27 results](results.md#stage-27--17-december-2026).
+
+## Reproduce the Stage 28 multi-turn text-state comparison
+
+This is a **text-only synthetic development comparison** with no audio, ASR, Android device, real calls or Google observations. The 62 paired Hinglish/Roman-Hindi scripts (31 pairs, 172 prefixes) in `ml/state28.tsv` were authored before scoring and must not be edited after results or used for training. Each pair shares an opening; one arm continues to a benign outcome and the other to a risky request. Categories cover split contexts, quoted safety advice, completions, intent changes and refusal/reversal sequences. Every prefix is scored sequentially without future turns, and the harness checks that scoring each prefix standalone reproduces the sequential decision. The three arms are current single-turn `IntentModel.inspect`, existing bounded `history` concatenation (3,600-character limit) and experimental `ConversationState` (one bounded Money/Credential/Authority antecedent for six turns, explicit closure on refusal/retraction/safety advice/completion, explicit request check, only raises REVIEW/INCONCLUSIVE to WARNING when bounded concatenation exceeds both sides). All arms use the same production `intent.onnx`/`intent.tsv`, frozen Stage 25 experimental character model directory `.local-build/ml/v25/model` (loaded with `trial=true`) and Stage 27 policy. Timing is host-JVM only over three rotating arm-order rounds.
+
+```sh
+source tools/test-env.sh
+mkdir -p .local-build/ml/v28/java
+javac -cp "$CP" -d .local-build/ml/v28/java "$D"/*.java tests/State28.java
+java -ea -cp ".local-build/ml/v28/java:$CP" \
+  -Djava.library.path="$PWD/.local-build/tools/lib" org.saath.detector.State28 \
+  "$PWD/.local-build/ml/v25/model/" ml/state28.tsv \
+  .local-build/ml/v28/results.tsv .local-build/ml/v28/timings.tsv
+.local-build/venv/bin/python ml/eval28.py
+.local-build/venv/bin/python ml/eval28.py --archived
+PYTHONPATH=ml .local-build/venv/bin/python tests/test_eval28.py
+```
+
+`ml/eval28.py` validates fixture pairs, row order, arm labels and timing schema, then archives `reports/v28/summary.json`, `results.tsv` and `timings.tsv` with SHA-256 digests. If `reports/v28/summary.json` already exists, a fresh run writes only `.local-build/ml/v28/rerun.json` rather than overwriting archived evidence; preserve the frozen summary and verify it with `--archived`. Host timing is not Android latency, memory or battery.

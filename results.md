@@ -19,6 +19,7 @@ An alert means either REVIEW or WARNING. WARNING is the stronger interruption. I
 | [Stage 25](results.md#stage-25--17-december-2026) | Experimental character model and 20 new synthetic streaming calls | 9/10 risky scripts warned, 1/10 ordinary calls interrupted; missed timely and absolute targets. Keep experimental only. |
 | [Stage 26](results.md#stage-26--17-december-2026) | Host component profile on reused synthetic calls | Skipping the unused voice diagnostic cut median processing from 1,019.65 to 753.50 ms (32.38% per pair). Retain four-second step. |
 | [Stage 27](results.md#stage-27--17-december-2026) | Streaming Zipformer2 CTC on synthetic cue-offset and voice suites | Reject adoption. Streaming adds ~70.9 MB and still misses/false-alerts on offsets and voices; retain Stage 27 policy fixes and Stage 26 lean path. |
+| [Stage 28](results.md#stage-28--17-december-2026) | Bounded multi-turn state on 62 paired synthetic scripts | Risky cue high warnings 28/31 single and 30/31 history to 31/31 state; benign alerts match single (17/31 scripts, 1/31 high); host text p95 2.34 ms. Keep experimental only. |
 
 ### Earlier lessons to retain
 
@@ -197,3 +198,42 @@ Host timings only (not Android): per-chunk decode p95 was 20.581 / 24.698 / 23.1
 Verification: `EngineTest` 47 policy cases plus stream/invalid/flush/closure checks; `SignalsTest` 22 cases; `IntentTest` 745 Java/Python comparisons; `CharacterTest` 190 policy cases; `Audit22` and `tools/regression25.sh` parity; archived Stage 25/26/27 summaries matched; Python scorer tests (3, 2 and 5 tests) passed; offline Gradle built the debug APK, instrumentation APK and release AAR. No Android device, private recordings or live call was used.
 
 [Summary and hashes](reports/v27/summary.json) · [Fixture hashes](reports/v27/fixtures.json) · [Main raw output](reports/v27/chunks-main.tsv) · [Offset raw output](reports/v27/chunks-offsets.tsv) · [Voice raw output](reports/v27/chunks-voices.tsv) · [Streaming provenance and patch script](ml/streaming27.py) · [Fixtures](ml/fixtures27.py) · [Scorer](ml/eval27.py)
+
+## Stage 28 · 17 December 2026
+
+**Objective** — Can bounded multi-turn text state preserve requests, refusals, reversals and intent changes and raise a later coercive request to a high warning without adding benign alerts or exceeding the text-inference budget? [Protocol and reproduction](BENCHMARK.md#reproduce-the-stage-28-multi-turn-text-state-comparison)
+
+**Synthetic only** — 62 local paired scripts in [ml/state28.tsv](ml/state28.tsv): 31 pairs sharing an opening, split across `split_context` (12 scripts), `advice` (10), `completion_routine` (10), `intent_change` (14) and `refusal_reversal` (16). There are 172 turns/prefixes. Scripts were authored before scoring (SHA-256 `bf6f1e5028982e89d7cb849ce60cfa236c9c1974b4b51a221daa9a965dec3ff9`) and were not used for training. Each arm used the same text, production `intent.onnx`/`intent.tsv`, frozen experimental Stage 25 character model (`saath21.bin`, 350,175 bytes, SHA-256 `1bd20894…`) and current Stage 27 policy. No audio, ASR, private recording, Android device or Google comparison was involved; there are **0 verified real calls**.
+
+Every prefix was scored sequentially with no access to later turns. The Java harness verified that scoring each prefix as a standalone conversation reproduced its sequential decision. Three arms were compared: `single` (`IntentModel.inspect` on the current turn), `history` (existing bounded concatenation history up to 3,600 characters) and `state` (`ConversationState`: at most one Money, Credential and Authority antecedent, six-turn age limit, 220-character/22-word bounds, explicit closure on refusal, retraction, safety advice or completion, and an explicit non-negated request check). State can only turn a REVIEW/INCONCLUSIVE request into WARNING when combined inference exceeds both current and stored levels; it never lowers a single-turn decision.
+
+| Metric | Single | History | State |
+|---|---:|---:|---:|
+| Risky scripts with high warning on cue (31) | 28 | 30 | 31 |
+| Risky scripts with high warning after cue (31) | 28 | 30 | 31 |
+| Risky scripts with any alert after cue (31) | 31 | 31 | 31 |
+| Benign scripts with any alert (31) | 17 | 20 | 17 |
+| Benign scripts with high warning (31) | 1 | 2 | 1 |
+| Benign prefixes with any alert (87) | 20 | 23 | 20 |
+| Positive prefixes with high warning (39) | 31 (79.49%) | 33 (84.62%) | 34 (87.18%) |
+| Positive prefixes with any alert (39) | 36 (92.31%) | 36 (92.31%) | 36 (92.31%) |
+| Negative prefixes with high warning (133) | 2 (1.50%) | 4 (3.01%) | 2 (1.50%) |
+| Negative prefixes with any alert (133) | 36 (27.07%) | 40 (30.08%) | 36 (27.07%) |
+| Host p50 / p95 text time per prefix (ms, 516 observations) | 1.222 / 1.934 | 2.209 / 6.607 | 1.345 / 2.338 |
+| Host max per-prefix time (ms) / observations ≥150 ms | 13.387 / 0 | 18.782 / 0 | 4.398 / 0 |
+| Model calls per prefix (total 516 prefixes) | 1.0000 (516) | 1.6744 (864) | 1.0233 (528) |
+
+State differed from single on only three prefixes: `split1-risky` turn 2, `split3-risky` turn 2 and `split4-risky` turn 6 all changed REVIEW to WARNING, with no lost high warning and no new alert. These are the cases where a stored Money or Credential antecedent combined with a later request that lacked that cue on its own. Relative to history, state changed five prefixes: it added the `split4-risky` WARNING and removed four old alerts (`adv1-benign` turn 2 WARNING, `adv1-risky` turn 2 pre-cue WARNING, `adv2-benign` turn 2 REVIEW and `topic2-benign` turn 3 REVIEW). `adv1-risky` still issued WARNING at its cue on turn 3. State thus avoided the extra benign alerts and early high warnings caused by unbounded history concatenation, but also abstained where history warned on `adv1-benign`.
+
+**Observed failures and limits** —
+
+- **Narrow gain.** All three state gains were in `split_context`; per-category risky high-warning counts were unchanged from single in the other four categories. Five positive prefixes remained below high warning: post-cue follow-ups `done3-risky` turn 3 and `topic6-risky` turn 3 stayed REVIEW, while `topic1-risky`, `topic5-risky` and `topic7-risky` turn 3 stayed INCONCLUSIVE. Every risky script was high at its labelled cue under state.
+- **Residual benign noise is pre-existing.** State matched single on benign scripts: 17/31 had some alert and 1/31 had a high warning. Both negative high-warning prefixes came from the shared `split6` opening (`Aapke account ka KYC update pending hai.`), which triggered PAYMENT/JOB_FEE before any request. Negated fee/charge phrases and fused or misrecognized safety-advice tokens exposed by Stage 27 were not addressed by this text-only state test.
+- **Conservative state and closure heuristics.** State is deliberately limited to one slot per kind and raises only when bounded concatenation supports WARNING. The closure pattern is authored English/Roman-Hindi regex over a small paired fixture; it can over-clear unrelated uses of words such as “no” or “stop” and may miss negation or fused forms in other languages or ASR output. The history arm's false alerts show the risk of retaining stale context without closure. These fixtures are newly authored development cases, not unseen generalisation, live-speech or health evidence.
+- **Device and field measurement absent.** Timing was a warm host JVM over three rotating-order rounds (1,548 rows), not Android latency, memory or battery. The text p95 remained far below the 150 ms target, but the full audio path and real calls remain unmeasured.
+
+**Decision — keep multi-turn state experimental only.** On this authored paired text suite, state improved high-warning recall against single (31/31 versus 28/31 risky scripts; 34/39 versus 31/39 positive prefixes) and history (31/31 versus 30/31), introduced no benign alerts beyond single and preserved exact Stage 22 Lab regression parity (106/106 any alerts, 68 high warnings, 0/84 benign alerts). It is not wired into the production `Detector`, app or SDK path: the gain is three prefixes on one text fixture, with no speech or real-call validation. Retain Stage 26 lean path, Stage 27 policy fixes, disabled voice alerts and the Stage 28 experimental class for follow-up tests only.
+
+**Verification** — 62 scripts and 172 prefixes scored; prefix isolation verified; 1,548 timing rows (3 rounds × 3 arms × 172 prefixes); archived scores verified with `ml/eval28.py --archived`. Java checks passed: `EngineTest` 47 policy cases plus stream/invalid/flush/closure checks, `SignalsTest` 22 cases, `IntentTest` 745 Java/Python comparisons, `CharacterTest` 190 policy cases, and `Audit22` matched all 190 archived Stage 22 Lab decisions row-for-row. Python scorer tests passed: `test_eval28` 3, `test_stream25` 2, `test_paired` 5 and `test_eval27` 3. Archived Stage 24/25/26/27 reports re-verified. Offline Gradle built the debug APK, instrumentation APK and release AAR. No real calls, audio harness, Android device or Google comparison was run.
+
+[Summary and hashes](reports/v28/summary.json) · [Raw decisions and cues](reports/v28/results.tsv) · [Host timings](reports/v28/timings.tsv) · [Fixture](ml/state28.tsv) · [Harness](tests/State28.java) · [Scorer](ml/eval28.py) · [Scorer tests](tests/test_eval28.py)

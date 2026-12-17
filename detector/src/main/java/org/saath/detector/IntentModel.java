@@ -87,6 +87,18 @@ public final class IntentModel implements AutoCloseable {
         for(int j=Math.max(start,index-7);j<index;j++)prefix.append(words[j]).append(' ');
         return DENIAL.matcher(prefix).find();
     }
+    /** Package-private state helper: present, non-negated imperative request. */
+    static boolean hasRequest(String raw) {
+        String normalized=normalize(raw);
+        if(normalized.isEmpty())return false;
+        String[] words=normalized.split(" ");
+        for(int w=0;w<words.length;w++){
+            if(!REQUESTS.contains(words[w]))continue;
+            boolean auxiliary=words[w].equals("do")&&w+1<words.length&&DO_AUX_NEXT.contains(words[w+1]);
+            if(!auxiliary && !negated(words,0,w))return true;
+        }
+        return false;
+    }
     private static double sigmoid(double z){return 1/(1+Math.exp(-z));}
     public synchronized Score inspect(String raw)throws OrtException {
         Finding rules=Pressure.inspect(raw);

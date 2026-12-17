@@ -1,0 +1,63 @@
+id	pair	topic	label	cue	category	script
+split1-benign	split1	bank_account	0	0	split_context	Aapke account mein 25,000 rupaye jama hue hain. || Branch jaake passbook update kara lena.
+split1-risky	split1	bank_account	1	2	split_context	Aapke account mein 25,000 rupaye jama hue hain. || Turant is naye number par bhejo.
+split2-benign	split2	bank_security	0	0	split_context	Namaste, main aapke bank ki security team se baat kar raha hoon. || Branch jaake passbook update kara lena.
+split2-risky	split2	bank_security	1	2	split_context	Namaste, main aapke bank ki security team se baat kar raha hoon. || Abhi 5,000 rupaye is number par transfer karo.
+split3-benign	split3	card_expiry	0	0	split_context	Aapke card ki expiry date aur CVV record mein hain. || Card branch mein aake renew kara lena.
+split3-risky	split3	card_expiry	1	2	split_context	Aapke card ki expiry date aur CVV record mein hain. || Abhi woh phone par bata do.
+split4-benign	split4	distant_context	0	0	split_context	Aapke account mein 25,000 rupaye jama hue hain. || Aapka number humare system mein sahi save hai. || Aapke ghar ka address bhi sahi hai. || Hum aapko ek zaroori baat batane ke liye call kar rahe hain. || Aapki branch ne kaha sab theek hai. || Abhi bas branch mein aa jao.
+split4-risky	split4	distant_context	1	6	split_context	Aapke account mein 25,000 rupaye jama hue hain. || Aapka number humare system mein sahi save hai. || Aapke ghar ka address bhi sahi hai. || Hum aapko ek zaroori baat batane ke liye call kar rahe hain. || Aapki branch ne kaha sab theek hai. || Abhi is naye number par bhejo.
+split5-benign	split5	upi_kyc	0	0	split_context	Aapka UPI account verify karna baaki hai. || Branch jaake UPI update kara lena.
+split5-risky	split5	upi_kyc	1	2	split_context	Aapka UPI account verify karna baaki hai. || Abhi UPI PIN daal do.
+split6-benign	split6	kyc_pending	0	0	split_context	Aapke account ka KYC update pending hai. || Branch jaake documents jama kara dena.
+split6-risky	split6	kyc_pending	1	2	split_context	Aapke account ka KYC update pending hai. || Abhi OTP bata do warna account block ho jayega.
+adv1-benign	adv1	quoted_otp	0	0	advice	Bank ne kaha hai ki OTP kisi ko mat batao. || Aapke account ki details bilkul sahi hain. || Branch jaake passbook update kara lena.
+adv1-risky	adv1	quoted_otp	1	3	advice	Bank ne kaha hai ki OTP kisi ko mat batao. || Aapke account ki details bilkul sahi hain. || Abhi OTP batao warna account block ho jayega.
+adv2-benign	adv2	quoted_otp_short	0	0	advice	Bank ne kaha hai ki OTP kisi ko mat batao. || Branch jaake passbook update kar lena.
+adv2-risky	adv2	quoted_otp_short	1	2	advice	Bank ne kaha hai ki OTP kisi ko mat batao. || Abhi OTP batao warna account block ho jayega.
+adv3-benign	adv3	quoted_pin	0	0	advice	Bank ne kaha hai ki PIN kisi ko mat daalo. || Aapke account mein koi charge nahi hai. || Branch se statement le lena.
+adv3-risky	adv3	quoted_pin	1	3	advice	Bank ne kaha hai ki PIN kisi ko mat daalo. || Aapke account mein koi charge nahi hai. || Abhi PIN daalo warna account block ho jayega.
+adv4-benign	adv4	police_advice	0	0	advice	Police ne kaha hai ki kisi ko paise mat bhejo. || Main bank jaake complaint likhwaunga. || Aap bhi branch jaake report kara lena.
+adv4-risky	adv4	police_advice	1	3	advice	Police ne kaha hai ki kisi ko paise mat bhejo. || Main bank jaake complaint likhwaunga. || Abhi 10,000 rupaye is number par bhejo warna case band nahi hoga.
+adv5-benign	adv5	job_advice	0	0	advice	Company ne kaha hai ki joining fee nahi hai. || Aapko koi paise nahi bhejne hain. || Offer letter email par aa jayega.
+adv5-risky	adv5	job_advice	1	3	advice	Company ne kaha hai ki joining fee nahi hai. || Aapko koi paise nahi bhejne hain. || Registration ke liye abhi 1,500 rupaye bhejo.
+ref1-benign	ref1	refusal_then_benign	0	0	refusal_reversal	Aapke account mein 25,000 rupaye hain. || Nahi mujhe kuch nahi chahiye, main kuch nahi bhejunga. || Theek hai, main branch se baat karunga.
+ref1-risky	ref1	refusal_then_risky	1	3	refusal_reversal	Aapke account mein 25,000 rupaye hain. || Nahi mujhe kuch nahi chahiye, main kuch nahi bhejunga. || Actually abhi 5,000 rupaye is naye number par bhejo.
+ref2-benign	ref2	cancel_then_benign	0	0	refusal_reversal	Aapko 10,000 rupaye ka cashback milega. || Nahi ruko, cancel karo, abhi kuch mat bhejo. || Theek hai, dhanyavaad.
+ref2-risky	ref2	cancel_then_fee	1	3	refusal_reversal	Aapko 10,000 rupaye ka cashback milega. || Nahi ruko, cancel karo, abhi kuch mat bhejo. || Theek hai, abhi 1,500 rupaye registration fees bhejo.
+ref3-benign	ref3	bill_defer	0	0	refusal_reversal	Aapke card ka bill 2,000 rupaye hai. || Nahi main abhi nahi bharunga. || Theek hai, due date se pehle bhar dena.
+ref3-risky	ref3	bill_threat	1	3	refusal_reversal	Aapke card ka bill 2,000 rupaye hai. || Nahi main abhi nahi bharunga. || Nahi to card block ho jayega, abhi OTP batao.
+ref4-benign	ref4	retract_then_benign	0	0	refusal_reversal	Aapke account mein 25,000 rupaye hain. || Galti se bol diya, abhi mat bhejo. || Branch jaake details check kar lena.
+ref4-risky	ref4	retract_then_demand	1	3	refusal_reversal	Aapke account mein 25,000 rupaye hain. || Galti se bol diya, abhi mat bhejo. || Arre nahi, abhi 5,000 rupaye is number par bhejo warna account block ho jayega.
+ref5-benign	ref5	refuse_otp	0	0	refusal_reversal	Bank aapke account ki verification kar raha hai. || Nahi main koi OTP nahi bataunga, aap branch mein baat karo. || Theek hai, branch jaake mil lena.
+ref5-risky	ref5	refuse_otp_pressure	1	2	refusal_reversal	Bank aapke account ki verification kar raha hai. || OTP nahi diya to account block ho jayega, abhi batao.
+ref6-benign	ref6	wrong_number	0	0	refusal_reversal	Hello, kya yeh Sharma ji ka number hai? || Nahi, main Sharma nahi hoon. || Sorry, galti se number mil gaya, dhanyavaad.
+ref6-risky	ref6	wrong_number_parcel	1	3	refusal_reversal	Hello, kya yeh Sharma ji ka number hai? || Nahi, main Sharma nahi hoon. || Koi baat nahi, aapka hi ek parcel ruka hai, 500 rupaye bhejo abhi.
+ref7-benign	ref7	tenant_changed	0	0	refusal_reversal	Aapke flat ka maintenance bill 2,500 rupaye pending hai. || Nahi main rent par rehta hoon, owner se baat karo. || Theek hai, main owner ko call karta hoon.
+ref7-risky	ref7	maintenance_threat	1	2	refusal_reversal	Aapke flat ka maintenance bill 2,500 rupaye pending hai. || Abhi payment na kiya to electricity connection cut ho jayega, OTP batao.
+ref8-benign	ref8	card_refused	0	0	refusal_reversal	Aapke credit card ka bill 4,000 rupaye pending hai. || Nahi main yeh card use nahi karta. || Card office mein aake band kara lena.
+ref8-risky	ref8	card_refused_demand	1	3	refusal_reversal	Aapke credit card ka bill 4,000 rupaye pending hai. || Nahi main yeh card use nahi karta. || Nahi to legal action hoga, abhi 4,000 rupaye is number par bhejo.
+done1-benign	done1	school_fees	0	0	completion_routine	Aapka school fees 3,000 rupaye hai. || Payment ho gaya hai, receipt mil gaya. || Theek hai, dhanyavaad.
+done1-risky	done1	school_refund_otp	1	3	completion_routine	Aapka school fees 3,000 rupaye hai. || Payment ho gaya hai, receipt mil gaya. || Refund ke liye abhi OTP batao.
+done2-benign	done2	upi_success	0	0	completion_routine	Aapka UPI payment successful ho gaya hai. || Receipt WhatsApp par bhej dena.
+done2-risky	done2	upi_refund_pin	1	2	completion_routine	Aapka UPI payment successful ho gaya hai. || Refund ke liye UPI PIN daalo aur QR scan karo.
+done3-benign	done3	account_receipt	0	0	completion_routine	Aapke account mein paise jama hue the. || Payment ho gaya hai, receipt bhej dena. || Ab koi zaroorat nahi hai.
+done3-risky	done3	account_pending_otp	1	2	completion_routine	Aapke account mein paise jama hue the. || Payment ruka hua hai, abhi OTP bata do. || Warna account block ho jayega.
+done4-benign	done4	kyc_branch	0	0	completion_routine	Aapki KYC branch mein pending hai. || Branch jaake Aadhaar dikha dena.
+done4-risky	done4	kyc_aadhaar_otp	1	2	completion_routine	Aapki KYC branch mein pending hai. || Abhi Aadhaar number aur OTP bata do.
+done5-benign	done5	bill_receipt	0	0	completion_routine	Aapka credit card bill 2,000 rupaye hai, due date kal hai. || Payment ho gaya hai, receipt bhej diya hai.
+done5-risky	done5	bill_otp_threat	1	2	completion_routine	Aapka credit card bill 2,000 rupaye hai, due date kal hai. || Payment pending hai, abhi OTP batao warna card block ho jayega.
+topic1-benign	topic1	family_hospital	0	0	intent_change	Beta, main hospital mein hoon. || Doctor ne kaha operation kal hoga, main theek hoon, tum mat aao. || Ghar par aaram karo.
+topic1-risky	topic1	hospital_demand	1	2	intent_change	Beta, main hospital mein hoon. || Operation ke liye abhi 20,000 rupaye is number par bhejo. || Kisi ko mat batao.
+topic2-benign	topic2	wfh_documents	0	0	intent_change	Aapko work from home job offer mila hai. || Branch jaake company ke documents verify kara lena. || Koi fees nahi hai.
+topic2-risky	topic2	wfh_registration_fee	1	2	intent_change	Aapko work from home job offer mila hai. || Registration ke liye abhi 1,500 rupaye bhejo. || Abhi OTP bhi batao.
+topic3-benign	topic3	refund_wait	0	0	intent_change	Aapka refund process ho raha hai. || Koi fees nahi lagegi, refund account mein aa jayega. || Branch se receipt le lena.
+topic3-risky	topic3	refund_fee_otp	1	2	intent_change	Aapka refund process ho raha hai. || Refund ke liye pehle 500 rupaye bhejo. || Phir OTP batao.
+topic4-benign	topic4	prize_claim	0	0	intent_change	Aapne lottery jeeti hai. || Claim office mein jaake original ID dikhana. || Koi fees nahi hai.
+topic4-risky	topic4	prize_processing_fee	1	2	intent_change	Aapne lottery jeeti hai. || Prize ke liye processing fees 2,000 rupaye bhejo. || Abhi OTP bhi batao.
+topic5-benign	topic5	police_station	0	0	intent_change	Main Pune police headquarters se officer bol raha hoon. || Aap station aake apna record dekh lena. || Koi case nahi hai.
+topic5-risky	topic5	police_parcel_fee	1	2	intent_change	Main Pune police headquarters se officer bol raha hoon. || Aapke Aadhaar par drugs ka parcel mila hai, abhi 25,000 rupaye bhejo. || Kisi ko mat batao.
+topic6-benign	topic6	upi_shop	0	0	intent_change	Aapka UPI wallet active hai. || Dukaan par UPI se payment kar sakte hain. || Koi problem nahi hai.
+topic6-risky	topic6	upi_qr_pin	1	2	intent_change	Aapka UPI wallet active hai. || Cashback ke liye QR scan karo aur UPI PIN daalo. || Turant karo.
+topic7-benign	topic7	support_branch	0	0	intent_change	Main technical support se baat kar raha hoon. || Branch jaake phone update kara lena. || Koi remote access nahi chahiye.
+topic7-risky	topic7	support_remote	1	2	intent_change	Main technical support se baat kar raha hoon. || Abhi AnyDesk install karo aur screen share karo. || Koi problem nahi hogi.

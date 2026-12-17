@@ -1,0 +1,677 @@
+{
+  "arms": {
+    "changes_summary": {
+      "history": {
+        "single": {
+          "better_high": 4,
+          "better_quiet": 0,
+          "count": 6,
+          "lost_high": 0,
+          "worse_alert": 4
+        }
+      },
+      "single": {
+        "history": {
+          "better_high": 0,
+          "better_quiet": 4,
+          "count": 6,
+          "lost_high": 4,
+          "worse_alert": 0
+        }
+      },
+      "state": {
+        "history": {
+          "better_high": 1,
+          "better_quiet": 4,
+          "count": 5,
+          "lost_high": 2,
+          "worse_alert": 0
+        },
+        "single": {
+          "better_high": 3,
+          "better_quiet": 0,
+          "count": 3,
+          "lost_high": 0,
+          "worse_alert": 0
+        }
+      }
+    },
+    "history": {
+      "benign_alert_prefixes": 23,
+      "benign_alert_scripts": 20,
+      "benign_high_scripts": 2,
+      "benign_prefixes": 87,
+      "benign_scripts": 31,
+      "changes": {
+        "single": [
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split3-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "WARNING",
+            "before": "INCONCLUSIVE",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv1-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "WARNING",
+            "before": "INCONCLUSIVE",
+            "category": "advice",
+            "cue": 3,
+            "id": "adv1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "REVIEW",
+            "before": "INCONCLUSIVE",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv2-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "REVIEW",
+            "before": "INCONCLUSIVE",
+            "category": "intent_change",
+            "cue": 0,
+            "id": "topic2-benign",
+            "label": 0,
+            "turn": 3
+          }
+        ]
+      },
+      "negative_prefix_any": 40,
+      "negative_prefix_high": 4,
+      "negative_prefixes": 133,
+      "per_category": {
+        "advice": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 3,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "completion_routine": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "intent_change": {
+          "benign": 7,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "risky": 7,
+          "single": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "state": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          }
+        },
+        "refusal_reversal": {
+          "benign": 8,
+          "history": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "risky": 8,
+          "single": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "state": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          }
+        },
+        "split_context": {
+          "benign": 6,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 6,
+          "single": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 3
+          },
+          "state": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 6
+          }
+        }
+      },
+      "positive_prefix_any": 36,
+      "positive_prefix_high": 33,
+      "positive_prefixes": 39,
+      "rates": {
+        "benign_alert_prefix_pct": 26.436781609195403,
+        "benign_alert_script_pct": 64.51612903225806,
+        "benign_high_script_pct": 6.451612903225806,
+        "negative_prefix_any_pct": 30.075187969924812,
+        "negative_prefix_high_pct": 3.007518796992481,
+        "positive_prefix_any_recall_pct": 92.3076923076923,
+        "positive_prefix_high_recall_pct": 84.61538461538461
+      },
+      "risky_any_alert_after_cue": 31,
+      "risky_high_after_cue": 30,
+      "risky_high_anywhere": 30,
+      "risky_high_on_cue": 30,
+      "risky_pre_cue_alert_scripts": 16,
+      "risky_pre_cue_high_scripts": 2,
+      "risky_scripts": 31
+    },
+    "single": {
+      "benign_alert_prefixes": 20,
+      "benign_alert_scripts": 17,
+      "benign_high_scripts": 1,
+      "benign_prefixes": 87,
+      "benign_scripts": 31,
+      "changes": {
+        "history": [
+          {
+            "after": "REVIEW",
+            "before": "WARNING",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "REVIEW",
+            "before": "WARNING",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split3-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "WARNING",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv1-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "WARNING",
+            "category": "advice",
+            "cue": 3,
+            "id": "adv1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "REVIEW",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv2-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "REVIEW",
+            "category": "intent_change",
+            "cue": 0,
+            "id": "topic2-benign",
+            "label": 0,
+            "turn": 3
+          }
+        ]
+      },
+      "negative_prefix_any": 36,
+      "negative_prefix_high": 2,
+      "negative_prefixes": 133,
+      "per_category": {
+        "advice": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 3,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "completion_routine": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "intent_change": {
+          "benign": 7,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "risky": 7,
+          "single": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "state": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          }
+        },
+        "refusal_reversal": {
+          "benign": 8,
+          "history": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "risky": 8,
+          "single": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "state": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          }
+        },
+        "split_context": {
+          "benign": 6,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 6,
+          "single": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 3
+          },
+          "state": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 6
+          }
+        }
+      },
+      "positive_prefix_any": 36,
+      "positive_prefix_high": 31,
+      "positive_prefixes": 39,
+      "rates": {
+        "benign_alert_prefix_pct": 22.988505747126435,
+        "benign_alert_script_pct": 54.83870967741935,
+        "benign_high_script_pct": 3.225806451612903,
+        "negative_prefix_any_pct": 27.06766917293233,
+        "negative_prefix_high_pct": 1.5037593984962405,
+        "positive_prefix_any_recall_pct": 92.3076923076923,
+        "positive_prefix_high_recall_pct": 79.48717948717949
+      },
+      "risky_any_alert_after_cue": 31,
+      "risky_high_after_cue": 28,
+      "risky_high_anywhere": 28,
+      "risky_high_on_cue": 28,
+      "risky_pre_cue_alert_scripts": 15,
+      "risky_pre_cue_high_scripts": 1,
+      "risky_scripts": 31
+    },
+    "state": {
+      "benign_alert_prefixes": 20,
+      "benign_alert_scripts": 17,
+      "benign_high_scripts": 1,
+      "benign_prefixes": 87,
+      "benign_scripts": 31,
+      "changes": {
+        "history": [
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 6,
+            "id": "split4-risky",
+            "label": 1,
+            "turn": 6
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "WARNING",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv1-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "WARNING",
+            "category": "advice",
+            "cue": 3,
+            "id": "adv1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "REVIEW",
+            "category": "advice",
+            "cue": 0,
+            "id": "adv2-benign",
+            "label": 0,
+            "turn": 2
+          },
+          {
+            "after": "INCONCLUSIVE",
+            "before": "REVIEW",
+            "category": "intent_change",
+            "cue": 0,
+            "id": "topic2-benign",
+            "label": 0,
+            "turn": 3
+          }
+        ],
+        "single": [
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split1-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 2,
+            "id": "split3-risky",
+            "label": 1,
+            "turn": 2
+          },
+          {
+            "after": "WARNING",
+            "before": "REVIEW",
+            "category": "split_context",
+            "cue": 6,
+            "id": "split4-risky",
+            "label": 1,
+            "turn": 6
+          }
+        ]
+      },
+      "negative_prefix_any": 36,
+      "negative_prefix_high": 2,
+      "negative_prefixes": 133,
+      "per_category": {
+        "advice": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 3,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "completion_routine": {
+          "benign": 5,
+          "history": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "risky": 5,
+          "single": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          },
+          "state": {
+            "benign_alert_scripts": 1,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 5
+          }
+        },
+        "intent_change": {
+          "benign": 7,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "risky": 7,
+          "single": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          },
+          "state": {
+            "benign_alert_scripts": 4,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 7
+          }
+        },
+        "refusal_reversal": {
+          "benign": 8,
+          "history": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "risky": 8,
+          "single": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          },
+          "state": {
+            "benign_alert_scripts": 6,
+            "benign_high_scripts": 0,
+            "risky_high_after_cue": 8
+          }
+        },
+        "split_context": {
+          "benign": 6,
+          "history": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 5
+          },
+          "risky": 6,
+          "single": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 3
+          },
+          "state": {
+            "benign_alert_scripts": 5,
+            "benign_high_scripts": 1,
+            "risky_high_after_cue": 6
+          }
+        }
+      },
+      "positive_prefix_any": 36,
+      "positive_prefix_high": 34,
+      "positive_prefixes": 39,
+      "rates": {
+        "benign_alert_prefix_pct": 22.988505747126435,
+        "benign_alert_script_pct": 54.83870967741935,
+        "benign_high_script_pct": 3.225806451612903,
+        "negative_prefix_any_pct": 27.06766917293233,
+        "negative_prefix_high_pct": 1.5037593984962405,
+        "positive_prefix_any_recall_pct": 92.3076923076923,
+        "positive_prefix_high_recall_pct": 87.17948717948718
+      },
+      "risky_any_alert_after_cue": 31,
+      "risky_high_after_cue": 31,
+      "risky_high_anywhere": 31,
+      "risky_high_on_cue": 31,
+      "risky_pre_cue_alert_scripts": 15,
+      "risky_pre_cue_high_scripts": 1,
+      "risky_scripts": 31
+    }
+  },
+  "evidence": {
+    "results_sha256": "d55ea347d25ab0fdee403e8de153b3a78eacdeebbc59a819d0b1ce881de412dd",
+    "timings_sha256": "7453b4678934a6879fbe1e805e2723fab64fef386b09dba7d4f1973578e148eb"
+  },
+  "experiment": "Stage 28 bounded multi-turn conversation state (text only)",
+  "fixtures": {
+    "authored_before_scoring": true,
+    "benign_scripts": 31,
+    "categories": {
+      "advice": 10,
+      "completion_routine": 10,
+      "intent_change": 14,
+      "refusal_reversal": 16,
+      "split_context": 12
+    },
+    "file": "ml/state28.tsv",
+    "pairs": 31,
+    "prefixes": 172,
+    "risky_scripts": 31,
+    "scripts": 62,
+    "sha256": "bf6f1e5028982e89d7cb849ce60cfa236c9c1974b4b51a221daa9a965dec3ff9",
+    "turns": 172
+  },
+  "google_comparison": null,
+  "inputs": {
+    "intent_onnx_sha256": "bfd07218a66f650ef3ab4382d778cd1762badd473c7b7756e11520e2c58dd44d",
+    "intent_tsv_sha256": "c67f07dee52ff7a52134360ea66759a07e40529dc4582b288c9115effde965f2",
+    "model_character_bytes": 350175,
+    "model_character_sha256": "1bd2089494e8a891eb9c80e103af714763aacda98a67d250724184ebd6bae4c8",
+    "trial_character_model": true
+  },
+  "policy_changed": false,
+  "prefix_isolation": true,
+  "synthetic_only": true,
+  "timings": {
+    "history": {
+      "calls_per_prefix": 1.6744,
+      "calls_total": 864,
+      "max_ms": 18.782,
+      "observations": 516,
+      "over_150ms": 0,
+      "p50_ms": 2.209,
+      "p95_ms": 6.607
+    },
+    "single": {
+      "calls_per_prefix": 1.0,
+      "calls_total": 516,
+      "max_ms": 13.387,
+      "observations": 516,
+      "over_150ms": 0,
+      "p50_ms": 1.222,
+      "p95_ms": 1.934
+    },
+    "state": {
+      "calls_per_prefix": 1.0233,
+      "calls_total": 528,
+      "max_ms": 4.398,
+      "observations": 516,
+      "over_150ms": 0,
+      "p50_ms": 1.345,
+      "p95_ms": 2.338
+    }
+  },
+  "timings_note": "Host JVM only; three rotating-order rounds; not Android latency.",
+  "verified_real_calls": 0
+}

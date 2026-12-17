@@ -1,7 +1,7 @@
 # Saath handoff
 
 For current work see [plan.md](plan.md) and [results.md](results.md).
-Updated: 17 December 2026 — Stages 23–27 milestone.
+Updated: 17 December 2026 — Stages 23–28 milestone.
 Baseline before this work: commit `b1fe2a8` (Stage 22: Hinglish and multilingual
 policy fixes with audit replay).
 
@@ -103,6 +103,50 @@ policy fixes with audit replay).
   `reports/v27/`, `ml/fixtures27.py`, `tools/stream27.sh`, `ml/eval27.py`,
   `tests/Stream27.java`, `tests/test_eval27.py`.
 
+### Stage 28 — Bounded multi-turn state kept experimental
+
+- Added `ConversationState.java` (package-private experimental host class),
+  `IntentModel.hasRequest`, `Pressure.mentionsCredential`, 62 paired synthetic
+  text scripts `ml/state28.tsv` (31 pairs, 172 prefixes; categories:
+  split_context 12, advice 10, completion_routine 10, intent_change 14,
+  refusal_reversal 16), harness `tests/State28.java` and scorer `ml/eval28.py`
+  with `tests/test_eval28.py`.
+- Fixtures authored before scoring (SHA-256 `bf6f1e50...`), never trained on.
+  All arms used identical text, production `intent.onnx`/`intent.tsv`, frozen
+  experimental Stage 25 character model (`saath21.bin`, 350,175 bytes) and
+  Stage 27 policy. Prefix isolation verified; no audio/ASR/real calls/Android.
+- Results (single / history / state): risky high warnings on cue 28 / 30 / 31 of
+  31; risky high after cue 28 / 30 / 31; benign alert scripts 17 / 20 / 17 of
+  31; benign high scripts 1 / 2 / 1; benign alert prefixes 20 / 23 / 20 of 87;
+  positive-prefix high recall 31 / 33 / 34 of 39 (79.49 / 84.62 / 87.18%);
+  negative-prefix high 2 / 4 / 2 of 133; negative-prefix any 36 / 40 / 36 of
+  133. State differed from single on only 3 prefixes (all split_context risky
+  REVIEW->WARNING: split1-risky t2, split3-risky t2, split4-risky t6); vs
+  history it changed 5 prefixes (added split4-risky WARNING, removed 4 old
+  alerts: adv1-benign t2 WARNING, adv1-risky t2 pre-cue WARNING, adv2-benign
+  t2 REVIEW, topic2-benign t3 REVIEW; adv1-risky still warned at cue t3).
+- Host JVM timings (3 rotating-order rounds, 1,548 rows): p95 text inference
+  single 1.934 ms, history 6.607 ms, state 2.338 ms; state p50 1.345 ms, max
+  4.398 ms, 0/516 prefixes >=150 ms; model calls/prefix single 1.0, history
+  1.6744, state 1.0233. Not Android measurements.
+- Residual failures: pre-cue benign/alerts unchanged vs single (17/31 scripts,
+  20/87 prefixes, 1 high split6-benign shared KYC opening triggering
+  PAYMENT/JOB_FEE); 5 positive post-cue follow-up prefixes remain below high;
+  no gain in 4/5 categories; closure regex is authored English/Roman-Hindi and
+  may over/under-clear other languages/ASR forms; Stage 27 fused/negated speech
+  failures untouched. Decision: keep experimental only, do not wire into
+  production Detector/app/SDK. Exact Stage 22 Lab audit parity preserved
+  (106/106 any, 68 high, 0/84 benign).
+- Verification: `tests/State28.java` prefix isolation, 172 result rows, 1,548
+  timing rows; `ml/eval28.py --archived` passed; 3 `test_eval28.py` tests plus
+  existing 10 Python scorer tests; EngineTest 47, SignalsTest 22, IntentTest
+  745, CharacterTest 190, Audit22 matched all 190 archived Stage 22 Lab
+  decisions; offline Gradle debug APK/instrumentation APK/release AAR built.
+- Evidence: [reports/v28/summary.json](reports/v28/summary.json),
+  [results.tsv](reports/v28/results.tsv), [timings.tsv](reports/v28/timings.tsv),
+  [fixtures](ml/state28.tsv), `ml/eval28.py`, `tests/State28.java`,
+  `tests/test_eval28.py`.
+
 ## Architectural decisions and guardrails
 
 - Keep public `Pressure.inspect`, `Level`, `Cue`, `Detector` and `SDK` contracts
@@ -123,7 +167,9 @@ policy fixes with audit replay).
   attached, so no APK runtime/latency/memory/battery measurements.
 - Policy tests now 47 cases (`EngineTest`), 22 signal cases, 745 intent parity
   comparisons; character policy check 190 cases. Python scorer tests in
-  `tests/test_stream25.py`, `tests/test_paired.py`, `tests/test_eval27.py`.
+  `tests/test_stream25.py`, `tests/test_paired.py`, `tests/test_eval27.py`,
+  `tests/test_eval28.py`. Stage 28 state class is experimental and not wired
+  into `Detector`/app/SDK.
 
 ## Known limitations / blockers
 
@@ -135,20 +181,22 @@ policy fixes with audit replay).
   or batch/stream UI behavior. Disk around ~11 GiB free; Python venv has pyarrow,
   soundfile, scipy, sklearn, onnxruntime, torch, onnx but lacks pandas, librosa,
   Pillow, torchvision, cv2, imageio, av.
-- Residual detector failures from Stage 27: benign negation/fee reviews and
-  fused-token safety-advice false warnings on new topics/voices; ASR limitations
-  on code-switched/TTS speech; Stage 27 streaming not adopted.
+- Residual detector failures from Stage 27/28: benign negation/fee reviews
+  and pre-cue keyword alerts (including Stage 28 split6 KYC opening), fused-token
+  safety-advice false warnings on new topics/voices; ASR limitations on
+  code-switched/TTS speech; Stage 27 streaming not adopted; Stage 28 state
+  improved only 3 authored split_context prefixes and needs unseen/ASR tests.
 - Existing 22-language/voice/video research prototypes remain limited/not
   started; KoreaPeter is restricted; voice alerts stay off.
 
 ## Next tasks
 
-1. Stage 28: evaluate bounded explicit multi-turn state for requests, refusals,
-   reversals and intent changes against current `Detector`/`Context` behavior on
-   paired synthetic scripts, with regression parity and latency checks (see
-   [plan.md](plan.md#stage-28--proposed-multi-turn-conversation-state-test)).
+1. Stage 28 complete (experimental only): bounded multi-turn state evaluated on
+   paired synthetic text scripts with regression/timing checks; see
+   [plan.md](plan.md#stage-28--17-december-2026--complete--keep-experimental).
 2. Fix residual benign fee/charge negation reviews and fused-token safety-advice
-   false warnings without losing regression or main-script high warnings.
+   false warnings without losing regression or main-script high warnings; test
+   unseen phrasings and ASR transcripts before enabling Stage 28 state.
 3. Acquire authorised real Indian calls and matched controls; verify rights,
    labels and consent before any training/evaluation. Obtain Android hardware
    for profiling and the pilot benchmark.
@@ -182,6 +230,16 @@ bash tools/stream27.sh && .local-build/venv/bin/python ml/eval27.py
 PYTHONPATH=ml .local-build/venv/bin/python tests/test_eval27.py
 # Stage 26 archived verification:
 .local-build/venv/bin/python ml/profile26.py --archived
+# Stage 28 text-only state replay and archived verification:
+mkdir -p .local-build/ml/v28/java
+javac -cp "$CP" -d .local-build/ml/v28/java "$D"/*.java tests/State28.java
+java -ea -cp ".local-build/ml/v28/java:$CP" \
+  -Djava.library.path="$PWD/.local-build/tools/lib" org.saath.detector.State28 \
+  "$PWD/.local-build/ml/v25/model/" ml/state28.tsv \
+  .local-build/ml/v28/results.tsv .local-build/ml/v28/timings.tsv
+.local-build/venv/bin/python ml/eval28.py
+.local-build/venv/bin/python ml/eval28.py --archived
+PYTHONPATH=ml .local-build/venv/bin/python tests/test_eval28.py
 # Offline Android build:
 source tools/test-env.sh && ./gradlew --offline :detector:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
 ```

@@ -308,6 +308,13 @@ public final class Pressure {
         if (routine && !suspiciousForRoutine) { warn = false; review = false; }
         return new Finding(warn ? Level.WARNING : review ? Level.REVIEW : Level.INCONCLUSIVE, c);
     }
+    /** Package-private state helper: text mentions a secret credential or remote-control object. */
+    static boolean mentionsCredential(String raw) {
+        if (raw == null || raw.length() > 8192) return false;
+        String text = normalize(raw);
+        return has(CODE, text) || anyRoot(text, Lexicon.CODE)
+            || has(CONTROL, text) || anyRoot(text, Lexicon.CONTROL);
+    }
     /** True when the text shows a benign context and no actionable risk rule fired. */
     public static boolean isBenign(String raw) {
         if (raw == null || raw.length() > 8192) return false;
