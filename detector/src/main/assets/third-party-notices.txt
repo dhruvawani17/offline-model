@@ -274,3 +274,6 @@ Optional packs are repackaged, signed and may omit an unused ai.onnx.ml operator
 Evaluation only, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Google FLEURS https://huggingface.co/datasets/google/fleurs and MUCS-Hinglish https://huggingface.co/datasets/dianavdavidson/MUCS-Hinglish
 Selected excerpts were decoded to 16 kHz mono for local tests. No speech recordings are redistributed.
+
+Experimental streaming VAD branch (when silero_vad.onnx is bundled):
+Silero VAD, MIT License, https://github.com/snakers4/silero-vad (pinned commit 6478567951ae5c9979ad7b234185b5515f4be7a1, full license in vendor/SILERO-LICENSE)

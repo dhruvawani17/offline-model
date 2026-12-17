@@ -44,3 +44,7 @@ if '--mac-tests' in sys.argv:
            '13375baae361414eaec35eacdd69a0637358493015f9be22c07edb52f9184fb6')
     ensure('.local-build/ort.jar','https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.22.0/onnxruntime-1.22.0.jar',
            '41bb3b51b6a2e489cd39f538d5a1c74e4333845ab1ccad63e752b6f19ebeee45')
+if '--vad' in sys.argv:
+    ensure('.local-build/ml/vad/silero_vad.onnx',
+           'https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/src/silero_vad/data/silero_vad.onnx',
+           '2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f')
