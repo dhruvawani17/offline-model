@@ -115,6 +115,27 @@ class PhoneBenchmarkTest(unittest.TestCase):
                 self.assertEqual(self.bench("auto", loops).returncode, 2)
         self.assertFalse((self.cwd / "adb.log").exists())
 
+    def test_paced_benchmark_requires_duration_and_exact_frames(self):
+        self.env["METRICS"] = ("INSTRUMENTATION_RESULT: stream_seconds=8\n"
+                               "INSTRUMENTATION_RESULT: stream_frames=400\n"
+                               "INSTRUMENTATION_CODE: -1")
+        result = self.bench("auto", "30", "", "8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-e stream_seconds 8", (self.cwd / "adb.log").read_text())
+        self.assertFalse((self.cwd / "captured.pcm").exists())
+        for bad in (self.env["METRICS"].replace("frames=400", "frames=399"),
+                    self.env["METRICS"].replace("seconds=8", "seconds=9"),
+                    self.env["METRICS"].replace("frames=400", "windows=30")):
+            with self.subTest(bad=bad):
+                self.env["METRICS"] = bad
+                self.assertEqual(self.bench("auto", "30", "", "8").returncode, 1)
+
+    def test_bad_paced_duration_does_not_touch_device(self):
+        for seconds in ("", "0", "07", "7", "1801", "abc"):
+            with self.subTest(seconds=seconds):
+                self.assertEqual(self.bench("auto", "30", "", seconds).returncode, 2)
+        self.assertFalse((self.cwd / "adb.log").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,6 +59,7 @@ jobs:
           bash tools/test-pcm-resampler.sh
           bash tools/test-microphone-loop.sh
           bash tools/test-call-session-reuse.sh
+          bash tools/test-call-session-diagnostics.sh
           bash tools/test-talk-mic-pump.sh
       - name: Run status, text input, and result guidance regressions
         run: |

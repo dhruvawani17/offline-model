@@ -1,5 +1,11 @@
 # Saath work plan
 
+## Benchmark-first release priority · 19 December 2026
+
+Do not add unrelated features. Prioritize visible warnings within five seconds of an independent cue and before the harm deadline; keep all misses in the denominator and track interruptions on benign calls. Diagnose dropped analysis windows and worker delay before changing the model or adding earlier alerts. Performance-only patches must keep detection outputs equivalent on controlled fixtures. The standard call worker still waits for its first eight seconds of audio; a faster text stage cannot close that coverage gap. Assess a shorter first decision window only as a separate experiment with independent benign and risky examples and comparable cue-to-warning timing before changing defaults.
+
+Use the [paired protocol](BENCHMARK.md) and [efficiency run sheet](benchmark/efficiency-run-sheet.md). First confirm the native comparator and authorized equivalent audio route, then run a consented, independent Hindi/Hinglish pilot on hardware. Publish a Google comparison only after appropriately powered holdout results agree on timely recall and false interruptions. Treat faster host code, smaller files, successful builds, and lower allocations as engineering evidence only, not a device-level or comparative claim.
+
 ## Saath Talk in-call pilot · 19 December 2026
 
 - Make local Wi-Fi calling the first built-in-style experience: a legible call header, clear connection confirmation and consent, separately reported microphone and protection state, one persistent warning, and an always reachable End call. Report no alert only for speech actually checked; do not show caller as verified or safe.

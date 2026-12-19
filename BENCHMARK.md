@@ -1,5 +1,7 @@
 # Saath in-call safety benchmark · v1
 
+Use the [sustained efficiency run sheet](benchmark/efficiency-run-sheet.md) for authorized device sessions. The published comparison remains unmeasured until equivalent routes, predeclared outcomes, and independent phone measurements exist.
+
 [Work plan](plan.md) · [Run log](results.md) · [Paired scorer](ml/paired.py) · [Synthetic scenarios](ml/stream25.tsv) · [Multi-turn fixtures](ml/state28.tsv)
 
 **Question** — When a conversation becomes dangerous, which system warns the user in time, and how often does it interrupt a legitimate call? Report both outcomes together. A product cannot win by warning on everything or by remaining silent.

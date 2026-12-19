@@ -19,6 +19,8 @@ public final class CallSession implements AutoCloseable {
     private final float[] buffer = new float[WINDOW+STEP];
     private volatile boolean closed;
     private int pending;
+    private long submittedFullWindows,submittedTailWindows,droppedFullWindows;
+    private long completedAnalyses,analysisFailures,maxQueueNanos,maxAnalysisNanos;
     // Only the standard path has a single in-flight window. Retain at most one wiped array.
     private float[] idleWindow;
     private Float[] scores=new Float[2];
@@ -51,6 +53,28 @@ public final class CallSession implements AutoCloseable {
         this.onResult=java.util.Objects.requireNonNull(onResult);
         this.onUnavailable=java.util.Objects.requireNonNull(onUnavailable);
     }
+    /** Aggregate timing and counts for this session only. Contains no audio or transcript data. */
+    public static final class Diagnostics {
+        public final long submittedFullWindows,submittedTailWindows,droppedFullWindows;
+        public final long completedAnalyses,analysisFailures,maxQueueNanos,maxAnalysisNanos;
+
+        private Diagnostics(CallSession session) {
+            submittedFullWindows=session.submittedFullWindows;
+            submittedTailWindows=session.submittedTailWindows;
+            droppedFullWindows=session.droppedFullWindows;
+            completedAnalyses=session.completedAnalyses;
+            analysisFailures=session.analysisFailures;
+            maxQueueNanos=session.maxQueueNanos;
+            maxAnalysisNanos=session.maxAnalysisNanos;
+        }
+    }
+    /**
+     * Snapshot of regular inference windows; research previews and acoustic prework are not counted.
+     * Queue time starts after copying PCM. Analysis time includes history, but not host callbacks.
+     * A refused flush is retryable and is not a drop. Work skipped on close is not completed or failed.
+     */
+    public synchronized Diagnostics diagnostics() { return new Diagnostics(this); }
+
     /** Signed mono 16 kHz samples. Return false on backpressure so the host can mark a gap. */
     public synchronized boolean offer(short[] samples, int length) {
         if (closed) throw new IllegalStateException("Session ended");
@@ -84,6 +108,7 @@ public final class CallSession implements AutoCloseable {
         }
         if (size<WINDOW) return true;
         boolean accepted=submit(WINDOW);
+        if(!accepted)droppedFullWindows++;
         scores=new Float[2];scheduled=0;
         System.arraycopy(buffer,STEP,buffer,0,size-STEP);
         size-=STEP;
@@ -93,6 +118,7 @@ public final class CallSession implements AutoCloseable {
     private boolean submit(int count) {
         if (pending >= (detector.pipelineVoice?2:1)) return false;
         pending++;
+        if(count==WINDOW)submittedFullWindows++; else submittedTailWindows++;
         Float[] prepared=scores;
         final boolean recyclable=count==WINDOW && earlyWarning==null && !detector.pipelineVoice;
         final float[] input;
@@ -102,13 +128,20 @@ public final class CallSession implements AutoCloseable {
             System.arraycopy(buffer,0,input,0,count);
         } else input=Arrays.copyOf(buffer,count);
         long end=received-size+count;
+        long queuedAt=System.nanoTime();
         worker.execute(()->{
+            long workerStarted=System.nanoTime();
+            long analysisNanos=0;
+            boolean started=false,analyzed=false,failed=false;
             try {
                 if(closed)return;
+                started=true;
                 String previous=recent(end);
                 Detector.Result result=detector.analyzeWindow(input,null,prepared);
                 if (!closed){
                     result=detector.withHistory(result,previous);
+                    analysisNanos=System.nanoTime()-workerStarted;
+                    analyzed=true;
                     synchronized(this){
                         if(!closed && !result.transcript.isEmpty())
                             history.addLast(new Turn(end-count,result.transcript));
@@ -116,10 +149,18 @@ public final class CallSession implements AutoCloseable {
                     if(!closed)onResult.accept(result);
                 }
             } catch (Exception | LinkageError error) {
+                if(started && !analyzed){
+                    analysisNanos=System.nanoTime()-workerStarted;
+                    failed=true;
+                }
                 if (!closed) onUnavailable.run();
             } finally {
                 Arrays.fill(input,0);
                 synchronized (this) {
+                    if(started)maxQueueNanos=Math.max(maxQueueNanos,workerStarted-queuedAt);
+                    if(analyzed)completedAnalyses++;
+                    if(failed)analysisFailures++;
+                    if(analyzed || failed)maxAnalysisNanos=Math.max(maxAnalysisNanos,analysisNanos);
                     if(recyclable && !closed) idleWindow=input;
                     pending--;
                     notifyAll();

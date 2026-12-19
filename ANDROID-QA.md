@@ -33,6 +33,19 @@ Fixtures are local 16 kHz mono raw float32 little-endian PCM. The runner takes t
 
 Read `init_ms`, `first_8s_ms`, `audio_p95_ms`, `max_sampled_pss_kib`, `max_thermal_status` and `over_4s`. Instrumentation success means it decoded its test fixture and returned the requested count, not that every round met its latency target or that the app correctly detects real scams. Report the oldest device separately. Test role grants, real ringing, dual SIM, Bluetooth, call waiting, emergency handoff and any system-build behavior in an authorized telecom test environment; do not infer coverage from this offline matrix.
 
+### Paced local load (optional)
+
+Supply a fourth argument to loop one **generated** eight-second fixture into the real SDK at 20 ms per frame, on the same airplane-mode test phone. The third argument may be empty to use the pack's default fixture. The loop count is used only in serial mode; use its default of 30 for this command.
+
+```sh
+bash tools/phone-benchmark.sh auto 30 '' 60
+bash tools/phone-benchmark.sh hi-en 30 /path/to/generated-hinglish.pcm 1800
+```
+
+Run for 8–1,800 seconds. Compare `source_elapsed_ms` with the requested duration, and report full-slot lateness (`source_hitches_ge_20ms`, `source_max_lateness_ms`) separately from `dropped_full_windows`. Late input shifts the schedule rather than rushing queued frames; a heavily stretched run understates real-time load. The SDK counts submitted full and tail windows, completions and failures separately, then reports queue/analysis maxima. The first SDK callback is **not** cue-to-visible-warning latency. PSS is sampled every five seconds, thermal status when supported, and no energy metric is produced. The script cleans the same temporary fixture on exit.
+
+This repeats a single fixture through the detector. It does not test a microphone, network, actual call, UI rendering, field accuracy, or Google. Report provisional device results and any pacing disturbances rather than drawing field or battery conclusions.
+
 ## Privacy and accessibility checks
 
 - On a dedicated test phone and using invented text and test numbers, open the message editor, results and both phone screens. Check that screen capture and Recents previews do not reveal their contents. Leave and return, rotate the screen, then restart the process; check that draft dial digits and analysis results do not reappear unexpectedly. Source apps, enabled keyboards and Android telecom surfaces have their own privacy settings.

@@ -7,6 +7,7 @@ import java.util.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
+import java.util.regex.Pattern;
 import static org.saath.detector.Pressure.*;
 
 /** Compact offline text classifier. Word and character features mirror ml/student.py. */
@@ -45,11 +46,16 @@ public final class IntentModel implements AutoCloseable {
             session=env.createSession(b.toByteArray(),opts);
         }
     }
+    private static final Pattern LINKS=Pattern.compile("https?://\\S+|www\\.\\S+|\\S+@\\S+");
+    private static final Pattern DIGITS=Pattern.compile("\\p{Nd}+");
+    private static final Pattern FORMAT=Pattern.compile("\\p{Cf}");
+    private static final Pattern WORD_BREAK=Pattern.compile("[^\\p{L}\\p{M}\\p{N}]+");
     static String normalize(String s){
-        return Normalizer.normalize(s.toLowerCase(Locale.ROOT),Normalizer.Form.NFKC)
-                .replaceAll("https?://\\S+|www\\.\\S+|\\S+@\\S+"," link ")
-                .replaceAll("\\p{Nd}+"," 0 ").replaceAll("\\p{Cf}","")
-                .replaceAll("[^\\p{L}\\p{M}\\p{N}]+"," ").trim();
+        String value=Normalizer.normalize(s.toLowerCase(Locale.ROOT),Normalizer.Form.NFKC);
+        value=LINKS.matcher(value).replaceAll(" link ");
+        value=DIGITS.matcher(value).replaceAll(" 0 ");
+        value=FORMAT.matcher(value).replaceAll("");
+        return WORD_BREAK.matcher(value).replaceAll(" ").trim();
     }
     // Require a concrete risk object. Function words alone can produce extreme scores
     // on speech outside the training distribution, especially code-switched lectures.
@@ -79,7 +85,7 @@ public final class IntentModel implements AutoCloseable {
             "you","i","we","they","he","she","it","not","anyone","anybody","someone","somebody",
             "your","this","that","these","those","u","ya","aap","tum","hum","kya","still","have","need"));
     // Ignore only explicitly negated requests. A different affirmative request still counts.
-    private static final java.util.regex.Pattern DENIAL=java.util.regex.Pattern.compile(
+    private static final Pattern DENIAL=Pattern.compile(
             "(?:^| )(?:never|do not|don t|should not|must not|no need to) "+
             "(?:(?:ask (?:you|anyone) to|have to|need to|ever) )?$");
     private static boolean negated(String[] words,int start,int index){
@@ -131,6 +137,8 @@ public final class IntentModel implements AutoCloseable {
     }
     private Score window(String[] words,int start,int end,Finding rules,boolean benign)throws OrtException{
         long[] input=new long[40*9];
+        int[] cs=new int[10];
+        cs[0]='^';
         int familiar=0;
         boolean relevant=false,request=false,denied=false;
         int lastObject=-100,lastVerb=-100;
@@ -149,8 +157,16 @@ public final class IntentModel implements AutoCloseable {
             int i=(w-start)*9,base=i;
             Integer word=vocab.get("="+words[w]);
             if(word!=null){input[i++]=word;familiar++;}
-            int[] cs=("^"+words[w]+"$").codePoints().limit(10).toArray();
-            for(int j=0;j+2<cs.length;j++){
+            // Prefix/suffix fit in the same 10-code-point limit as the trained features.
+            String token=words[w];
+            int count=1;
+            for(int offset=0;count<cs.length && offset<token.length();){
+                int cp=token.codePointAt(offset);
+                cs[count++]=cp;
+                offset+=Character.charCount(cp);
+            }
+            if(count<cs.length)cs[count++]='$';
+            for(int j=0;j+2<count;j++){
                 Integer gram=vocab.get(new String(cs,j,3));
                 if(gram!=null)input[i++]=gram;
             }
