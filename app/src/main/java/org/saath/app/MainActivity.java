@@ -244,7 +244,7 @@ public final class MainActivity extends Activity {
 
     private void speakerphoneConsent(){
         new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
-            .setMessage("Put the call on speakerphone and tell everyone before starting. Saath listens through the microphone while this screen is open. It can miss quiet or unclear speech. Stop the check when the call ends.")
+            .setMessage("Put the call on speakerphone and get everyone’s consent before starting. Saath listens through the microphone while this screen is open. It can miss quiet or unclear speech. Stop the check when the call ends.")
             .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
                 else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
