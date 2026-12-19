@@ -1,5 +1,9 @@
 # Saath work plan
 
+## Model candidate decision · 19 December 2026
+
+Use the [model runtime candidate matrix](benchmark/model-runtime-candidates.md). Test one-thread text inference first on Android, then compare no-spin with two threads; do not combine host percentages. Keep the latency-favorable speech default and existing warning gates until handset evidence supports a different configuration. Keep the synthetic conversation-state challenger out of production until it improves timely recall on fresh, consented Hindi/Hinglish audio without adding unacceptable benign interruptions.
+
 ## Benchmark-first release priority · 19 December 2026
 
 Do not add unrelated features. Prioritize visible warnings within five seconds of an independent cue and before the harm deadline; keep all misses in the denominator and track interruptions on benign calls. Diagnose dropped analysis windows and worker delay before changing the model or adding earlier alerts. Performance-only patches must keep detection outputs equivalent on controlled fixtures. The standard call worker still waits for its first eight seconds of audio; a faster text stage cannot close that coverage gap. Assess a shorter first decision window only as a separate experiment with independent benign and risky examples and comparable cue-to-warning timing before changing defaults.

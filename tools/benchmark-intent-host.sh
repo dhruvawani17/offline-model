@@ -2,11 +2,12 @@
 # Compare one IntentModel change against a baseline on the SAME checked-out assets,
 # fixtures, and dependent source. Host timing != Android or whole-call latency.
 set -euo pipefail
-if [[ $# -ne 1 || ! -r "$1" ]]; then
-    echo "Usage: $0 /path/to/baseline/IntentModel.java" >&2
+if [[ $# -lt 1 || $# -gt 2 || ! -r "$1" || ( $# -eq 2 && ! -r "$2" ) ]]; then
+    echo "Usage: $0 /path/to/baseline/IntentModel.java [/path/to/candidate/IntentModel.java]" >&2
     exit 2
 fi
 baseline=$(realpath "$1")
+if [[ $# -eq 2 ]]; then candidate=$(realpath "$2"); fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
 android_jar="${sdk%/}/platforms/android-35/android.jar"
@@ -29,7 +30,7 @@ sources=()
 for name in Lexicon Pressure LocalSignals HostChecks CharacterModel; do
     sources+=("detector/src/main/java/org/saath/detector/$name.java")
 done
-candidate=detector/src/main/java/org/saath/detector/IntentModel.java
+candidate=${candidate:-detector/src/main/java/org/saath/detector/IntentModel.java}
 mkdir -p "$work/baseline" "$work/candidate"
 for variant in baseline candidate; do
     "$javac" --release 17 -encoding UTF-8 -cp "$cp" -d "$work/$variant" \
@@ -51,4 +52,4 @@ for variant in baseline candidate candidate baseline; do
         exit 1
     fi
 done
-echo 'Exact output parity passed across all runs. The allocation metric covers only Java on the calling thread.'
+echo 'Exact output parity passed across all runs. Java allocation covers only the calling thread; process CPU includes native workers and JVM overhead.'

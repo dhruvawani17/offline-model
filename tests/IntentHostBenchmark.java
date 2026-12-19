@@ -67,7 +67,10 @@ public final class IntentHostBenchmark {
         }
         long[] times = new long[Math.multiplyExact(rounds, inputs.size())];
         long allocated = 0;
+        var os = ManagementFactory.getOperatingSystemMXBean();
+        var processBean = os instanceof com.sun.management.OperatingSystemMXBean p ? p : null;
         int ix = 0;
+        long cpuBefore = processBean == null ? -1 : processBean.getProcessCpuTime();
         for (int r = 0; r < rounds; r++) {
             for (String input : inputs) {
                 long prev = bean == null ? 0 : bean.getThreadAllocatedBytes(thread);
@@ -78,10 +81,13 @@ public final class IntentHostBenchmark {
                 sink ^= Double.doubleToRawLongBits(score.risk);
             }
         }
+        long cpuAfter = processBean == null ? -1 : processBean.getProcessCpuTime();
+        String processCpu = cpuBefore < 0 || cpuAfter < cpuBefore ? "unsupported"
+                : String.format(Locale.ROOT, "%.1f", (cpuAfter - cpuBefore) / 1_000d / times.length);
         Arrays.sort(times);
-        System.out.printf(Locale.ROOT, "%s n=%d p50_us=%.1f p95_us=%.1f java_thread_bytes_per_inspect=%s%n",
+        System.out.printf(Locale.ROOT, "%s n=%d p50_us=%.1f p95_us=%.1f java_thread_bytes_per_inspect=%s process_cpu_us_per_inspect=%s%n",
                 label, times.length, usPercentile(times, 0.5), usPercentile(times, 0.95),
-                bean == null ? "unsupported" : String.format(Locale.ROOT, "%.0f", (double) allocated / times.length));
+                bean == null ? "unsupported" : String.format(Locale.ROOT, "%.0f", (double) allocated / times.length), processCpu);
     }
 
     public static void main(String[] args) throws Exception {
