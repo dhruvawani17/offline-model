@@ -22,7 +22,22 @@ public final class ResultGuidanceTest {
                 throw new AssertionError("Missing next step: " + cue);
             }
         }
+        next("Don’t share the code", Pressure.Cue.CREDENTIALS, Pressure.Cue.PAYMENT);
+        next("Don’t approve the request", Pressure.Cue.COLLECT_REQUEST, Pressure.Cue.LINK);
+        next("Don’t install the app", Pressure.Cue.INSTALL_APP, Pressure.Cue.LINK);
+        next("Don’t pay yet", Pressure.Cue.PAYMENT, Pressure.Cue.LINK);
+        next("Don’t pay yet", Pressure.Cue.JOB_FEE);
+        next("Leave the link closed", Pressure.Cue.LINK);
+        next("Call the person on the number you already know", Pressure.Cue.NEW_NUMBER);
+        next("Do not send money");
         System.out.println(titles.size() + " distinct result statuses and their protective action passed");
+    }
+
+    private static void next(String expected, Pressure.Cue... cues) {
+        java.util.EnumSet<Pressure.Cue> set = java.util.EnumSet.noneOf(Pressure.Cue.class);
+        java.util.Collections.addAll(set,cues);
+        if (!ResultGuidance.nextStep(set).startsWith(expected))
+            throw new AssertionError("Unexpected first step for " + set);
     }
 
     private static void check(Pressure.Level level, ResultGuidance expected, String title, String actionCue) {

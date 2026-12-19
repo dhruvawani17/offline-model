@@ -221,3 +221,7 @@ Make the native launcher, checker home, message entry, and result/live states vi
 ## Broader local scam coverage and voice-origin validation · 19 December 2026
 
 Evaluate native voice authenticity on consented Hindi/Hinglish voice notes and speakerphone routes, separate from scam intent and caller reputation. Use the [frozen voice study protocol](benchmark/VOICE-ORIGIN.md) before collecting outcomes. Do not expose a consumer clone warning until independent false-alert, unseen-generator and Android device gates are met. Start broader local content coverage with a review-only combination for parcel redelivery fee links; verify against matched benign controls and unseen traffic before expanding.
+
+## First startup pilot · 19 December 2026
+
+Make the path from **Share → Saath** to the first safe action fast and clear. Reuse the existing offline checker and classify nothing new in the interface. Verify done/error exit and text and audio share routes on old/current Android. Use the [pilot plan](PILOT.md) to measure safer choices, time to advice, false alerts and abandonment before expanding scope.

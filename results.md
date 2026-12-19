@@ -479,3 +479,8 @@ The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instr
 - Added a review-only local parcel redelivery fee link cue and seven bounded rule regression fixtures (two positive, five benign/incomplete controls). Does not contact the link, alter call screening, or add a strong warning from this cue alone. No field traffic measured.
 - Added a voice-origin research screener with four passing host tests: frozen manifest and complete outcomes, missing routes, false human flags, clone abstentions, and numeric outcomes on invented aggregate fixtures. No recordings were used and no model or consumer voice alert was enabled.
 - Re-read the [archived V23 report](reports/v23/voice.json): 126/420 synthetic examples flagged when non-scorable instances count in the total, versus 126/197 among scorable positives. 21/96 separate human controls were flagged. Not a matched voice-clone/product benchmark. Do not promote the voice diagnostic from these data.
+
+## First startup pilot flow · 19 December 2026
+
+- Standard checker result now chooses a single next step from existing evidence, before details. No level, model, permissions, network, link-opening, or payment behavior changes. Shared checks offer Done on results and errors to close the transient check. Ordinary paste and picker flows keep their own restart path. No share history is introduced.
+- Added first-action regression cases and a Hindi/Hinglish onboarding and outcome pilot protocol. No device-level share/exit or participant outcome has been measured by this change. Android CI runs on push.

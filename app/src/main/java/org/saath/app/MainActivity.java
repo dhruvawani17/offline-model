@@ -71,6 +71,7 @@ public final class MainActivity extends Activity {
     private volatile boolean stop, disposed;
     private boolean recording;
     private Runnable concealTranscript;
+    private boolean fromShare;
     private int dp(int d){return Math.round(d*getResources().getDisplayMetrics().density);}
     private GradientDrawable box(int fill,int radius) {
         GradientDrawable g=new GradientDrawable();
@@ -124,8 +125,10 @@ public final class MainActivity extends Activity {
         selection=getPreferences(MODE_PRIVATE).getString("speech","");
         if(!LanguagePack.installed(this).contains(selection))selection="";
         setContentView(scroll);home();
-        Intent share=getIntent(); setIntent(new Intent());
-        if(state==null && Intent.ACTION_SEND.equals(share.getAction())){
+        Intent share=getIntent();
+        fromShare=state==null && Intent.ACTION_SEND.equals(share.getAction());
+        setIntent(new Intent());
+        if(fromShare){
             try{
                 switch(SharedInput.kind(share.getType())){
                     case TEXT:
@@ -242,7 +245,7 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=28)limits.setAccessibilityHeading(true);
         note("Saath does not monitor calls automatically or check for voice cloning or manipulated video.");
         note("Scams can be missed. Verify requests using an official app or a number you already trust.");
-        note("You can also share a voice note to Saath from another app.");
+        note("From another app, tap Share and choose Saath to check a message or voice note.");
     }
     private void message(){
         startPage("Check a message");
@@ -448,7 +451,9 @@ public final class MainActivity extends Activity {
     }
     private void fail(String msg){runOnUiThread(()->{recording=false;if(!disposed)error(msg);});}
     private void error(String msg){
-        startPage("Unable to check");note(msg);action("Back",true,this::home);
+        startPage("Unable to check");note(msg);
+        if(fromShare)action("Done",true,this::finish);
+        else action("Back",true,this::home);
     }
     private String cue(Pressure.Cue c){
         switch(c){
@@ -509,8 +514,8 @@ public final class MainActivity extends Activity {
         summary.addView(resultSummaryText(guidance.title,25,accent,true));
         TextView actionCopy=resultSummaryText(guidance.action,18,INK,false);
         actionCopy.setPadding(0,dp(12),0,0);summary.addView(actionCopy);
-        TextView verify=resultSummaryText(ResultGuidance.VERIFY,16,DIM,false);
-        verify.setPadding(0,dp(10),0,0);summary.addView(verify);
+        TextView next=resultSummaryText(ResultGuidance.nextStep(f.cues),18,INK,true);
+        next.setPadding(0,dp(12),0,0);summary.addView(next);
 
         resultSection("What was checked",22);
         if(mode==SourceMode.SPEAKERPHONE)
@@ -533,11 +538,6 @@ public final class MainActivity extends Activity {
             resultSection("Signs Saath noticed",22);
             for(Pressure.Cue c:f.cues)text("•  "+cue(c),17,INK,6,false);
         }
-        if(f.cues.contains(Pressure.Cue.LINK) || f.cues.contains(Pressure.Cue.INSTALL_APP))
-            note("Leave the link closed. Open the official app yourself to check the request.");
-        if(f.cues.contains(Pressure.Cue.COLLECT_REQUEST))
-            note("Stop and check who would receive the payment before approving anything.");
-
         if(r!=null){
             if(r.translationReview)note("A second check using an offline translation suggested a possible request. Translation errors can cause false alarms.");
             note("This check cannot tell whether a voice was cloned or who is speaking.");
@@ -548,7 +548,8 @@ public final class MainActivity extends Activity {
                 addTranscriptControl(r.transcript);
             }
         }
-        action("Clear and start again",true,this::home);
+        if(fromShare)action("Done",true,this::finish);
+        else action("Clear and start again",true,this::home);
     }
     private void addTranscriptControl(String transcript){
         final class TranscriptControl {
