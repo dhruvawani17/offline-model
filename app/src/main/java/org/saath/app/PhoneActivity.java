@@ -48,7 +48,15 @@ public final class PhoneActivity extends PhonePage {
         number.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
         number.setTextSize(26);
         number.setId(R.id.dial_number);
-        if("tel".equals(getIntent().getScheme())) number.setText(getIntent().getData().getSchemeSpecificPart());
+        number.setSaveEnabled(false);
+        number.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        if(Build.VERSION.SDK_INT>=29)
+            number.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
+        number.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        Intent launch=getIntent();
+        setIntent(new Intent(this,PhoneActivity.class));
+        if(b==null && Intent.ACTION_DIAL.equals(launch.getAction()) && "tel".equals(launch.getScheme()))
+            number.setText(launch.getData().getSchemeSpecificPart());
         body.addView(number);
         button("Call",()->{
             String n=number.getText().toString().trim();
@@ -99,6 +107,8 @@ public final class PhoneActivity extends PhonePage {
 abstract class PhonePage extends Activity {
     LinearLayout body;
     void page(){
+        // Dialed and incoming numbers should not appear in screenshots or task previews.
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         ScrollView scroll=new ScrollView(this);
         body=new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);

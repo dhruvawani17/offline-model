@@ -1,0 +1,41 @@
+# Standard Android app release checks
+
+These are device checks, not field accuracy tests. Use the **standard debug APK** only. No uploaded recordings, SIM interception, account access or simulated losses that involve real payments or emergency calls. Record each result as **pass**, **fail** or **not run** with commit, APK digest, phone model, Android API, reported ABI and test date. A host test, emulated result or APK ABI check does not cover a physical handset.
+
+## Minimum physical-device matrix
+
+| Device | Why to run it |
+| --- | --- |
+| A 32-bit ARM Android 8 or 9 phone (API 26–28; target 2–3 GB RAM) | Verifies the actual oldest-device native load, not just the presence of an archive entry. |
+| A 64-bit ARM Android 8 or 9 phone (API 26–28) | Tests older OS behavior independently of native ABI. |
+| A current 64-bit ARM phone (API 33+) | Tests the newer permission and notification paths. |
+
+Use an authorized test device with no private call history. Select it via USB with `adb -s SERIAL` or `ANDROID_SERIAL`; do not put the serial in reports. Confirm device API and reported ABI via `adb shell getprop ro.build.version.sdk` and `adb shell getprop ro.product.cpu.abilist`. A 64-bit phone that also lists `armeabi-v7a` does not count as the 32-bit run.
+
+## Smoke sequence
+
+1. Build and package the baseline as described in [README.md](README.md). Verify `out/SHA256SUMS`. The legacy file `out/saath-test-arm64.apk` is checked for both ARM ABIs during packaging. Unpack nothing on the phone. On a dedicated handset, install normally and launch from the home screen without granting microphone access or changing its default phone role.
+2. Turn on airplane mode, turn Wi-Fi off, and disconnect any other data connection. From the launcher go to the scam checker. Paste a benign text and a fictional explicit potentially risky request, then repeat by sharing plain text from another app. Never open any included address. Verify scanner input and results appear without a network prompt or a crash; a lack of warnings must not say a message is safe. Record outcomes, not private message contents.
+3. Play or import a short generated, licensed, or consented test clip from local storage. Verify a cancelled file selection leaves the UI usable. Use a valid matching pack and verify malformed pack import fails without replacing the previously selected working pack. Restart and test the selected pack offline again. Do not use cloud-backed files when testing offline document access.
+4. Deny the sample-recording microphone prompt and verify text and local audio remain usable. Grant it only on the test device and verify start/stop; ensure a silent session says no clear speech was checked, not that the call was safe. Background and reopen the permission-granted screen, then revoke the microphone permission and confirm it does not keep recording. No telecom role change is required for these checks.
+5. Force-stop, re-open, and rerun text and local audio. Exercise rotation/backgrounding during import and one active check; log broken or stale results. Run the benchmark below on each device, then repeat after restarting the app and after prolonged testing. Record app-level crash/ANR, sampled PSS, thermal state on supported APIs and any missed setup. Report emulator results separately.
+
+## Offline benchmark
+
+With APKs in `out/` and a USB-connected test device in airplane mode with Wi-Fi off, run from the project root:
+
+```sh
+bash tools/phone-benchmark.sh auto 30
+bash tools/phone-benchmark.sh hi-en 30 /path/to/local-hinglish.pcm
+```
+
+Fixtures are local 16 kHz mono raw float32 little-endian PCM. The runner takes the first eight seconds, pads shorter inputs and temporarily stores the input inside the debug app. Use synthetic, appropriately licensed or consented audio only. Defaults are `.local-build/speech/en.pcm` for automatic mode and `.local-build/speech/<pack>.pcm` for a selected pack. Import that pack in the app before benchmarking it. The script does not change device network settings and removes only its own audio fixture when it finishes. If the device disconnects and cleanup fails, reconnect over USB and use `adb shell -T run-as org.saath.app rm -f files/benchmark.pcm`.
+
+Read `init_ms`, `first_8s_ms`, `audio_p95_ms`, `max_sampled_pss_kib`, `max_thermal_status` and `over_4s`. Instrumentation success means it decoded its test fixture and returned the requested count, not that every round met its latency target or that the app correctly detects real scams. Report the oldest device separately. Test role grants, real ringing, dual SIM, Bluetooth, call waiting, emergency handoff and any system-build behavior in an authorized telecom test environment; do not infer coverage from this offline matrix.
+
+## Privacy and accessibility checks
+
+- On a dedicated test phone and using invented text and test numbers, open the message editor, results and both phone screens. Check that screen capture and Recents previews do not reveal their contents. Leave and return, rotate the screen, then restart the process; check that draft dial digits and analysis results do not reappear unexpectedly. Source apps, enabled keyboards and Android telecom surfaces have their own privacy settings.
+- Enable TalkBack and the largest supported text size. Verify focus reaches the label, input, inline error and retry button in order. Paste blank and overlong text, correct it in place, then submit a valid sample. Read the result heading and protective action before opening technical details. Confirm text remains legible without relying on red or gold.
+- On an authorized device with the phone role enabled, use a synthetic/test call. Check the locked screen and notification shade show generic incoming/active messages without caller numbers or risk details; tapping the notification should open the right call screen and preserve the expected controls. Do not use real emergency services for testing.
+- Record results in a local checklist without captured screens, caller identifiers, audio or message contents. Report any failures separately by OS, device and accessibility configuration.

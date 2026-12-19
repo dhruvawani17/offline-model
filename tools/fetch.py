@@ -26,6 +26,15 @@ def ensure(dest, url, sha):
     part.replace(target)
     print('Installed', dest)
 
+def ensure_host_ort():
+    ensure('.local-build/ort.jar','https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.22.0/onnxruntime-1.22.0.jar',
+           '41bb3b51b6a2e489cd39f538d5a1c74e4333845ab1ccad63e752b6f19ebeee45')
+
+# The CPU text host has no need for Sherpa, Whisper, the diagnostic model or private audio.
+if sys.argv[1:] == ['--host-text-tests']:
+    ensure_host_ort()
+    sys.exit(0)
+
 assets = 'detector/src/main/assets/'
 speech = 'https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/'
 sherpa = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.20/'
@@ -42,5 +51,4 @@ ensure('vendor/sherpa.aar',sherpa+'sherpa-onnx-static-link-onnxruntime-1.12.20.a
 if '--mac-tests' in sys.argv:
     ensure('.local-build/mac.tar.bz2',sherpa+'sherpa-onnx-v1.12.20-osx-arm64-jni.tar.bz2',
            '13375baae361414eaec35eacdd69a0637358493015f9be22c07edb52f9184fb6')
-    ensure('.local-build/ort.jar','https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.22.0/onnxruntime-1.22.0.jar',
-           '41bb3b51b6a2e489cd39f538d5a1c74e4333845ab1ccad63e752b6f19ebeee45')
+    ensure_host_ort()

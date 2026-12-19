@@ -157,7 +157,8 @@ public final class MainActivity extends Activity {
     }
     private void message(){
         startPage("Check a message");
-        note("Paste a message or link. Links stay offline and won’t open. Accuracy varies by language. Leave out private codes and account details.");
+        note("Paste a message or link up to 8,192 characters. Saath won’t open links. Leave out private codes and account details.");
+        note("Accuracy varies by language.");
         EditText input=new EditText(this);
         input.setHint("Message or link to check"); input.setMinLines(5); input.setGravity(Gravity.TOP|Gravity.START);
         input.setTextColor(INK);input.setTextSize(18);
@@ -166,14 +167,25 @@ public final class MainActivity extends Activity {
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         add(input,20);
         action("Check message",true,()->{
-            if(input.length()>8192){input.setError("Use up to 8,192 characters.");return;}
-            ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
-            checkText(input.getText().toString());
+            CharSequence value=input.getText();
+            String problem=MessageInput.validationError(value);
+            if(problem!=null){
+                input.requestFocus();
+                input.setError(problem);
+                return;
+            }
+            android.view.inputmethod.InputMethodManager keyboard=getSystemService(android.view.inputmethod.InputMethodManager.class);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
+            runMessageCheck(value.toString());
         });
         action("Cancel",false,this::home);
     }
     private void checkText(String s){
-        if(s.trim().isEmpty()){error("No text to check.");return;}
+        String problem=MessageInput.validationError(s);
+        if(problem!=null){error(problem);return;}
+        runMessageCheck(s);
+    }
+    private void runMessageCheck(String s){
         startPage("Checking message…");add(new ProgressBar(this),32);
         work.execute(()->{
             try(IntentModel model=new IntentModel(getAssets(),BuildConfig.SAATH_LAB)){
@@ -259,7 +271,7 @@ public final class MainActivity extends Activity {
         work.execute(()->{
             AudioInput.Clip clip=null;
             try {
-                clip=AudioInput.read(getContentResolver(),uri);
+                clip=AudioInput.read(getContentResolver(),uri,()->disposed);
                 if(disposed) return;
                 if(clip.samples.length<2*Detector.RATE) {fail("Too short. Try a longer clip.");return;}
                 if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
@@ -295,8 +307,14 @@ public final class MainActivity extends Activity {
         }
     }
     private void show(Pressure.Finding f,Detector.Result r,boolean cut,SourceMode mode,AudioInput.Quality audioQuality){
-        boolean warning=f.level==Pressure.Level.WARNING,review=f.level==Pressure.Level.REVIEW;
-        startPage(warning?"Possible scam":review?"Check the request":"Inconclusive");
+        ResultGuidance guidance=ResultGuidance.forLevel(f.level);
+        boolean warning=guidance==ResultGuidance.WARNING;
+        startPage(guidance.title);
+        TextView next=text("What to do now",18,INK,16,true);
+        if(Build.VERSION.SDK_INT>=28)next.setAccessibilityHeading(true);
+        TextView advice=text(guidance.action+" "+ResultGuidance.VERIFY,17,INK,8,false);
+        advice.setPadding(dp(14),dp(12),dp(14),dp(12));
+        advice.setBackground(box(0xfffff0db,12));
         if(mode==SourceMode.SPEAKERPHONE){
             TextView sp=text("Speakerphone check · Remote audio may be incomplete.\nRoom echo and background noise can cause missed cues.",15,GOLD,12,true);
             sp.setPadding(dp(14),dp(12),dp(14),dp(12));sp.setBackground(box(0xfffff0db,12));
@@ -309,7 +327,6 @@ public final class MainActivity extends Activity {
             else if(audioQuality.quiet()) note("Low speech level detected — move closer to the speaker or choose a clearer recording.");
         }
         if(cut)text("Only the first 24 seconds were checked.",16,RED,12,true);
-        if(!warning && !review)note("There isn’t enough evidence to judge this request. A scam is still possible.");
         if(!f.cues.isEmpty()) {
             StringBuilder evidence=new StringBuilder();
             for(Pressure.Cue c:f.cues) evidence.append("•  ").append(cue(c)).append('\n');
@@ -320,7 +337,6 @@ public final class MainActivity extends Activity {
             note("Leave the link closed. Open the official app yourself to check the request.");
         if(f.cues.contains(Pressure.Cue.COLLECT_REQUEST))
             note("Stop and check who would receive the payment before approving anything.");
-        note("Pause before sending money. Don’t share codes. Verify through a number you already know.");
         if(r!=null){
             if(r.translationReview)note("A second check using an offline translation suggested a possible request. Translation errors can cause false alarms.");
             note("This check cannot tell whether a voice was cloned or who is speaking.");

@@ -1,5 +1,10 @@
 # Saath work plan
 
+## Privacy and usability verification · 19 December 2026
+
+- Use the [physical-device checklist](ANDROID-QA.md) to check TalkBack, large text, backgrounding, rotation and the locked-screen notification path. Prioritize a real ARM32 Android 8–9 phone before an older-device support claim.
+- Use [the Linux text regression](README.md#host-and-device-qa) after detector edits. Keep detector policy changes and field-performance claims separate from the 19 December UX and privacy work. Do not enable voice authenticity warnings without independent matched evaluation.
+
 ## Standard app reliability and field validation · 19 December 2026
 
 - Install the standard APK on physical Android 8–9 ARM32 and ARM64 phones, in airplane mode. Exercise paste/share, signed-pack import, local audio and speakerphone listening; confirm startup, time to first decision, zero network permission, memory under sustained use and behavior when the microphone stops.

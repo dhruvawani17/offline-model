@@ -12,12 +12,9 @@ on:
       - 'gradle.properties'
       - 'talk/build.gradle'
       - 'tools/fetch.py'
-      - 'tests/SpeakerphoneStatusTest.java'
-      - 'tools/package.py'
-      - 'tools/package_abis.py'
-      - 'tools/test_package_abis.py'
-      - 'tools/check_offline_manifest.py'
-      - 'tools/test_check_offline_manifest.py'
+      - 'tests/**'
+      - 'tools/**'
+      - 'benchmark/**'
   pull_request:
     paths:
       - '.github/workflows/android-build.yml'
@@ -29,12 +26,9 @@ on:
       - 'gradle.properties'
       - 'talk/build.gradle'
       - 'tools/fetch.py'
-      - 'tests/SpeakerphoneStatusTest.java'
-      - 'tools/package.py'
-      - 'tools/package_abis.py'
-      - 'tools/test_package_abis.py'
-      - 'tools/check_offline_manifest.py'
-      - 'tools/test_check_offline_manifest.py'
+      - 'tests/**'
+      - 'tools/**'
+      - 'benchmark/**'
   workflow_dispatch:
 
 permissions:
@@ -58,18 +52,24 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           test -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-      - name: Run packaging and offline manifest regression tests
+      - name: Run privacy, packaging, benchmark, and scoring regressions
         run: |
-          python3 -m unittest discover -s tools -p test_check_offline_manifest.py
-          python3 -m unittest discover -s tools -p test_package_abis.py
-      - name: Run speakerphone status regression tests
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          python3 -m unittest discover -s benchmark -p test_field_quality.py
+          bash tools/test-pcm-resampler.sh
+      - name: Run status, text input, and result guidance regressions
         run: |
           classes="$RUNNER_TEMP/saath-status-test"
           mkdir -p "$classes"
           javac --release 8 -d "$classes" \
-            app/src/main/java/org/saath/app/SpeakerphoneStatus.java \
-            tests/SpeakerphoneStatusTest.java
-          java -cp "$classes" org.saath.app.SpeakerphoneStatusTest
+            app/src/main/java/org/saath/app/{SpeakerphoneStatus,MessageInput,ResultGuidance}.java \
+            detector/src/main/java/org/saath/detector/{Pressure,Lexicon}.java \
+            tests/{SpeakerphoneStatusTest,MessageInputTest,ResultGuidanceTest}.java
+          for test in SpeakerphoneStatusTest MessageInputTest ResultGuidanceTest; do
+            java -cp "$classes" org.saath.app."$test"
+          done
+      - name: Run the shipped text detector on Linux
+        run: bash tools/test-host-text.sh
       - name: Fetch checksummed public model and runtime assets
         run: python3 tools/fetch.py
       - name: Assemble standard debug app, benchmark runner, and detector SDK

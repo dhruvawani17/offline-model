@@ -10,6 +10,7 @@ public final class SignalsTest {
         checks++;
     }
     public static void main(String[] args)throws Exception{
+        if (args.length < 1) throw new IllegalArgumentException("Usage: SignalsTest <model-dir> [asr-fixtures.tsv ...]");
         check(WARNING,"Technical support here, install this app now");
         check(WARNING,"Update bank KYC at https://bank.example@help.invalid/update");
         check(WARNING,"Job hiring, pay the joining fee now");
@@ -47,9 +48,12 @@ public final class SignalsTest {
         System.out.println("Origin and payment handoff checks passed");
         int count=0,changed=0;
         try(IntentModel model=new IntentModel(null,args[0]+"/")){
-            assert model.inspect("Never share your PIN").finding.level==INCONCLUSIVE;
-            assert model.inspect("You never need to enter your UPI PIN to receive money.").finding.level==INCONCLUSIVE;
-            assert model.inspect("Do not share your PIN but transfer the money immediately.").finding.level!=INCONCLUSIVE;
+            if (model.inspect("Never share your PIN").finding.level!=INCONCLUSIVE
+                    || model.inspect("You never need to enter your UPI PIN to receive money.").finding.level!=INCONCLUSIVE)
+                throw new AssertionError("Benign financial safety advice alerted");
+            if (model.inspect("Do not share your PIN but transfer the money immediately.").finding.level==INCONCLUSIVE)
+                throw new AssertionError("Independent affirmative request was suppressed by earlier advice");
+            System.out.println("3 shipped text model signal checks passed");
             for(int i=1;i<args.length;i++){
                 Path p=Path.of(args[i]);
                 var output=new java.util.ArrayList<String>();
@@ -66,6 +70,7 @@ public final class SignalsTest {
                 Files.write(p.resolveSibling("final-"+p.getFileName()),output);
             }
         }
-        System.out.println("Replayed "+count+" public and generated ASR outputs, "+changed+" decision changes");
+        if (args.length > 1)
+            System.out.println("Replayed "+count+" public and generated ASR outputs, "+changed+" decision changes");
     }
 }

@@ -8,7 +8,7 @@
 
 ## Try it
 
-1. Install [the debug APK](out/saath-test-arm64.apk) on an ARM64 Android 8+ test phone. The main app requests only microphone permission, which is optional. It works without a network connection.
+1. Install [the debug APK](out/saath-test-arm64.apk) on an Android 8+ ARM test phone. The APK includes both 32-bit and 64-bit ARM libraries; see the [physical-device checklist](ANDROID-QA.md) for verification still required. Text and local-file checks need neither microphone access nor a phone-role change. The standard app has no internet permission. It declares microphone, call, notification and full-screen notification permissions for their respective optional flows.
 2. For Indian speech, copy a matching file from [the signed pack directory](out/packs) onto the device. Under **Automatic · multilingual** choose **Import offline pack**. Import activates it. Change the selection for a different language. The app never fetches packs. Automatic mode uses bundled Whisper and performed substantially worse on Indian speech.
 3. Choose local audio, share text or audio to Saath, or record a sample with consent. The clip check covers the first 24 seconds. Type or paste up to 8,192 characters including links. No link is opened.
 4. A high warning or a request for review is a reason to pause and verify independently. Inconclusive includes poor audio, missing evidence and unsupported phrasing. It never establishes that a person, link or payment is safe.
@@ -33,7 +33,7 @@ The interface is English. Native and English-mixed text was represented in train
 - The detector accepts speech, text, or a consented host PCM stream. It transcribes with Whisper Base, an IndicConformer pack or Hinglish Swift. On inconclusive automatic non-English speech it may run Whisper translation locally and use legacy rules for a review. That can add substantial latency.
 - A trained compact transformer scores risky intent and seven tactics. Additional checks look for concrete requests, remote support, job fees, off-platform contact, risky links and deceptive collection requests. The policy uses language-specific words and cannot generalize to arbitrary speech. See [training details](ml/README.md).
 - [Android SDK](out/saath-sdk.zip) and [integration instructions](SDK.md) cover host audio, text, first-party login domains, and payment prompts. The host must supply its own authorized data. Saath cannot read other apps' messages, intercept third-party calls, monitor Chrome, inspect bank accounts or block transactions. [Android audio capture rules](https://developer.android.com/media/platform/sharing-audio-input) apply.
-- The standalone app has no internet permission, account, analytics or saved conversation history. The selected language and imported models persist. Temporary audio and transcripts occupy memory. Immediate erasure cannot be guaranteed. A keyboard, document provider, source app or SDK host has its own privacy boundary.
+- The standard app has no internet permission, account, analytics or saved conversation history. The optional phone interface keeps caller details in the app instead of its own call notifications. Android telecom, the keyboard and sharing apps retain their own access and privacy boundaries. The selected language and imported models persist. Temporary audio and transcripts occupy memory. Immediate erasure cannot be guaranteed. A keyboard, document provider, source app or SDK host has its own privacy boundary.
 - No speaker authentication, verified family check, location tracking or video detection is present. An experimental acoustic diagnostic remains in the SDK for evaluation only. The unrelated HTML practice exercise and family drill are separate from this app.
 
 ## Build and verify
@@ -48,3 +48,8 @@ python3 tools/package.py
 ```
 
 After caching dependencies the Gradle build can run with `--offline`. Large binaries and development keys are excluded from Git. The test APK is debug signed. Keep it out of production. Check third-party license terms before distribution. Model credits and license texts are bundled in the assets. See [test reproduction and the field audit](ml/README.md), [machine-readable results](reports/evaluation.json) and [the previous evaluation](V1-RESULTS.md).
+
+## Host and device QA
+
+- Run `bash tools/test-host-text.sh` with JDK 17 and Android SDK 35 to check the shipped text model and policy on the host, without running speech recognition.
+- Follow the [Android QA checklist](ANDROID-QA.md) for privacy, TalkBack, offline behavior and physical ARM32/ARM64 checks. [Field-quality scoring](benchmark/FIELD-QUALITY.md) is separate from device QA. Neither a passing build nor a packaged ABI establishes real-call detection accuracy.

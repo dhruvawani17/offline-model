@@ -58,11 +58,12 @@ public final class PhoneService extends InCallService {
         channel.setSound(null,null);
         nm.createNotificationChannel(channel);
         PendingIntent show=PendingIntent.getActivity(this,0,open(),PendingIntent.FLAG_IMMUTABLE);
-        String number=ScreenService.number(c.getDetails());
+        // A notification listener can receive private lock-screen notifications.
+        // Keep caller numbers and risk details inside CallActivity, not in the posted payload.
         Notification.Builder n=new Notification.Builder(this,id).setSmallIcon(android.R.drawable.sym_action_call)
             .setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setContentTitle((ringing?"Incoming call · ":"Call · ")+number)
-            .setContentText(detail(c)).setStyle(new Notification.BigTextStyle().bigText(detail(c)))
+            .setContentTitle(ringing?"Incoming call":"Call in progress")
+            .setContentText("Open Saath for caller details")
             .setContentIntent(show).setOngoing(true).setOnlyAlertOnce(!ringing);
         if(ringing)n.setFullScreenIntent(show,true);
         nm.notify(41,n.build());
