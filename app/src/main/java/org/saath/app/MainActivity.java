@@ -210,52 +210,63 @@ public final class MainActivity extends Activity {
     private void home(){
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
-        text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
-        TextView hero=text("Check before you act",32,INK,16,true);
+        TextView brand=text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",21,INK,0,true);
+        brand.setCompoundDrawablePadding(dp(10));
+        brand.setCompoundDrawablesRelative(homeIcon(0,0xffd9f2e6,GREEN),null,null,null);
+        brand.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+
+        TextView status=text("OFFLINE  ·  ON THIS PHONE",12,GREEN,22,true);
+        status.setLetterSpacing(.10f);
+        TextView hero=text("Check while you talk",42,INK,6,false);
+        hero.setLetterSpacing(-.035f);
         if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
-        hero.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        hero.setCompoundDrawablePadding(dp(14));
-        hero.setCompoundDrawablesRelative(homeIcon(0,0xffd9f2e6,GREEN),null,null,null);
-        hero.setPadding(dp(16),dp(21),dp(16),dp(21));
-        hero.setBackground(box(0xffe4f1e9,28));
-        TextView privacy=text("Scam checks on this phone, without internet.",16,DIM,10,false);
-        privacy.setPadding(dp(4),0,dp(4),0);
-        resultSection("Choose what to check",22);
+        text("Get warnings about risky requests during a speakerphone call.",17,DIM,6,false);
+        homeAction("Start speakerphone check","Manual microphone check · Experimental",3,true,this::speakerphoneConsent);
+        text("Saath does not listen automatically and may miss what the other caller says.",14,DIM,8,false);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
-        homeAction("Check a message","Paste text or a link. Saath won’t open links.",1,true,this::message);
-        homeAction("Check a voice note or audio file","Select a file. Checks use up to the first "+
-                Detector.MAX_SAMPLES / Detector.RATE+" seconds.",2,false,()->{
-            try {startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
-                .putExtra(Intent.EXTRA_LOCAL_ONLY,true),1);}
-            catch(ActivityNotFoundException e){error("No file picker is available.");}
-        });
-        homeAction("Live speakerphone check","Experimental · Manual microphone check with consent",3,false,()->{
-            new AlertDialog.Builder(this).setTitle("Speakerphone check (experimental)")
-                .setMessage("Put the call on speakerphone and record only with consent. The microphone captures loudspeaker and room audio, so the other side may be incomplete. This is not equivalent to built-in call interception. Keep Saath open. Stop manually when the call ends. Leaving Saath stops capture.")
-                .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
-                    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
-                    else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
-                }).show();
-        });
-        TextView settings=text("Speech settings",18,INK,24,true);
-        if(Build.VERSION.SDK_INT>=28)settings.setAccessibilityHeading(true);
-        action("Speech language: "+selectedName(),false,this::language);
-        TextView limits=text("Know the limits",18,INK,24,true);
-        if(Build.VERSION.SDK_INT>=28)limits.setAccessibilityHeading(true);
-        note("Saath does not monitor calls automatically or check for voice cloning or manipulated video.");
-        note("Scams can be missed. Verify requests using an official app or a number you already trust.");
-        note("From another app, tap Share and choose Saath to check a message or voice note.");
+
+        resultSection("Check a message",28);
+        text("Paste here or share a message from another app. Links stay closed.",15,DIM,6,false);
+        messageComposer();
+        homeAction("Check a voice note or audio file","Choose a file stored on this phone",2,false,this::pickAudio);
+        action("Settings and limits",false,this::checkSettings);
+        // Don't pop up the keyboard or focus the editor while opening the app.
+        page.setFocusableInTouchMode(true);
+        page.requestFocus();
     }
-    private void message(){
-        startPage("Check a message");
-        note("Paste a message or link to look for scam signs. Links stay closed.");
-        TextView label=text("Message or link",15,INK,24,true);
+
+    private void pickAudio(){
+        try {startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+            .putExtra(Intent.EXTRA_LOCAL_ONLY,true),1);}
+        catch(ActivityNotFoundException e){error("No file picker is available.");}
+    }
+
+    private void speakerphoneConsent(){
+        new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
+            .setMessage("Put the call on speakerphone and tell everyone before starting. Saath listens through the microphone while this screen is open. It can miss quiet or unclear speech. Stop the check when the call ends.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
+                if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
+                else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
+            }).show();
+    }
+
+    private void checkSettings(){
+        startPage("Settings and limits");
+        action("Speech language: "+selectedName(),false,this::language);
+        action("Phone and caller ID settings",false,
+                ()->startActivity(new Intent(this,PhoneActivity.class)));
+        note("Caller ID checks do not listen to speech. Saath can miss scams and does not tell whether a voice is cloned.");
+        action("Back to checks",true,this::home);
+    }
+
+    private void messageComposer(){
+        TextView label=text("Message or link",15,INK,12,true);
         EditText input=new EditText(this);
         int inputId=View.generateViewId();
         input.setId(inputId);
         label.setLabelFor(inputId);
-        input.setHint("Paste here"); input.setGravity(Gravity.TOP|Gravity.START);
+        input.setHint("Paste text or a link"); input.setGravity(Gravity.TOP|Gravity.START);
         input.setTextColor(INK);input.setHintTextColor(DIM);input.setTextSize(18);
         GradientDrawable editor=box(0xffeef3ee,24);
         editor.setStroke(dp(1),0xff748b82);
@@ -270,7 +281,7 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=29)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setMinLines(4);
+        input.setMinLines(2); input.setMaxLines(5);
         add(input,8);
         text("Up to 8,192 characters. Leave out private codes and account details.",14,DIM,8,false);
         action("Check message",true,()->{
@@ -285,8 +296,6 @@ public final class MainActivity extends Activity {
             if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
             runMessageCheck(value.toString());
         });
-        action("Cancel",false,this::home);
-        note("Accuracy varies by language.");
     }
     private void checkText(String s){
         String problem=MessageInput.validationError(s);
@@ -375,6 +384,11 @@ public final class MainActivity extends Activity {
                 if(!TextUtils.equals(status.getText(),message)){
                     status.setTextColor(level==2?RED:level==1?GOLD:INK);
                     status.setBackground(box(level==2?0xffffe9e4:level==1?0xfffff0db:0xffe8f0eb,24));
+                    if(level==2){
+                        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
+                        if(!stop && end.getVisibility()==View.VISIBLE)
+                            status.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    }
                     status.setText(message);
                 }
                 if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
@@ -399,7 +413,7 @@ public final class MainActivity extends Activity {
                                     ()->runOnUiThread(()->{
                                         if(disposed || stop)return;
                                         indicator.setText("MICROPHONE RECORDING ACTIVE");
-                                        indicator.setBackground(box(RED,24));
+                                        indicator.setBackground(box(GREEN,24));
                                         end.setText("Stop Saath check");
                                         time.setBase(SystemClock.elapsedRealtime());
                                         time.start();

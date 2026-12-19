@@ -484,3 +484,8 @@ The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instr
 
 - Standard checker result now chooses a single next step from existing evidence, before details. No level, model, permissions, network, link-opening, or payment behavior changes. Shared checks offer Done on results and errors to close the transient check. Ordinary paste and picker flows keep their own restart path. No share history is introduced.
 - Added first-action regression cases and a Hindi/Hinglish onboarding and outcome pilot protocol. No device-level share/exit or participant outcome has been measured by this change. Android CI runs on push.
+
+## Live-first Android entry · 19 December 2026
+
+- Standard Launcher now opens the checker directly. The redesigned screen has a live-call action, an embedded text/link composer and secondary file/tools entry points. PhoneActivity retains its dialer routes and remains available through settings. The mic remains off until explicit consent. While capture is active, the first strong warning requests one platform haptic and an assertive accessibility update; later windows do not repeat the same cue. No thresholds or model weights changed.
+- Reviewed lightweight and large ASR options and added a scoped cross-model comparison to the run sheet. Whisper Base remains the shipped ASR baseline until Tiny or another candidate passes actual Hindi/Hinglish cue and old-phone performance checks. No phone, physical haptic, field detection or new model performance result from this patch. Android CI is triggered on push.

@@ -225,3 +225,7 @@ Evaluate native voice authenticity on consented Hindi/Hinglish voice notes and s
 ## First startup pilot · 19 December 2026
 
 Make the path from **Share → Saath** to the first safe action fast and clear. Reuse the existing offline checker and classify nothing new in the interface. Verify done/error exit and text and audio share routes on old/current Android. Use the [pilot plan](PILOT.md) to measure safer choices, time to advice, false alerts and abandonment before expanding scope.
+
+## Live-first Android entry and model selection · 19 December 2026
+
+Put the consented foreground speakerphone route on the actual launcher, alongside a direct paste composer and a separate optional settings screen. Preserve all explicit mic, share, and dialer paths. Test tactile strong-warning delivery and cancellation on hardware. Use the [Hindi/Hinglish model shortlist](benchmark/model-runtime-candidates.md#shortlist-for-hindi-and-hinglish-live-scam-checks) to compare verified text, Base and Tiny before changing the on-device defaults. Native SIM downlink requires authorized system integration and is not part of the standard APK promise.

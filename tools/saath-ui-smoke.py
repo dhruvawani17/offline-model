@@ -65,18 +65,34 @@ def main():
             raise AssertionError("Empty touch bounds")
         adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
 
+    def show_audio_action():
+        for _ in range(4):
+            rows = nodes()
+            for node in rows:
+                first_line = node.get("text", "").split("\n", 1)[0]
+                if (node.get("package") == package and first_line == "Check a voice note or audio file"
+                        and node.get("clickable") == node.get("enabled") == "true"):
+                    return node
+            scroll = next((n for n in rows if n.get("package") == package and
+                           n.get("class") == "android.widget.ScrollView"), None)
+            match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+                                 scroll.get("bounds", "") if scroll is not None else "")
+            if not match:
+                break
+            x0, y0, x1, y1 = map(int, match.groups())
+            x = str((x0 + x1) // 2)
+            adb("shell", "input", "swipe", x, str((y0 + 4*y1)//5), x, str((3*y0 + 2*y1)//5), "400")
+        raise AssertionError("Could not find the audio-file action after scrolling")
+
     def launch_checker():
         adb("shell", "am", "force-stop", package)
         adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
-            "-c", "android.intent.category.LAUNCHER", "-n", package + "/.PhoneActivity")
-        label("Pause. Check. Decide.")
-        tap(label("Check a message, audio or live call", clickable=True))
-        label("Check before you act")
+            "-c", "android.intent.category.LAUNCHER", "-n", package + "/.MainActivity")
+        label("Check while you talk")
+        label("Message or link")
 
     assert_mic_denied()
     launch_checker()
-    tap(label("Check a message", clickable=True))
-    label("Message or link")
     tap(find(lambda n: n.get("package") == package and n.get("class") == "android.widget.EditText",
              "message editor"))
     adb("shell", "input", "text", "The%smeeting%sis%stomorrow")
@@ -89,11 +105,11 @@ def main():
     assert_mic_denied()
     if not args.message_only:
         launch_checker()
-        tap(label("Check a voice note or audio file", clickable=True))
+        tap(show_audio_action())
         label(args.audio_page, external=True)
         assert_mic_denied()
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        label("Check before you act")
+        label("Check while you talk")
     print("Saath launcher and non-microphone checker smoke passed.")
 
 
