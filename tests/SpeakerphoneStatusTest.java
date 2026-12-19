@@ -44,19 +44,28 @@ public final class SpeakerphoneStatusTest {
 
         SpeakerphoneStatus reviewed=new SpeakerphoneStatus();
         reviewed.result(1,true);
+        String reviewMessage=reviewed.message();
+        has("Pause and verify\n",reviewMessage);
+        has("official app",reviewMessage);
+        reviewed.result(1,true);
         reviewed.result(0,false);
         reviewed.finish();
-        has("Pause and verify",reviewed.message());
+        if(!reviewMessage.equals(reviewed.message()))throw new AssertionError("Review message changed on repeat or finish");
         has("Coverage gap",reviewed.coverage());
 
         SpeakerphoneStatus warning=new SpeakerphoneStatus();
         warning.result(1,true);
         warning.result(2,true);
+        String warningMessage=warning.message();
+        has("Possible scam\n",warningMessage);
+        has("Hang up and call back",warningMessage);
+        has("share codes",warningMessage);
+        warning.result(2,true);
         warning.result(0,false);
         warning.fail();
         warning.finish();
         if(warning.level()!=2)throw new AssertionError("Warning was downgraded");
-        has("Possible scam",warning.message());
+        if(!warningMessage.equals(warning.message()))throw new AssertionError("Warning message changed after interruption");
         has("unavailable",warning.coverage());
 
         System.out.println("7 speakerphone states passed");

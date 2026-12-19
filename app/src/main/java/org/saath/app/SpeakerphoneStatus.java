@@ -17,8 +17,8 @@ final class SpeakerphoneStatus {
     int level(){return level;}
 
     String message(){
-        if(level==2)return "Possible scam. Hang up and call back on a known number. Do not send money or codes.";
-        if(level==1)return "Pause and verify the request before acting.";
+        if(level==2)return "Possible scam\nHang up and call back using a number you know. Don’t send money or share codes.";
+        if(level==1)return "Pause and verify\nUse an official app or a number you know before acting.";
         if(finished){
             if(failed)return "Check interrupted. Caller safety is unknown.";
             if(!hasSpeech)return "No clear speech was checked. Caller safety is unknown.";

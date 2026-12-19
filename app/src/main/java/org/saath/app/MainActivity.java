@@ -68,6 +68,7 @@ public final class MainActivity extends Activity {
     private enum SourceMode { FILE, SHARED_VOICE_NOTE, SPEAKERPHONE }
     private volatile boolean stop, disposed;
     private boolean recording;
+    private Runnable concealTranscript;
     private int dp(int d){return Math.round(d*getResources().getDisplayMetrics().density);}
     private GradientDrawable box(int fill,int radius) {
         GradientDrawable g=new GradientDrawable();
@@ -97,6 +98,7 @@ public final class MainActivity extends Activity {
         b.setOnClickListener(v->fn.run());return add(b,13);
     }
     private void startPage(String title) {
+        concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         text(BuildConfig.SAATH_LAB?"Saath Lab 2.1   /   On device":"Saath     /     On device",16,GREEN,0,true);
         TextView heading=text(title,31,INK,24,true);
@@ -251,21 +253,29 @@ public final class MainActivity extends Activity {
             startPage("Speakerphone check");
             TextView indicator=text("PREPARING MICROPHONE",15,Color.WHITE,12,true);
             indicator.setPadding(dp(14),dp(10),dp(14),dp(10));indicator.setBackground(box(GOLD,12));
-            Chronometer time=new Chronometer(this);
-            time.setTextSize(40);time.setTextColor(RED);add(time,24);
             SpeakerphoneStatus state=new SpeakerphoneStatus();
-            TextView status=text(state.message(),18,INK,16,true);
+            TextView status=text(state.message(),20,INK,16,true);
+            status.setPadding(dp(16),dp(14),dp(16),dp(14));
+            status.setBackground(box(0xffe8f0eb,14));
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            TextView coverage=text(state.coverage(),16,DIM,12,false);
-            Runnable refresh=()->{
-                status.setTextColor(state.level()==2?RED:state.level()==1?GOLD:INK);
-                if(!TextUtils.equals(status.getText(),state.message()))status.setText(state.message());
-                if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
-            };
             Button end=action("Cancel check",true,()->{
                 stop=true;
                 indicator.setText("STOPPING CHECK");
             });
+            TextView coverage=text(state.coverage(),16,DIM,12,false);
+            note("Stopping Saath does not end your phone call.");
+            Chronometer time=new Chronometer(this);
+            time.setTextSize(24);time.setTextColor(DIM);add(time,13);
+            Runnable refresh=()->{
+                int level=state.level();
+                String message=state.message();
+                if(!TextUtils.equals(status.getText(),message)){
+                    status.setTextColor(level==2?RED:level==1?GOLD:INK);
+                    status.setBackground(box(level==2?0xffffe9e4:level==1?0xfffff0db:0xffe8f0eb,14));
+                    status.setText(message);
+                }
+                if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
+            };
             work.execute(()->{
                 try {
                     if(stop || disposed)return;
@@ -287,7 +297,7 @@ public final class MainActivity extends Activity {
                                         if(disposed || stop)return;
                                         indicator.setText("MICROPHONE RECORDING ACTIVE");
                                         indicator.setBackground(box(RED,12));
-                                        end.setText("Stop listening");
+                                        end.setText("Stop Saath check");
                                         time.setBase(SystemClock.elapsedRealtime());
                                         time.start();
                                         state.start();
@@ -415,12 +425,37 @@ public final class MainActivity extends Activity {
                 String language=r.language.isEmpty()?"Unknown":r.language.equals("hi-en")?"Hinglish":Locale.forLanguageTag(r.language).getDisplayLanguage(Locale.ENGLISH);
                 resultSection("Transcript · "+language,22);
                 note("Speech recognition can invent details or miss instructions. Never use it for account details, amounts or phone numbers.");
-                resultCard(r.transcript,17,INK,Color.WHITE,0xffc8d9cf,10);
+                addTranscriptControl(r.transcript);
             }
         }
         action("Clear and start again",true,this::home);
     }
-    @Override protected void onPause(){if(recording)stop=true;super.onPause();}
+    private void addTranscriptControl(String transcript){
+        final class TranscriptControl {
+            final Button toggle=action("Show transcript",false,this::toggle);
+            final TextView preview=text("",17,INK,10,false);
+
+            void toggle(){
+                if(preview.getVisibility()==View.VISIBLE){hide();return;}
+                preview.setText(transcript);
+                preview.setVisibility(View.VISIBLE);
+                toggle.setText("Hide transcript");
+            }
+            void hide(){
+                preview.setText("");
+                preview.setVisibility(View.GONE);
+                toggle.setText("Show transcript");
+            }
+        }
+        TranscriptControl control=new TranscriptControl();
+        control.hide();
+        concealTranscript=control::hide;
+    }
+    @Override protected void onPause(){
+        if(recording)stop=true;
+        if(concealTranscript!=null)concealTranscript.run();
+        super.onPause();
+    }
     @Override protected void onDestroy(){
         disposed=true;stop=true;
         work.execute(()->{if(engine!=null)try{engine.close();}catch(Exception ignored){}});

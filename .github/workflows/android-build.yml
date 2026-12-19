@@ -58,6 +58,7 @@ jobs:
           python3 -m unittest discover -s benchmark -p test_field_quality.py
           bash tools/test-pcm-resampler.sh
           bash tools/test-microphone-loop.sh
+          bash tools/test-call-session-reuse.sh
       - name: Run status, text input, and result guidance regressions
         run: |
           classes="$RUNNER_TEMP/saath-status-test"

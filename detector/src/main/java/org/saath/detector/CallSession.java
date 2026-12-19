@@ -19,6 +19,8 @@ public final class CallSession implements AutoCloseable {
     private final float[] buffer = new float[WINDOW+STEP];
     private volatile boolean closed;
     private int pending;
+    // Only the standard path has a single in-flight window. Retain at most one wiped array.
+    private float[] idleWindow;
     private Float[] scores=new Float[2];
     private int scheduled;
     private int size;
@@ -92,7 +94,13 @@ public final class CallSession implements AutoCloseable {
         if (pending >= (detector.pipelineVoice?2:1)) return false;
         pending++;
         Float[] prepared=scores;
-        float[] input=Arrays.copyOf(buffer,count);
+        final boolean recyclable=count==WINDOW && earlyWarning==null && !detector.pipelineVoice;
+        final float[] input;
+        if(recyclable) {
+            input=idleWindow==null ? new float[WINDOW] : idleWindow;
+            idleWindow=null;
+            System.arraycopy(buffer,0,input,0,count);
+        } else input=Arrays.copyOf(buffer,count);
         long end=received-size+count;
         worker.execute(()->{
             try {
@@ -111,7 +119,11 @@ public final class CallSession implements AutoCloseable {
                 if (!closed) onUnavailable.run();
             } finally {
                 Arrays.fill(input,0);
-                synchronized (this) { pending--; notifyAll(); }
+                synchronized (this) {
+                    if(recyclable && !closed) idleWindow=input;
+                    pending--;
+                    notifyAll();
+                }
             }
         });
         return true;
@@ -135,6 +147,7 @@ public final class CallSession implements AutoCloseable {
     /** Discard unprocessed audio. A callback already in progress may complete. */
     @Override public synchronized void close() {
         closed=true;history.clear();
+        idleWindow=null;
         Arrays.fill(buffer,0);
         worker.shutdown();
     }

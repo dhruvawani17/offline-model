@@ -1,5 +1,12 @@
 # Saath work plan
 
+## In-call protection and efficiency · 19 December 2026
+
+1. **Standard Android:** Improve the consented foreground speakerphone experience and keep text and audio-file checks available without permissions unrelated to the chosen action. Treat silent or unavailable audio as incomplete, not safe. No standard install analyzes third-party cellular-call speech.
+2. **Built-in feel on an authorized audio path:** Validate Saath Talk or a partner VoIP SDK with its own remote PCM, a persistent listening indicator, one actionable warning, a fast local stop and ordinary in-call controls. Verify both directions on two phones, including hold, route changes and disconnect. Do not advertise carrier-call speech coverage.
+3. **Native carrier-call pilot:** Pursue only an authorized OEM/system integration and equivalent supported test routes. Android's [audio-sharing documentation](https://developer.android.com/media/platform/sharing-audio-input#voice-call) distinguishes privileged access from ordinary apps; the dialer or screening role alone does not give remote speech. Compare against [Google Phone Scam Detection](https://support.google.com/phoneapp/answer/15654065?hl=en-IN) on an eligible Pixel/SIM with the feature enabled. Confirm eligibility on the device rather than assuming a model name or locale is enough.
+4. **Prove improvement on equal inputs:** Freeze the [paired protocol](BENCHMARK.md). Report visible warning time from the independently marked cue, timely recall including misses, false interruptions, capture loss and queue delays, cold/warm startup, memory and energy under the same authorized route and conditions. Report exact allocation savings separately. Do not infer lower device memory, battery, latency or higher recall from host buffer counts alone.
+
 ## Interface, honest coverage and interruption handling · 19 December 2026
 
 - Run the [visual and insets check](ANDROID-QA.md#visual-and-insets-check) from the actual launcher. Test compact portrait and landscape, enlarged type, keyboard, TalkBack and Android 15 gesture/three-button layouts.

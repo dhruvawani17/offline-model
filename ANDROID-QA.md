@@ -53,3 +53,7 @@ On Android 12 or newer, use a dedicated source/target pair and a fresh test prof
 ## Visual and insets check
 
 On compact phones in portrait and landscape, start from the actual launcher icon. The standard launcher should offer the scam checker before optional dialer setup. Open each home-card action, cancel the speakerphone consent dialog, and test a few short message/audio results. At 200% font size and with TalkBack, check that buttons wrap, result section headings are navigable, and both platform navigation modes leave controls reachable. On Android 15 or later, open the keyboard and verify that the editor and dialer can scroll above it. Preserve normal ACTION_DIAL and in-call controls in an authorized test setup. Never disable capture protection merely to obtain screenshots.
+
+## Live warning and transcript privacy
+
+On a dedicated device, use only a fictional and consented speakerphone test. When a warning appears, check that the suggested action is visible above the timer, that repeating the same severity does not produce repeated TalkBack announcements, and that a stronger warning replaces a review without later downgrading it. Stop Saath and verify that only the checker stops, not the phone call. For a recorded clip, check the transcript starts hidden, appears only after Show transcript, clears from the visible page on Hide transcript or Home, and stays hidden on return until requested again. Keep screenshots and transcripts out of test evidence; record pass/fail and device details only.

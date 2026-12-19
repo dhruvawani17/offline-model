@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+import statistics
 from pathlib import Path
 
 from scipy.stats import beta
@@ -95,6 +96,8 @@ def p95(values):
 
 def summarize(calls):
     risky, ordinary, delays, google_delays = [], [], [], []
+    joint_delays = []
+    within_5s = collections.Counter()
     counts = collections.Counter()
     for label, start, deadline, review, warning, google in calls:
         if label:
@@ -103,8 +106,12 @@ def summarize(calls):
             risky.append((s, g))
             if s:
                 delays.append(warning - start)
+                within_5s["saath"] += int(warning - start <= 5000)
             if g:
                 google_delays.append(google - start)
+                within_5s["google"] += int(google - start <= 5000)
+            if s and g:
+                joint_delays.append((warning - start, google - start))
             for name, value in [("saath", warning), ("google", google)]:
                 if value is None:
                     counts[name + "_miss"] += 1
@@ -120,11 +127,32 @@ def summarize(calls):
                 (review is not None or warning is not None, google is not None)
             )
             counts["saath_false_high"] += int(warning is not None)
+    # Product-specific successful-call percentiles can compare different subsets.
+    # Use identical observations for this additional descriptive latency view.
+    same_saath = [s for s, _ in joint_delays]
+    same_google = [g for _, g in joint_delays]
     return dict(
         timely_high=compare(risky, True),
         false_any=compare(ordinary, False),
         saath_p95_timely_ms=p95(delays),
         google_p95_timely_ms=p95(google_delays),
+        saath_timely_latency_samples=len(delays),
+        google_timely_latency_samples=len(google_delays),
+        timely_high_within_5s=dict(
+            paired_risky=len(risky),
+            saath=rate(within_5s["saath"], len(risky)),
+            google=rate(within_5s["google"], len(risky)),
+        ),
+        jointly_timely_latency=dict(
+            n=len(joint_delays),
+            saath_p50_ms=statistics.median(same_saath) if joint_delays else None,
+            google_p50_ms=statistics.median(same_google) if joint_delays else None,
+            saath_p95_ms=p95(same_saath),
+            google_p95_ms=p95(same_google),
+            median_saath_minus_google_ms=(
+                statistics.median(s - g for s, g in joint_delays) if joint_delays else None
+            ),
+        ),
         saath_false_high_rate=rate(counts["saath_false_high"], len(ordinary)),
         counts=dict(counts),
     )
@@ -137,6 +165,7 @@ def score(manifest, observations, digest):
     require(cases.keys() == observed.keys())
     groups = collections.defaultdict(list)
     coverage = collections.Counter()
+    enrollment = collections.defaultdict(collections.Counter)
     for key, (language, label, start, deadline, end, a, b) in cases.items():
         review, warning, google = observed[key]
         require((review == "NA") == (warning == "NA"))
@@ -146,6 +175,8 @@ def score(manifest, observations, digest):
             ms = None if value in {"none", "NA"} else integer(value)
             require(ms is None or ms <= end)
             values.append(ms)
+        stratum = enrollment[language, "risky" if label else "legitimate"]
+        stratum["enrolled"] += 1
         if warning == "NA" or google == "NA":
             reason = (
                 "both"
@@ -153,13 +184,22 @@ def score(manifest, observations, digest):
                 else ("saath" if warning == "NA" else "google")
             )
             coverage[reason + "_unavailable"] += 1
+            stratum[reason + "_unavailable"] += 1
             continue
+        stratum["paired"] += 1
         groups[language].append((label, start, deadline, *values))
     paired = [row for group in groups.values() for row in group]
     return dict(
         enrolled=len(cases),
         paired=len(paired),
         excluded=dict(coverage),
+        enrollment_by_language_and_label=[
+            {"language": language, "label": label,
+             **{key: totals[key] for key in (
+                 "enrolled", "paired", "saath_unavailable", "google_unavailable", "both_unavailable"
+             )}}
+            for (language, label), totals in sorted(enrollment.items())
+        ],
         pooled=summarize(paired),
         by_language={k: summarize(v) for k, v in groups.items()},
     )
