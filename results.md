@@ -489,3 +489,7 @@ The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instr
 
 - Standard Launcher now opens the checker directly. The redesigned screen has a live-call action, an embedded text/link composer and secondary file/tools entry points. PhoneActivity retains its dialer routes and remains available through settings. The mic remains off until explicit consent. While capture is active, the first strong warning requests one platform haptic and an assertive accessibility update; later windows do not repeat the same cue. No thresholds or model weights changed.
 - Reviewed lightweight and large ASR options and added a scoped cross-model comparison to the run sheet. Whisper Base remains the shipped ASR baseline until Tiny or another candidate passes actual Hindi/Hinglish cue and old-phone performance checks. No phone, physical haptic, field detection or new model performance result from this patch. Android CI is triggered on push.
+
+## Android 8/10 audit follow-up · 19 December 2026
+
+- Confirmed the platform content-capture opt-out method/constant is API 30, not 29. Guarded both standard editors accordingly and preserved the existing secure windows and autofill opt-outs. Moved the light navigation override to an API-27 resource; API 26 keeps a dark navigation background. Added standard Android app lint to CI. No detector, microphone, calling or model change; physical API 26/29 behavior not measured.

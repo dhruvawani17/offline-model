@@ -79,6 +79,8 @@ jobs:
         run: python3 tools/fetch.py
       - name: Assemble standard debug app, benchmark runner, and detector SDK
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+      - name: Check standard app API compatibility and lint
+        run: ./gradlew --no-daemon :app:lintDebug
       - name: Verify Saath Talk presentation states
         run: |
           classes="$RUNNER_TEMP/saath-talk-presentation"

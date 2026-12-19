@@ -84,7 +84,7 @@ public final class PhoneActivity extends PhonePage {
         number.setId(R.id.dial_number);
         number.setSaveEnabled(false);
         number.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        if(Build.VERSION.SDK_INT>=29)
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R)
             number.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         number.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         Intent clean=new Intent(this,PhoneActivity.class);

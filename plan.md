@@ -229,3 +229,7 @@ Make the path from **Share → Saath** to the first safe action fast and clear. 
 ## Live-first Android entry and model selection · 19 December 2026
 
 Put the consented foreground speakerphone route on the actual launcher, alongside a direct paste composer and a separate optional settings screen. Preserve all explicit mic, share, and dialer paths. Test tactile strong-warning delivery and cancellation on hardware. Use the [Hindi/Hinglish model shortlist](benchmark/model-runtime-candidates.md#shortlist-for-hindi-and-hinglish-live-scam-checks) to compare verified text, Base and Tiny before changing the on-device defaults. Native SIM downlink requires authorized system integration and is not part of the standard APK promise.
+
+## Compatibility release guard · 19 December 2026
+
+Run standard app lint in the Android build workflow. Guard Android 11 content-capture APIs on Android 10 and keep a legible navigation fallback on Android 8. Device launch, text entry and dialer settings on distinct API 26/29 phones remain required; passing portable CI does not replace them.
