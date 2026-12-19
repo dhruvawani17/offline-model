@@ -90,23 +90,23 @@ public final class MainActivity extends Activity {
     private void note(String s){text(s,16,DIM,10,false);}
     private Button action(String msg,boolean primary,Runnable fn){
         Button b=new Button(this);b.setText(msg);b.setAllCaps(false);b.setTextSize(17);
-        b.setTextColor(primary?Color.WHITE:GREEN);b.setMinHeight(dp(58));
+        b.setTextColor(primary?Color.WHITE:GREEN);b.setMinHeight(dp(56));
         b.setSingleLine(false);b.setEllipsize(null);
-        b.setPadding(dp(14),dp(13),dp(14),dp(13));b.setElevation(0);b.setStateListAnimator(null);
-        GradientDrawable bg=box(primary?GREEN:Color.WHITE,16);
-        if(!primary)bg.setStroke(dp(1),0xffb7cec4);
+        b.setPadding(dp(24),dp(12),dp(24),dp(12));b.setElevation(0);b.setStateListAnimator(null);
+        GradientDrawable bg=box(primary?GREEN:BG,32);
+        if(!primary)bg.setStroke(dp(1),0xff748b82);
         b.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x30000000),bg,null));
+                android.content.res.ColorStateList.valueOf(primary?0x33ffffff:0x22105849),bg,null));
         b.setOnClickListener(v->fn.run());return add(b,13);
     }
     private void startPage(String title) {
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
-        text(BuildConfig.SAATH_LAB?"Saath Lab 2.1   /   On device":"Saath     /     On device",16,GREEN,0,true);
-        TextView heading=text(title,31,INK,24,true);
+        text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
+        TextView heading=text(title,32,INK,28,false);
         heading.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         if(Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
-        heading.setLetterSpacing(-0.024f);
+        heading.setLetterSpacing(-0.015f);
     }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -143,7 +143,50 @@ public final class MainActivity extends Activity {
             }catch(RuntimeException bad){error("Couldn’t open the shared item.");}
         }
     }
-    private void homeAction(String label,String detail,boolean primary,Runnable run){
+    private android.graphics.drawable.Drawable homeIcon(int kind,int background,int ink){
+        Path glyph=new Path();
+        if(kind==0){
+            glyph.moveTo(20,8);glyph.lineTo(30,12);glyph.lineTo(30,20);
+            glyph.quadTo(29,27,20,32);glyph.quadTo(11,27,10,20);glyph.lineTo(10,12);glyph.close();
+            glyph.moveTo(15,20);glyph.lineTo(19,24);glyph.lineTo(25,17);
+        } else if(kind==1){
+            glyph.moveTo(11,12);glyph.lineTo(29,12);glyph.lineTo(29,25);
+            glyph.lineTo(18,25);glyph.lineTo(11,29);glyph.close();
+            glyph.moveTo(15,17);glyph.lineTo(25,17);glyph.moveTo(15,21);glyph.lineTo(22,21);
+        } else if(kind==2){
+            for(int i=0;i<5;i++){
+                int height=12-4*Math.abs(i-2),x=10+i*5;
+                glyph.moveTo(x,20-height/2f);glyph.lineTo(x,20+height/2f);
+            }
+        } else {
+            glyph.addRoundRect(16,10,24,23,4,4,Path.Direction.CW);
+            glyph.addArc(12,15,28,29,0,180);
+            glyph.moveTo(20,29);glyph.lineTo(20,32);
+        }
+        android.graphics.drawable.Drawable icon=new android.graphics.drawable.Drawable(){
+            private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+            private int alpha=255;
+            @Override public void draw(Canvas canvas){
+                Rect b=getBounds();
+                int save=canvas.save();
+                canvas.translate(b.left,b.top);
+                canvas.scale(b.width()/40f,b.height()/40f);
+                paint.setColor(background);paint.setAlpha(alpha);paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(20,20,20,paint);
+                paint.setColor(ink);paint.setAlpha(alpha);paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(2);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);
+                canvas.drawPath(glyph,paint);
+                canvas.restoreToCount(save);
+            }
+            @Override public void setAlpha(int value){alpha=value;invalidateSelf();}
+            @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+            @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+        };
+        icon.setBounds(0,0,dp(40),dp(40));
+        return icon;
+    }
+
+    private void homeAction(String label,String detail,int kind,boolean primary,Runnable run){
         Button button=action(label,primary,run);
         SpannableString copy=new SpannableString(label+"\n"+detail);
         copy.setSpan(new android.text.style.StyleSpan(Typeface.BOLD),0,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -153,25 +196,38 @@ public final class MainActivity extends Activity {
         button.setText(copy);
         button.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         button.setLineSpacing(dp(3),1);
-        button.setMinHeight(dp(68));
-        button.setPadding(dp(18),dp(13),dp(18),dp(13));
+        button.setMinHeight(dp(76));
+        button.setPadding(dp(15),dp(13),dp(16),dp(13));
+        button.setCompoundDrawablePadding(dp(16));
+        button.setCompoundDrawablesRelative(homeIcon(kind,primary?0xffd9f2e6:0xffdcece3,GREEN),null,null,null);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(primary?0x31ffffff:0x180b4a37),
+            box(primary?0xff155b48:0xffeff4f0,24),null));
     }
     private void home(){
-        startPage("Check before you act");
-        note("Look for scam signs in a message, a recording or a live call.");
-        TextView privacy=text("Offline checks · Nothing is sent by Saath",15,GREEN,14,true);
-        privacy.setPadding(dp(14),dp(10),dp(14),dp(10));
-        privacy.setBackground(box(0xffdff2e7,12));
+        concealTranscript=null;
+        page.removeAllViews();scroll.scrollTo(0,0);
+        text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
+        TextView hero=text("Check before you act",32,INK,16,true);
+        if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
+        hero.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        hero.setCompoundDrawablePadding(dp(14));
+        hero.setCompoundDrawablesRelative(homeIcon(0,0xffd9f2e6,GREEN),null,null,null);
+        hero.setPadding(dp(16),dp(21),dp(16),dp(21));
+        hero.setBackground(box(0xffe4f1e9,28));
+        TextView privacy=text("Scam checks on this phone, without internet.",16,DIM,10,false);
+        privacy.setPadding(dp(4),0,dp(4),0);
+        resultSection("Choose what to check",22);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
-        homeAction("Check a message","Paste text or a link. Saath won’t open links.",true,this::message);
+        homeAction("Check a message","Paste text or a link. Saath won’t open links.",1,true,this::message);
         homeAction("Check a voice note or audio file","Select a file. Checks use up to the first "+
-                Detector.MAX_SAMPLES / Detector.RATE+" seconds.",false,()->{
+                Detector.MAX_SAMPLES / Detector.RATE+" seconds.",2,false,()->{
             try {startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
                 .putExtra(Intent.EXTRA_LOCAL_ONLY,true),1);}
             catch(ActivityNotFoundException e){error("No file picker is available.");}
         });
-        homeAction("Live speakerphone check","Experimental · Manual microphone check with consent",false,()->{
+        homeAction("Live speakerphone check","Experimental · Manual microphone check with consent",3,false,()->{
             new AlertDialog.Builder(this).setTitle("Speakerphone check (experimental)")
                 .setMessage("Put the call on speakerphone and record only with consent. The microphone captures loudspeaker and room audio, so the other side may be incomplete. This is not equivalent to built-in call interception. Keep Saath open. Stop manually when the call ends. Leaving Saath stops capture.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
@@ -190,15 +246,30 @@ public final class MainActivity extends Activity {
     }
     private void message(){
         startPage("Check a message");
-        note("Paste a message or link up to 8,192 characters. Saath won’t open links. Leave out private codes and account details.");
-        note("Accuracy varies by language.");
+        note("Paste a message or link to look for scam signs. Links stay closed.");
+        TextView label=text("Message or link",15,INK,24,true);
         EditText input=new EditText(this);
-        input.setHint("Message or link to check"); input.setMinLines(5); input.setGravity(Gravity.TOP|Gravity.START);
-        input.setTextColor(INK);input.setTextSize(18);
+        int inputId=View.generateViewId();
+        input.setId(inputId);
+        label.setLabelFor(inputId);
+        input.setHint("Paste here"); input.setGravity(Gravity.TOP|Gravity.START);
+        input.setTextColor(INK);input.setHintTextColor(DIM);input.setTextSize(18);
+        GradientDrawable editor=box(0xffeef3ee,24);
+        editor.setStroke(dp(1),0xff748b82);
+        GradientDrawable activeEditor=box(0xffeef3ee,24);
+        activeEditor.setStroke(dp(2),GREEN);
+        android.graphics.drawable.StateListDrawable editorStates=new android.graphics.drawable.StateListDrawable();
+        editorStates.addState(new int[]{android.R.attr.state_focused},activeEditor);
+        editorStates.addState(new int[]{},editor);
+        input.setBackground(editorStates);
+        input.setPadding(dp(16),dp(16),dp(16),dp(16));
         input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        if(Build.VERSION.SDK_INT>=29)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        add(input,20);
+        input.setMinLines(4);
+        add(input,8);
+        text("Up to 8,192 characters. Leave out private codes and account details.",14,DIM,8,false);
         action("Check message",true,()->{
             CharSequence value=input.getText();
             String problem=MessageInput.validationError(value);
@@ -212,6 +283,7 @@ public final class MainActivity extends Activity {
             runMessageCheck(value.toString());
         });
         action("Cancel",false,this::home);
+        note("Accuracy varies by language.");
     }
     private void checkText(String s){
         String problem=MessageInput.validationError(s);
@@ -274,11 +346,17 @@ public final class MainActivity extends Activity {
         if(recording){
             startPage("Speakerphone check");
             TextView indicator=text("PREPARING MICROPHONE",15,Color.WHITE,12,true);
-            indicator.setPadding(dp(14),dp(10),dp(14),dp(10));indicator.setBackground(box(GOLD,12));
+            indicator.setPadding(dp(14),dp(10),dp(14),dp(10));
+            indicator.setBackground(box(GOLD,24));
+            LinearLayout.LayoutParams indicatorParams=(LinearLayout.LayoutParams)indicator.getLayoutParams();
+            indicatorParams.width=ViewGroup.LayoutParams.WRAP_CONTENT;
+            indicator.setLayoutParams(indicatorParams);
+            indicator.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             SpeakerphoneStatus state=new SpeakerphoneStatus();
-            TextView status=text(state.message(),20,INK,16,true);
-            status.setPadding(dp(16),dp(14),dp(16),dp(14));
-            status.setBackground(box(0xffe8f0eb,14));
+            resultSection("Live assessment",22);
+            TextView status=text(state.message(),22,INK,8,true);
+            status.setPadding(dp(20),dp(18),dp(20),dp(18));
+            status.setBackground(box(0xffe8f0eb,24));
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             Button end=action("Cancel check",true,()->{
                 stop=true;
@@ -293,7 +371,7 @@ public final class MainActivity extends Activity {
                 String message=state.message();
                 if(!TextUtils.equals(status.getText(),message)){
                     status.setTextColor(level==2?RED:level==1?GOLD:INK);
-                    status.setBackground(box(level==2?0xffffe9e4:level==1?0xfffff0db:0xffe8f0eb,14));
+                    status.setBackground(box(level==2?0xffffe9e4:level==1?0xfffff0db:0xffe8f0eb,24));
                     status.setText(message);
                 }
                 if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
@@ -318,7 +396,7 @@ public final class MainActivity extends Activity {
                                     ()->runOnUiThread(()->{
                                         if(disposed || stop)return;
                                         indicator.setText("MICROPHONE RECORDING ACTIVE");
-                                        indicator.setBackground(box(RED,12));
+                                        indicator.setBackground(box(RED,24));
                                         end.setText("Stop Saath check");
                                         time.setBase(SystemClock.elapsedRealtime());
                                         time.start();
@@ -331,6 +409,7 @@ public final class MainActivity extends Activity {
                                 if(disposed)return;
                                 time.stop();
                                 end.setVisibility(View.GONE);
+                                indicator.setBackground(box(DIM,24));
                                 indicator.setText("MICROPHONE OFF · FINISHING CHECK");
                             });
                             session.finishInput();
@@ -341,6 +420,7 @@ public final class MainActivity extends Activity {
                 }finally {runOnUiThread(()->{
                     recording=false;time.stop();
                     if(disposed)return;
+                    indicator.setBackground(box(DIM,24));
                     indicator.setText("MICROPHONE OFF");
                     end.setVisibility(View.GONE);
                     state.finish();
@@ -402,17 +482,35 @@ public final class MainActivity extends Activity {
         card.setBackground(background);
     }
 
+    private TextView resultSummaryText(String copy,int size,int color,boolean heading){
+        TextView line=new TextView(this);
+        line.setText(copy);line.setTextSize(size);line.setTextColor(color);
+        line.setLineSpacing(dp(3),1f);line.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        line.setSaveEnabled(false);
+        if(heading){
+            line.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+            if(Build.VERSION.SDK_INT>=28)line.setAccessibilityHeading(true);
+        }
+        return line;
+    }
+
     private void show(Pressure.Finding f,Detector.Result r,boolean cut,SourceMode mode,AudioInput.Quality audioQuality){
         ResultGuidance guidance=ResultGuidance.forLevel(f.level);
         boolean warning=guidance==ResultGuidance.WARNING;
         boolean review=guidance==ResultGuidance.REVIEW;
 
-        startPage(guidance.title);
-        resultSection("What to do now",18);
-        resultCard(guidance.action+"\n\n"+ResultGuidance.VERIFY,17,
-            warning?RED:review?GOLD:INK,
-            warning?0xffffede7:review?0xfffff3dd:0xffeef5f1,
-            warning?0xffe5b8a9:review?0xffdcc088:0xffc8d9cf,8);
+        startPage("Check result");
+        LinearLayout summary=new LinearLayout(this);
+        summary.setOrientation(LinearLayout.VERTICAL);
+        summary.setPadding(dp(20),dp(18),dp(20),dp(18));
+        summary.setBackground(box(warning?0xffffede7:review?0xfffff3dd:0xffeef5f1,24));
+        add(summary,16);
+        int accent=warning?RED:review?GOLD:INK;
+        summary.addView(resultSummaryText(guidance.title,25,accent,true));
+        TextView actionCopy=resultSummaryText(guidance.action,18,INK,false);
+        actionCopy.setPadding(0,dp(12),0,0);summary.addView(actionCopy);
+        TextView verify=resultSummaryText(ResultGuidance.VERIFY,16,DIM,false);
+        verify.setPadding(0,dp(10),0,0);summary.addView(verify);
 
         resultSection("What was checked",22);
         if(mode==SourceMode.SPEAKERPHONE)

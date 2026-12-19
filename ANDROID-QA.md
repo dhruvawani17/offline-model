@@ -74,3 +74,8 @@ On a dedicated device, use only a fictional and consented speakerphone test. Whe
 ## Repeated text checks
 
 Use a generated or public test message, not a private message. On a cold run, open the standard app and check text. In the same foreground session, clear and repeat, then check another message. Confirm decisions remain stable for the same input. Background the app and return to repeat a check, then try an audio check followed by another text check. Record tap-to-result time and sampled memory separately for each phase on both old and current phones. The foreground reuse path should open one text runtime per active text-only stretch, release it on stop or before audio starts, and use the loaded audio detector's text runtime when available. Do not infer device latency or peak memory from the Linux host reuse benchmark.
+
+
+## Launcher and checker UI smoke
+
+On a dedicated, unlocked test phone with English system UI, install the standard debug APK and deny Saath microphone permission. Run `python3 tools/saath-ui-smoke.py --serial SERIAL`. If the phone's document picker does not say Recent, set `--audio-page` to its visible root label. The script force-stops only Saath between tests and submits fixed harmless text; it never opens a recording, places a call, or grants permission. It does not cover the actual live warning, layout, font scaling or accessibility announcements. Check manually at 200% font size, with TalkBack on, and on small-screen and gesture-navigation devices: open the checker, verify each action can be focused and tapped, review the result and safety guidance, then open and cancel (do not accept) the speakerphone consent dialog. Verify that the system shows no microphone in use and that long action labels wrap without clipping.

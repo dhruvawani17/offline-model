@@ -22,15 +22,36 @@ public final class PhoneActivity extends PhonePage {
         Intent launch=getIntent();
         boolean checkerFirst=!BuildConfig.SYSTEM_PHONE && Intent.ACTION_MAIN.equals(launch.getAction());
         if(checkerFirst){
-            TextView heading=label("Saath",32);
-            heading.setTypeface(heading.getTypeface(),android.graphics.Typeface.BOLD);
+            TextView brand=label("Saath",20);
+            brand.setPadding(0,0,0,pixels(20));
+            brand.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+            LinearLayout hero=new LinearLayout(this);
+            hero.setOrientation(LinearLayout.VERTICAL);
+            hero.setPadding(pixels(20),pixels(20),pixels(20),pixels(20));
+            hero.setBackground(launcherShape(0xffe4f1e9,28));
+            body.addView(hero);
+            TextView heading=new TextView(this);
+            heading.setText("Pause. Check. Decide.");
+            heading.setTextSize(32);heading.setTextColor(0xff103c34);
+            heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
             if(Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
-            Button checker=button("Check a message, audio or live call",
-                ()->startActivity(new Intent(this,MainActivity.class)));
-            checker.setTextSize(17);
-            checker.setMinHeight(Math.round(56*getResources().getDisplayMetrics().density));
-            label("Checks run on this phone. Live calls use a manual speakerphone check.",16);
+            hero.addView(heading);
+            TextView detail=new TextView(this);
+            detail.setText("Scam checks run on this phone. Speakerphone checks start only when you ask.");
+            detail.setTextColor(0xff45645e);detail.setTextSize(16);
+            detail.setPadding(0,pixels(8),0,pixels(18));hero.addView(detail);
+            Button checker=new Button(this);
+            checker.setText("Check a message, audio or live call");
+            checker.setAllCaps(false);checker.setTextSize(17);checker.setTextColor(0xffffffff);
+            checker.setMinHeight(pixels(56));checker.setSingleLine(false);
+            checker.setPadding(pixels(16),pixels(12),pixels(16),pixels(12));
+            checker.setStateListAnimator(null);
+            checker.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33ffffff),launcherShape(0xff155b48,32),null));
+            checker.setOnClickListener(v->startActivity(new Intent(this,MainActivity.class)));
+            hero.addView(checker,new LinearLayout.LayoutParams(-1,-2));
             TextView phoneTools=label("Phone tools",20);
+            phoneTools.setPadding(0,pixels(24),0,0);
             if(Build.VERSION.SDK_INT>=28)phoneTools.setAccessibilityHeading(true);
         }else label("SAATH    /    PHONE",15);
         status=label("",22);
@@ -100,6 +121,12 @@ public final class PhoneActivity extends PhonePage {
             quiet.setOnCheckedChangeListener((v,on)->getSharedPreferences("settings",0).edit().putBoolean("quiet",on).apply());
             body.addView(quiet);
         }
+    }
+    private int pixels(int dp){return Math.round(dp*getResources().getDisplayMetrics().density);}
+    private android.graphics.drawable.GradientDrawable launcherShape(int color,int radius){
+        android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
+        shape.setColor(color);shape.setCornerRadius(pixels(radius));
+        return shape;
     }
     private void requestRole(String name){
         if(Build.VERSION.SDK_INT<29)return;

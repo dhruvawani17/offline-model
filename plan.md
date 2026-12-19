@@ -212,3 +212,8 @@ Before each experiment, add its question, baseline, data split, success criteria
 Rebuild the experimental text harness in an isolated output directory and compare all 172 decisions with the committed table. Check archived reports and scorer tests. Audit first-warning timing, benign interruptions and context expiry against the written requirements. Record discrepancies separately from the frozen results. No new training, private calls or device measurements are involved.
 
 **Next checks in priority order** — [Review evidence](results.md#stage-28-code-review) shows an active Hinglish regression. Scope negation to its own action and preserve later independent requests. Require all four missed variants to warn without flagging pure advice. Track first high warning separately from any high warning at the cue and reduce the 15 benign opening alerts. Reject duplicate or missing timing samples per arm and turn. Evict expired text even when turns are neutral. Keep the state experiment disabled until independently tested.
+
+
+## Pixel-inspired standard Android UI · 19 December 2026
+
+Make the native launcher, checker home, message entry, and result/live states visually consistent with [Material 3](https://m3.material.io/components/buttons/overview) while keeping Saath branding. Prioritize findable actions, glanceable risk and microphone state, touch targets of at least 48 dp, and high-contrast text. Preserve consent, detector behavior, and standard APK offline guarantees. Verification gates: Android build, open via launcher, submit a benign local fixture, open audio picker with microphone denied, and physically check large fonts, TalkBack and light system bars. No accuracy claim from a UI pass.
