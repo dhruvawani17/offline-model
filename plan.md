@@ -217,3 +217,7 @@ Rebuild the experimental text harness in an isolated output directory and compar
 ## Pixel-inspired standard Android UI · 19 December 2026
 
 Make the native launcher, checker home, message entry, and result/live states visually consistent with [Material 3](https://m3.material.io/components/buttons/overview) while keeping Saath branding. Prioritize findable actions, glanceable risk and microphone state, touch targets of at least 48 dp, and high-contrast text. Preserve consent, detector behavior, and standard APK offline guarantees. Verification gates: Android build, open via launcher, submit a benign local fixture, open audio picker with microphone denied, and physically check large fonts, TalkBack and light system bars. No accuracy claim from a UI pass.
+
+## Broader local scam coverage and voice-origin validation · 19 December 2026
+
+Evaluate native voice authenticity on consented Hindi/Hinglish voice notes and speakerphone routes, separate from scam intent and caller reputation. Use the [frozen voice study protocol](benchmark/VOICE-ORIGIN.md) before collecting outcomes. Do not expose a consumer clone warning until independent false-alert, unseen-generator and Android device gates are met. Start broader local content coverage with a review-only combination for parcel redelivery fee links; verify against matched benign controls and unseen traffic before expanding.

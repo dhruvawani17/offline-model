@@ -473,3 +473,9 @@ The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instr
 
 - Standard launcher and checker adopt rounded tonal surfaces and clearer action hierarchy, with original icons and no new UI library. Message input keeps local-only checks and explicitly opts out of Android content capture on API 29+. Results put the next step above evidence; live status distinguishes microphone preparation, active recording, and off with text as well as color. No detector weight, threshold, default, permission or microphone state transition changed.
 - Measured sRGB contrast of the main new text/background pairs (minimum 5.77:1) and the input outline (3.25:1). XML and test-script syntax checks passed. The Android workflow is triggered on push. A dedicated-device smoke script covers standard launcher, a benign text check and the audio picker with microphone permission denied; no physical device, actual TalkBack or screenshots were available for this pass.
+
+## Broader local scam coverage and voice-origin validation · 19 December 2026
+
+- Added a review-only local parcel redelivery fee link cue and seven bounded rule regression fixtures (two positive, five benign/incomplete controls). Does not contact the link, alter call screening, or add a strong warning from this cue alone. No field traffic measured.
+- Added a voice-origin research screener with four passing host tests: frozen manifest and complete outcomes, missing routes, false human flags, clone abstentions, and numeric outcomes on invented aggregate fixtures. No recordings were used and no model or consumer voice alert was enabled.
+- Re-read the [archived V23 report](reports/v23/voice.json): 126/420 synthetic examples flagged when non-scorable instances count in the total, versus 126/197 among scorable positives. 21/96 separate human controls were flagged. Not a matched voice-clone/product benchmark. Do not promote the voice diagnostic from these data.

@@ -32,6 +32,13 @@ public final class SignalsTest {
         check(INCONCLUSIVE,"UPI payment successful");
         check(INCONCLUSIVE,"Please download our meeting agenda");
         check(INCONCLUSIVE,"Never share bank details at https://bit.ly/example");
+        check(REVIEW,"Parcel delivery failed. Reschedule your delivery and pay the redelivery fee: https://parcel.example/notice");
+        check(REVIEW,"Courier delivery attempt failed. Delivery charge due for redelivery: https://courier.example/reschedule");
+        check(INCONCLUSIVE,"Parcel delivery failed. Reschedule your delivery: https://parcel.example/reschedule");
+        check(INCONCLUSIVE,"Parcel delivery failed. A redelivery fee is listed in your receipt.");
+        check(INCONCLUSIVE,"Track your parcel: https://parcel.example/track");
+        check(INCONCLUSIVE,"Never pay a redelivery fee if parcel delivery failed: https://parcel.example/help");
+        check(INCONCLUSIVE,"Parcel delivered. Delivery fee already paid: https://parcel.example/receipt");
         check(INCONCLUSIVE,"");
         System.out.println(checks+" local evidence unit cases passed");
         var domains=java.util.Set.of("bank.example");

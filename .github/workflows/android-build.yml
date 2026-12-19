@@ -56,6 +56,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 -m unittest discover -s benchmark -p test_field_quality.py
+          python3 -m unittest discover -s benchmark -p test_voice_origin_gate.py
           bash tools/test-pcm-resampler.sh
           bash tools/test-microphone-loop.sh
           bash tools/test-call-session-reuse.sh

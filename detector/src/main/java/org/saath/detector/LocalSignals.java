@@ -15,6 +15,9 @@ public final class LocalSignals {
     }
     private static final Pattern JOB=words("job|hiring|recruitment|work from home|part time|task job|salary|naukri|नौकरी|नोकरी|চাকরি|வேலை|ఉద్యోగం|નોકરી|ಕೆಲಸ|ജോലി");
     private static final Pattern FEE=words("(?:registration|refundable|joining|processing|training|activation|security|advance|upfront) (?:fee|fees|deposit|charge)|पंजीकरण शुल्क|रजिस्ट्रेशन फीस|नोंदणी शुल्क|जॉइनिंग फी");
+    private static final Pattern PARCEL=words("parcel|package|shipment|courier");
+    private static final Pattern REDELIVERY=words("redelivery|reschedule (?:your |the )?delivery|delivery (?:failed|attempt failed)");
+    private static final Pattern DELIVERY_FEE=words("(?:redelivery|delivery|reschedule) (?:fee|fees|charge|charges)");
     private static final Pattern MOVE=words("(?:contact|message|join|move|switch|chat|connect)(?: us| me| the group)?(?: on| to| via)? (?:telegram|whatsapp)|(?:telegram|whatsapp) (?:pe|par|वर|पर) (?:aao|आओ|या|message|join)");
     private static final Pattern SUPPORT=words("bank|customer care|customer support|technical support|helpline|kyc|refund|security team|support agent|बैंक|बँक|केवाईसी|रिफंड");
     private static final Pattern INSTALL=words("install|download|sideload|इंस्टॉल|डाउनलोड");
@@ -62,6 +65,8 @@ public final class LocalSignals {
             cues.add(Cue.LINK);
             warn=odd && support && sensitive;
         }
+        if(link && hit(PARCEL,s) && hit(REDELIVERY,s) && hit(DELIVERY_FEE,s))
+            cues.add(Cue.LINK);
         if(job && hit(FEE,s)){
             cues.add(Cue.JOB_FEE);
             warn|=hit(PAY,s);
