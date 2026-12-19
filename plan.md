@@ -1,5 +1,11 @@
 # Saath work plan
 
+## Saath Talk in-call pilot · 19 December 2026
+
+- Make local Wi-Fi calling the first built-in-style experience: a legible call header, clear connection confirmation and consent, separately reported microphone and protection state, one persistent warning, and an always reachable End call. Report no alert only for speech actually checked; do not show caller as verified or safe.
+- Verify [Talk device QA](talk/QA.md) on two consented Android phones first. Exercise start, refuse, mismatch, Wi-Fi loss, microphone permission loss, audio routes, rapid hang-up/redial, backgrounding, lock, TalkBack and large font, then sustained latency, coverage and energy. This is a separate prototype from the standard scanner and never receives a third-party SIM call.
+- The [paired study](BENCHMARK.md) remains the release evidence gate for comparing Google. Do not substitute a successful Talk build, host state test, or local-LAN call for matched carrier-route evidence.
+
 ## In-call protection and efficiency · 19 December 2026
 
 1. **Standard Android:** Improve the consented foreground speakerphone experience and keep text and audio-file checks available without permissions unrelated to the chosen action. Treat silent or unavailable audio as incomplete, not safe. No standard install analyzes third-party cellular-call speech.

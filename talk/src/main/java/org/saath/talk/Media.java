@@ -5,6 +5,7 @@ import android.media.*;
 import java.io.*;
 import java.nio.*;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.saath.detector.*;
 
 final class Media {
@@ -24,35 +25,52 @@ final class Media {
             }
         }finally{Arrays.fill(packet,(byte)0);Arrays.fill(samples,(short)0);}
     }
-    static void send(Context ctx,Link link){
+    private static void send(Context ctx,Link link,AtomicBoolean ended,Runnable onMicStarted,Runnable onMicStopped){
         AudioRecord mic=null;
-        byte[] audio=new byte[FRAME*2];
+        boolean started=false;
         try{
+            if(ended.get())return;
             if(ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)return;
             int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
+            if(min<=0)throw new IOException("Microphone format unavailable");
             mic=new AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION,RATE,AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,Math.max(6400,min));
+            if(ended.get())return;
+            if(mic.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("Microphone unavailable");
             OutputStream out=link.output();
+            if(ended.get())return;
             mic.startRecording();
-            if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)return;
-            while(true){
-                int n=mic.read(audio,0,audio.length);
-                if(n<=0)break;
-                out.write(audio,0,n);
-            }
+            if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING || ended.get())return;
+            started=true;
+            onMicStarted.run();
+            AudioRecord active=mic;
+            MicPump.send(FRAME*2,ended::get,
+                audio->active.read(audio,0,audio.length,AudioRecord.READ_NON_BLOCKING),
+                out,()->android.os.SystemClock.sleep(10));
         }catch(IOException|RuntimeException ignored){
             // Closing the link also ends playback.
         }finally{
-            if(mic!=null)mic.release();
-            Arrays.fill(audio,(byte)0);
-            link.close();
+            try{
+                // release() already stops AudioRecord before freeing its native resources.
+                if(mic!=null)mic.release();
+                if(started)onMicStopped.run();
+            }finally{
+                ended.set(true);
+                link.close();
+            }
         }
     }
     static void talk(Context ctx,Link link,CallSession session,Runnable gap)throws Exception{
+        talk(ctx,link,session,gap,()->{},()->{});
+    }
+    /** Recording callbacks run on the sender; UI hosts must post to the main thread. */
+    static void talk(Context ctx,Link link,CallSession session,Runnable gap,
+                     Runnable onMicStarted,Runnable onMicStopped)throws Exception{
         AudioManager manager=ctx.getSystemService(AudioManager.class);
         int old=manager.getMode();
         AudioTrack speaker=null;
-        Thread sender=new Thread(()->send(ctx,link));
+        AtomicBoolean ended=new AtomicBoolean();
+        Thread sender=new Thread(()->send(ctx,link,ended,onMicStarted,onMicStopped),"Saath Talk microphone");
         try{
             manager.setMode(AudioManager.MODE_IN_COMMUNICATION);
             speaker=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder()
@@ -60,14 +78,19 @@ final class Media {
                 .setAudioFormat(new AudioFormat.Builder().setSampleRate(RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                 .setBufferSizeInBytes(Math.max(3200,AudioTrack.getMinBufferSize(RATE,AudioFormat.CHANNEL_OUT_MONO,AudioFormat.ENCODING_PCM_16BIT))).build();
+            if(speaker.getState()!=AudioTrack.STATE_INITIALIZED)throw new IOException("Audio output unavailable");
             speaker.play();
+            if(speaker.getPlayState()!=AudioTrack.PLAYSTATE_PLAYING)throw new IOException("Audio output did not start");
             sender.start();
             receive(link,session,speaker,gap);
         }finally{
-            link.close();
-            if(speaker!=null)speaker.release();
-            manager.setMode(old);
-            sender.join(1500);
+            ended.set(true);
+            try{
+                link.close();
+                if(speaker!=null)speaker.release();
+            }finally{
+                try{manager.setMode(old);}finally{sender.join(1500);}
+            }
         }
     }
 }
