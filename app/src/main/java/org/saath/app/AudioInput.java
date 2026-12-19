@@ -47,25 +47,30 @@ final class AudioInput {
         float rms=pcm.length==0?0:(float)Math.sqrt(sq/pcm.length);
         return new Quality(rms,peak,active,total);
     }
-    static void microphone(android.content.Context context, BooleanSupplier stop, org.saath.detector.CallSession session, Runnable gap) throws IOException {
+    static void microphone(android.content.Context context,BooleanSupplier stop,
+            org.saath.detector.CallSession session,Runnable gap,Runnable onStarted) throws IOException {
+        if(stop.getAsBoolean())return;
         if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             throw new IOException("Microphone permission unavailable");
         int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
-        if (min<0) throw new IOException();
+        if(min<=0) throw new IOException("Microphone format unavailable");
         AudioRecord mic=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,Math.max(8192,min));
-        short[] part=new short[800];
         try {
+            if(stop.getAsBoolean())return;
+            if(mic.getState()!=AudioRecord.STATE_INITIALIZED) throw new IOException("Microphone unavailable");
             mic.startRecording();
-            if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IOException();
-            while(!stop.getAsBoolean()) {
-                int n=mic.read(part,0,part.length);
-                if(n<=0) throw new IOException();
-                if(!session.offer(part,n)) gap.run();
-            }
+            if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IOException("Microphone did not start");
+            if(stop.getAsBoolean())return;
+            onStarted.run();
+            MicrophoneLoop.capture(stop,
+                part->mic.read(part,0,part.length,AudioRecord.READ_NON_BLOCKING),
+                // CallSession.offer copies the borrowed frame synchronously.
+                (part,n)->{if(!session.offer(part,n))gap.run();},
+                ()->SystemClock.sleep(10));
         } finally {
+            // AudioRecord.release() stops capture before releasing native resources.
             mic.release();
-            Arrays.fill(part,(short)0);
         }
     }
     // Never pass an intent-supplied path or URL to a decoder.

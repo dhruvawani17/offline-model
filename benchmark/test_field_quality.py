@@ -82,6 +82,46 @@ class FieldQualityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.evaluate()
 
+    def test_label_coverage_and_worst_case_benign_bounds(self):
+        report = self.evaluate()
+        asr = report["cohorts"]["field-call"]["overall"]["asr"]
+        self.assertEqual(asr["benign_warning_measured"]["estimate"], 0)
+        self.assertEqual(asr["benign_warning_missing_outcome_bounds"], {
+            "observed_events": 0, "missing_outcomes": 1, "enrolled": 3,
+            "lower": 0.0, "upper": 1 / 3,
+        })
+        self.assertEqual(asr["benign_any_alert_missing_outcome_bounds"]["lower"], 1 / 3)
+        self.assertEqual(asr["benign_any_alert_missing_outcome_bounds"]["upper"], 2 / 3)
+        benign = asr["coverage_by_label"]["benign"]
+        self.assertEqual(benign["measurement_coverage"]["estimate"], 2 / 3)
+        self.assertEqual(benign["scored_coverage"]["estimate"], 1 / 3)
+        self.assertEqual(asr["coverage_by_label"]["risky"]["states"]["unsupported"], 1)
+        self.assertEqual(asr["timely_warning_latency_samples"], 1)
+        self.assertEqual(report["field_observation_screen"], {
+            "status": "incomplete_field_observations", "strata": 2, "incomplete_strata": 2,
+        })
+
+    def test_unrun_gold_is_not_zero_recall(self):
+        self.outcome_rows = [",".join(row.split(",")[:4]) + ",not-run,," for row in self.outcome_rows]
+        arm = self.evaluate()["cohorts"]["field-call"]["overall"]["gold"]
+        self.assertIsNone(arm["timely_warning_recall_all_risky"])
+        self.assertEqual(arm["coverage"]["events"], 0)
+        self.assertEqual(arm["benign_warning_missing_outcome_bounds"]["upper"], 1.0)
+
+    def test_field_screen_never_claims_readiness(self):
+        original_manifest, original_outcomes = self.manifest_rows[:], self.outcome_rows[:]
+        self.manifest_rows = original_manifest[6:]
+        self.outcome_rows = original_outcomes[6:]
+        self.assertEqual(self.evaluate()["field_observation_screen"]["status"],
+                         "no_field_calls_enrolled")
+        self.manifest_rows = [original_manifest[0], original_manifest[3]]
+        self.outcome_rows = [original_outcomes[0], original_outcomes[3]]
+        self.assertEqual(self.evaluate()["field_observation_screen"]["status"],
+                         "field_observations_require_study_review")
+        self.outcome_rows[1] = f"{key(4)},abstained,,,not-run,,"
+        self.assertEqual(self.evaluate()["field_observation_screen"]["status"],
+                         "incomplete_field_observations")
+
     def test_manifest_rejects_reused_groups_and_wrong_cue(self):
         original = self.manifest_rows[:]
         for row in (

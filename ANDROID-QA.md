@@ -43,3 +43,13 @@ Read `init_ms`, `first_8s_ms`, `audio_p95_ms`, `max_sampled_pss_kib`, `max_therm
 ## Backup and device-transfer privacy
 
 On Android 12 or newer, use a dedicated source/target pair and a fresh test profile. Set a non-default speech preference and flag a fictional test number so there is harmless state to look for. Exercise the supported cloud restore and device-to-device migration paths separately, including a vendor transfer tool if that phone has one. Saath should open with no restored flagged number, private cache or imported language pack. Never use a real number, recording, account history or production phone for this check. Record the OS, vendor and transfer path; APK rule verification is not a substitute for testing actual migration behavior.
+
+## Interrupted and incomplete checks
+
+- In the speakerphone test, tap Cancel during model preparation. The badge and timer must not show active capture. Start again and compare the active badge to Android’s microphone indicator where available. Tap Stop immediately and again after several seconds in a separate run. Verify the mic indicator stops, any completed warning remains visible, and the app does not start another recording on return.
+- Repeat by pressing Home, locking the phone, and switching apps mid-check. Saath must not resume capture automatically upon reopening. On a device that restricts microphone access, verify blocked or interrupted capture does not display an active badge or a safe verdict.
+- Use invented local text, a supported consented/synthetic voice note, a silent clip, and a clip longer than the 24-second limit. Check valid shares, cancel and failed file-picking flows, and plain text/audio from the device's built-in share sheet. The result should distinguish unrecognized speech from a meaningful check and explain that audio after the limit was not checked. Do not retain or share sensitive recordings in reports.
+
+## Visual and insets check
+
+On compact phones in portrait and landscape, start from the actual launcher icon. The standard launcher should offer the scam checker before optional dialer setup. Open each home-card action, cancel the speakerphone consent dialog, and test a few short message/audio results. At 200% font size and with TalkBack, check that buttons wrap, result section headings are navigable, and both platform navigation modes leave controls reachable. On Android 15 or later, open the keyboard and verify that the editor and dialer can scroll above it. Preserve normal ACTION_DIAL and in-call controls in an authorized test setup. Never disable capture protection merely to obtain screenshots.

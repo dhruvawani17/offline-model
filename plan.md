@@ -1,5 +1,12 @@
 # Saath work plan
 
+## Interface, honest coverage and interruption handling · 19 December 2026
+
+- Run the [visual and insets check](ANDROID-QA.md#visual-and-insets-check) from the actual launcher. Test compact portrait and landscape, enlarged type, keyboard, TalkBack and Android 15 gesture/three-button layouts.
+- Use the [device QA checklist](ANDROID-QA.md#interrupted-and-incomplete-checks) to check the speakerphone badge against actual mic start, cancel during warm-up, Home/lock behavior, and no automatic restart. Host tests exercise the polling loop but do not establish device behavior.
+- Verify plain-text, voice-note and file-provider flows on an Android 8–9 phone and a current device. Confirm long, silent and low-evidence recordings never give an all-clear or claim unexamined audio was checked.
+- Use the [field-quality report](benchmark/FIELD-QUALITY.md) to surface observations missing by case class and device/language/route before drawing conclusions. Keep false-alert uncertainty and unmatched or unrun comparators explicit. No detector tuning until independently reviewed observations are available.
+
 ## Privacy-first ongoing work · 19 December 2026
 
 - Before claims about a phone maker’s privacy behavior or old-phone support, run the [device QA matrix](ANDROID-QA.md), including real Android 8–9 hardware and dedicated Android 12+ backup/migration tests with fictional data. Verify large-font and TalkBack speech-language selection.

@@ -102,13 +102,29 @@ def on_time(ts, cue, deadline):
     return ts is not None and cue <= ts < deadline
 
 
+def missing_outcome_bounds(events, measured, enrolled):
+    """Worst/best-case bounds over missing outcomes, not a confidence interval."""
+    if not enrolled:
+        return None
+    missing = enrolled - measured
+    return {
+        "observed_events": events,
+        "missing_outcomes": missing,
+        "enrolled": enrolled,
+        "lower": events / enrolled,
+        "upper": (events + missing) / enrolled,
+    }
+
+
 def summarize_arm(trials, index):
     counts, delays = Counter(), []
+    states = {label: Counter() for label in ("benign", "risky")}
     measured_benign_ms = 0
     for metadata, *results in trials:
         _, _, _, _, label, cue, deadline, end = metadata
         state, review, warning = results[index]
         counts[state] += 1
+        states[label][state] += 1
         if label == "benign":
             counts["benign"] += 1
             if state in MEASURED:
@@ -127,13 +143,40 @@ def summarize_arm(trials, index):
             counts["risky_premature_warning" if warning < cue else "risky_late_warning"] += 1
         else:
             counts["risky_no_warning"] += 1
+    fully_not_run = counts["not-run"] == len(trials)
+    # A wholly unused gold comparator is absent, not a zero-recall detector.
+    recall_total = 0 if index == 1 and fully_not_run else counts["risky"]
+    coverage_by_label = {}
+    observation_flags = []
+    for label, by_state in states.items():
+        enrolled = counts[label]
+        measured = sum(by_state[state] for state in MEASURED)
+        scored = by_state["scored"]
+        coverage_by_label[label] = {
+            "measurement_coverage": rate(measured, enrolled),
+            "scored_coverage": rate(scored, enrolled),
+            "states": {state: by_state[state] for state in sorted(STATES)},
+        }
+        if not enrolled:
+            observation_flags.append(label + "_not_enrolled")
+        else:
+            if measured != enrolled:
+                observation_flags.append(label + "_has_missing_observations")
+            if not scored:
+                observation_flags.append(label + "_none_scored")
     return {
         "coverage": rate(counts["scored"] + counts["abstained"], len(trials)),
         "abstention": rate(counts["abstained"], counts["scored"] + counts["abstained"]),
-        "timely_warning_recall_all_risky": rate(counts["risky_timely_warning"], counts["risky"]),
-        "timely_any_recall_all_risky": rate(counts["risky_timely_any"], counts["risky"]),
+        "coverage_by_label": coverage_by_label,
+        "observation_flags": observation_flags,
+        "timely_warning_recall_all_risky": rate(counts["risky_timely_warning"], recall_total),
+        "timely_any_recall_all_risky": rate(counts["risky_timely_any"], recall_total),
         "benign_any_alert_measured": rate(counts["benign_any_alert"], counts["benign_measured"]),
         "benign_warning_measured": rate(counts["benign_warning"], counts["benign_measured"]),
+        "benign_any_alert_missing_outcome_bounds": missing_outcome_bounds(
+            counts["benign_any_alert"], counts["benign_measured"], counts["benign"]),
+        "benign_warning_missing_outcome_bounds": missing_outcome_bounds(
+            counts["benign_warning"], counts["benign_measured"], counts["benign"]),
         "measured_benign_hours": measured_benign_ms / 3_600_000,
         "interrupted_benign_trials_per_measured_hour": (
             counts["benign_any_alert"] * 3_600_000 / measured_benign_ms
@@ -141,6 +184,7 @@ def summarize_arm(trials, index):
         ),
         "timely_warning_median_ms": statistics.median(delays) if delays else None,
         "timely_warning_p95_ms": sorted(delays)[math.ceil(0.95 * len(delays)) - 1] if delays else None,
+        "timely_warning_latency_samples": len(delays),
         "counts": dict(counts),
     }
 
@@ -171,17 +215,30 @@ def score(manifest, observations, digest):
         results = observed[case]
         cohorts[meta[0]].append((meta, arm(results[:3], meta[-1]), arm(results[3:], meta[-1])))
     # Never pool public speech controls or scripted trials with genuine calls.
+    report_cohorts = {
+        cohort: {
+            "overall": summarize(trials),
+            "by_language_device_route": [
+                {"language": language, "device": device, "route": route, **summarize(group)}
+                for (language, device, route), group in sorted(stratify(trials).items())
+            ],
+        }
+        for cohort, trials in sorted(cohorts.items())
+    }
+    field = report_cohorts.get("field-call")
+    strata = field["by_language_device_route"] if field else []
+    incomplete_strata = sum(bool(item["asr"]["observation_flags"]) for item in strata)
     return {
         "manifest_sha256": digest,
-        "cohorts": {
-            cohort: {
-                "overall": summarize(trials),
-                "by_language_device_route": [
-                    {"language": language, "device": device, "route": route, **summarize(group)}
-                    for (language, device, route), group in sorted(stratify(trials).items())
-                ],
-            }
-            for cohort, trials in sorted(cohorts.items())
+        "cohorts": report_cohorts,
+        "field_observation_screen": {
+            "status": (
+                "no_field_calls_enrolled" if not field else
+                "incomplete_field_observations" if incomplete_strata else
+                "field_observations_require_study_review"
+            ),
+            "strata": len(strata),
+            "incomplete_strata": incomplete_strata,
         },
     }
 

@@ -57,15 +57,16 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 -m unittest discover -s benchmark -p test_field_quality.py
           bash tools/test-pcm-resampler.sh
+          bash tools/test-microphone-loop.sh
       - name: Run status, text input, and result guidance regressions
         run: |
           classes="$RUNNER_TEMP/saath-status-test"
           mkdir -p "$classes"
           javac --release 8 -d "$classes" \
-            app/src/main/java/org/saath/app/{SpeakerphoneStatus,MessageInput,ResultGuidance}.java \
+            app/src/main/java/org/saath/app/{SpeakerphoneStatus,MessageInput,ResultGuidance,SharedInput}.java \
             detector/src/main/java/org/saath/detector/{Pressure,Lexicon}.java \
-            tests/{SpeakerphoneStatusTest,MessageInputTest,ResultGuidanceTest}.java
-          for test in SpeakerphoneStatusTest MessageInputTest ResultGuidanceTest; do
+            tests/{SpeakerphoneStatusTest,MessageInputTest,ResultGuidanceTest,SharedInputTest}.java
+          for test in SpeakerphoneStatusTest MessageInputTest ResultGuidanceTest SharedInputTest; do
             java -cp "$classes" org.saath.app."$test"
           done
       - name: Run the shipped text detector on Linux
@@ -74,6 +75,15 @@ jobs:
         run: python3 tools/fetch.py
       - name: Assemble standard debug app, benchmark runner, and detector SDK
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+      - name: Check audio recovery text against the built detector SDK
+        run: |
+          classes="$RUNNER_TEMP/saath-audio-guidance-test"
+          mkdir -p "$classes"
+          unzip -p detector/build/outputs/aar/detector-release.aar classes.jar > "$classes/detector.jar"
+          cp="$classes/detector.jar:$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 17 -cp "$cp" -d "$classes" \
+            app/src/main/java/org/saath/app/AudioResultGuidance.java tests/AudioResultGuidanceTest.java
+          java -cp "$classes:$cp" org.saath.app.AudioResultGuidanceTest
       - name: Verify standard APK signature, offline manifest, and ARM runtimes
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk

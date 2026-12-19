@@ -19,7 +19,20 @@ public final class PhoneActivity extends PhonePage {
         super.onCreate(b);
         telecom=getSystemService(TelecomManager.class);
         page();
-        label("SAATH    /    PHONE",15);
+        Intent launch=getIntent();
+        boolean checkerFirst=!BuildConfig.SYSTEM_PHONE && Intent.ACTION_MAIN.equals(launch.getAction());
+        if(checkerFirst){
+            TextView heading=label("Saath",32);
+            heading.setTypeface(heading.getTypeface(),android.graphics.Typeface.BOLD);
+            if(Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+            Button checker=button("Check a message, audio or live call",
+                ()->startActivity(new Intent(this,MainActivity.class)));
+            checker.setTextSize(17);
+            checker.setMinHeight(Math.round(56*getResources().getDisplayMetrics().density));
+            label("Checks run on this phone. Live calls use a manual speakerphone check.",16);
+            TextView phoneTools=label("Phone tools",20);
+            if(Build.VERSION.SDK_INT>=28)phoneTools.setAccessibilityHeading(true);
+        }else label("SAATH    /    PHONE",15);
         status=label("",22);
         notifications=button("Allow incoming call alerts",()->requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1));
         role=button("Set as default phone",()->{
@@ -53,8 +66,9 @@ public final class PhoneActivity extends PhonePage {
         if(Build.VERSION.SDK_INT>=29)
             number.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         number.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        Intent launch=getIntent();
-        setIntent(new Intent(this,PhoneActivity.class));
+        Intent clean=new Intent(this,PhoneActivity.class);
+        if(checkerFirst)clean.setAction(Intent.ACTION_MAIN);
+        setIntent(clean);
         if(b==null && Intent.ACTION_DIAL.equals(launch.getAction()) && "tel".equals(launch.getScheme()))
             number.setText(launch.getData().getSchemeSpecificPart());
         body.addView(number);
@@ -78,7 +92,7 @@ public final class PhoneActivity extends PhonePage {
                     Toast.makeText(this,marked?"Warning removed":"Number flagged",Toast.LENGTH_SHORT).show();
                 }).setNegativeButton("Cancel",null).show();
         });
-        button("Messages, links & audio",()->startActivity(new Intent(this,MainActivity.class)));
+        if(!checkerFirst)button("Messages, links & audio",()->startActivity(new Intent(this,MainActivity.class)));
         if(Build.VERSION.SDK_INT>=29){
             Switch quiet=new Switch(this);
             quiet.setText("Silence numbers I flagged when screened");
@@ -115,6 +129,16 @@ abstract class PhonePage extends Activity {
         int p=(int)(getResources().getDisplayMetrics().density*22);
         body.setPadding(p,p*2,p,p*2);
         scroll.addView(body);
+        // On Android 15+ the target SDK draws edge to edge. Keep controls inside
+        // the safe area without changing legacy decor fitting or body spacing.
+        if(Build.VERSION.SDK_INT>=35) {
+            scroll.setOnApplyWindowInsetsListener((v,insets)->{
+                android.graphics.Insets safe=insets.getInsets(WindowInsets.Type.systemBars()
+                    |WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
+                return insets;
+            });
+        }
         setContentView(scroll);
     }
     TextView label(String value,int size){

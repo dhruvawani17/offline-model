@@ -19,6 +19,47 @@ SYSTEM_BINDINGS = {
 }
 
 
+# All other components should stay internal to the installed standard app.
+PUBLIC_COMPONENTS = {
+    ("activity", APP_ID + ".PhoneActivity"),
+    ("activity", APP_ID + ".MainActivity"),
+    *(("service", APP_ID + name) for name in SYSTEM_BINDINGS),
+}
+COMPONENTS = {"activity", "activity-alias", "service", "receiver", "provider"}
+
+
+def component_name(name):
+    if name.startswith("."):
+        return APP_ID + name
+    if name and "." not in name:
+        return APP_ID + "." + name
+    return name
+
+
+def check_component_exports(manifest, app):
+    sdk = manifest.find("uses-sdk")
+    target = sdk.get(ANDROID + "targetSdkVersion", "") if sdk is not None else ""
+    for node in app:
+        if node.tag not in COMPONENTS:
+            continue
+        name = component_name(node.get(ANDROID + "name", ""))
+        exported = node.get(ANDROID + "exported")
+        if not name or exported not in {None, "true", "false"}:
+            raise ValueError(f"Invalid component name or export flag: {name!r}")
+        if name == APP_ID + ".CallActivity" and exported != "false":
+            raise ValueError("CallActivity must remain explicitly private")
+        if exported is None:
+            # Activity/service/receiver/alias defaults depend on intent filters.
+            # Provider defaults are private only once targetSdkVersion is 17+.
+            if node.tag == "provider":
+                if not target.isdecimal() or int(target) < 17:
+                    raise ValueError(f"Provider must declare exported explicitly: {name}")
+            elif node.find("intent-filter") is not None:
+                raise ValueError(f"Filtered component must declare exported explicitly: {name}")
+        elif exported == "true" and (node.tag, name) not in PUBLIC_COMPONENTS:
+            raise ValueError(f"Unexpected exported {node.tag}: {name}")
+
+
 def check_manifest(xml):
     manifest = ET.fromstring(xml)
     if manifest.tag != "manifest" or manifest.get("package") != APP_ID:
@@ -44,12 +85,12 @@ def check_manifest(xml):
         r"@(?:ref/)?0x[0-9a-fA-F]{8}", transfer
     ):
         raise ValueError("Application must reference Android dataExtractionRules")
+    check_component_exports(manifest, app)
     services = {
-        node.get(ANDROID + "name", "").removeprefix(APP_ID + ".")
-        .removeprefix("."): node for node in app.findall("service")
+        component_name(node.get(ANDROID + "name", "")): node for node in app.findall("service")
     }
     for name, permission in SYSTEM_BINDINGS.items():
-        service = services.get(name[1:])
+        service = services.get(APP_ID + name)
         if service is None or service.get(ANDROID + "permission") != permission:
             raise ValueError(f"{name} must require {permission}")
 
@@ -84,7 +125,7 @@ def main():
         print(f"Offline APK manifest check failed: {error}", file=sys.stderr)
         return 1
     print("Standard APK backup and device transfer exclusions verified" if backup_rules
-          else "Standard APK manifest passed the offline permission, privacy, and binding checks")
+          else "Standard APK manifest passed the offline permission, privacy, component exposure, and binding checks")
     return 0
 
 
