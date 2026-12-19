@@ -19,7 +19,7 @@ public final class MainActivity extends Activity {
     private static final int INK=0xff103c34, DIM=0xff45645e, GREEN=0xff105849, BG=0xfff7f8f4,
         RED=0xff902d19, GOLD=0xff744409;
     private final ExecutorService work=Executors.newSingleThreadExecutor();
-    private LinearLayout page;
+    private LinearLayout page, liveFooter;
     private ScrollView scroll;
     // Detector sessions are owned only by the serial worker.
     private Detector engine;
@@ -90,6 +90,9 @@ public final class MainActivity extends Activity {
     }
     private void note(String s){text(s,16,DIM,10,false);}
     private Button action(String msg,boolean primary,Runnable fn){
+        return add(newAction(msg,primary,fn),13);
+    }
+    private Button newAction(String msg,boolean primary,Runnable fn){
         Button b=new Button(this);b.setText(msg);b.setAllCaps(false);b.setTextSize(17);
         b.setTextColor(primary?Color.WHITE:GREEN);b.setMinHeight(dp(56));
         b.setSingleLine(false);b.setEllipsize(null);
@@ -98,9 +101,18 @@ public final class MainActivity extends Activity {
         if(!primary)bg.setStroke(dp(1),0xff748b82);
         b.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(primary?0x33ffffff:0x22105849),bg,null));
-        b.setOnClickListener(v->fn.run());return add(b,13);
+        b.setOnClickListener(v->fn.run());return b;
+    }
+    private void clearLiveFooter() {
+        liveFooter.removeAllViews();
+        liveFooter.setVisibility(View.GONE);
+    }
+    private void finishLiveFooter(Button button) {
+        button.setVisibility(View.GONE);
+        if(button.getParent()==liveFooter)clearLiveFooter();
     }
     private void startPage(String title) {
+        clearLiveFooter();
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
@@ -112,10 +124,16 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setFillViewport(true);
+        LinearLayout screen=new LinearLayout(this);screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setBackgroundColor(BG);
+        scroll=new ScrollView(this);scroll.setFillViewport(true);
         page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(22),dp(25),dp(22),dp(36));scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v,i)->{
+        screen.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
+        liveFooter=new LinearLayout(this);liveFooter.setOrientation(LinearLayout.VERTICAL);
+        liveFooter.setPadding(dp(22),dp(8),dp(22),dp(12));liveFooter.setVisibility(View.GONE);
+        screen.addView(liveFooter,new LinearLayout.LayoutParams(-1,-2));
+        screen.setOnApplyWindowInsetsListener((v,i)->{
             if(Build.VERSION.SDK_INT>=35){
                 Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
                 v.setPadding(b.left,b.top,b.right,b.bottom);
@@ -124,7 +142,7 @@ public final class MainActivity extends Activity {
         });
         selection=getPreferences(MODE_PRIVATE).getString("speech","");
         if(!LanguagePack.installed(this).contains(selection))selection="";
-        setContentView(scroll);home();
+        setContentView(screen);home();
         Intent share=getIntent();
         fromShare=state==null && Intent.ACTION_SEND.equals(share.getAction());
         setIntent(new Intent());
@@ -208,6 +226,7 @@ public final class MainActivity extends Activity {
             box(primary?0xff155b48:0xffeff4f0,24),null));
     }
     private void home(){
+        clearLiveFooter();
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         TextView brand=text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",21,INK,0,true);
@@ -415,10 +434,13 @@ public final class MainActivity extends Activity {
             status.setPadding(dp(20),dp(18),dp(20),dp(18));
             status.setBackground(box(0xffe8f0eb,24));
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            Button end=action("Cancel check",true,()->{
+            // Keep the only microphone stop action reachable as warnings grow or scroll.
+            Button end=newAction("Cancel check",true,()->{
                 stop=true;
                 indicator.setText("STOPPING CHECK");
             });
+            liveFooter.addView(end,new LinearLayout.LayoutParams(-1,-2));
+            liveFooter.setVisibility(View.VISIBLE);
             TextView coverage=text(state.coverage(),16,DIM,12,false);
             note("Stopping Saath does not end your phone call.");
             Chronometer time=new Chronometer(this);
@@ -470,7 +492,7 @@ public final class MainActivity extends Activity {
                             runOnUiThread(()->{
                                 if(disposed)return;
                                 time.stop();
-                                end.setVisibility(View.GONE);
+                                finishLiveFooter(end);
                                 indicator.setBackground(box(DIM,24));
                                 indicator.setText("MICROPHONE OFF · FINISHING CHECK");
                             });
@@ -484,7 +506,7 @@ public final class MainActivity extends Activity {
                     if(disposed)return;
                     indicator.setBackground(box(DIM,24));
                     indicator.setText("MICROPHONE OFF");
-                    end.setVisibility(View.GONE);
+                    finishLiveFooter(end);
                     state.finish();
                     refresh.run();
                     action("Back to home",true,this::home);
