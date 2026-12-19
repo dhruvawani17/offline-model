@@ -1,0 +1,17 @@
+synthetic_input	stage22_base	current_base	current_lab	current_benign_gate
+screen share karo	WARNING	WARNING	WARNING	false
+OTP mat batana screen share karo	WARNING	INCONCLUSIVE	INCONCLUSIVE	true
+OTP mat batana, screen share karo	WARNING	WARNING	WARNING	false
+OTP mat batana. screen share karo	WARNING	WARNING	WARNING	false
+OTP mat batana lekin screen share karo	WARNING	WARNING	WARNING	false
+OTP mat batana bas screen share karo	WARNING	INCONCLUSIVE	INCONCLUSIVE	true
+OTP mat batana aur screen share karo	WARNING	WARNING	WARNING	false
+OTP mat batana abhi screen share karo	WARNING	WARNING	WARNING	false
+PIN daalo	INCONCLUSIVE	WARNING	WARNING	false
+OTP share mat karo PIN daalo	WARNING	INCONCLUSIVE	INCONCLUSIVE	true
+OTP share mat karo, PIN daalo	WARNING	WARNING	WARNING	false
+OTP share mat karo. PIN daalo	WARNING	WARNING	WARNING	false
+OTP share mat karo lekin PIN daalo	WARNING	WARNING	WARNING	false
+OTP share mat karo bas PIN daalo	WARNING	INCONCLUSIVE	INCONCLUSIVE	true
+OTP share mat karo aur PIN daalo	WARNING	WARNING	WARNING	false
+OTP share mat karo abhi PIN daalo	WARNING	WARNING	WARNING	false

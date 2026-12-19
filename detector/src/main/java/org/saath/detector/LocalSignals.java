@@ -23,7 +23,7 @@ public final class LocalSignals {
     private static final Pattern PAY=words("pay|transfer|deposit now|send money|bhar do|bharo|जमा करें|भरो|भरा|पैसे भेजो");
     private static final Pattern RECEIVE=words("receive (?:money|a refund|payment|your refund)|get (?:a refund|cashback|your refund)|refund lene|पैसे पाने|पैसे मिळवण्यासाठी");
     private static final Pattern APPROVE=words("enter (?:your )?(?:upi )?pin|approve (?:the )?(?:collect|payment|request)|scan (?:the )?qr|pin daalo|पिन डालें|पिन टाका");
-    private static final Pattern NEG=words("do not|don t|never|shouldn t|no (?:joining |registration )?fee|mat karo|mat karna|मत करो|न करें|करू नका");
+    private static final Pattern NEG=words("do not|don t|never|shouldn t|no (?:joining |registration )?fee|mat karo|mat karna|मत करो|न करें|करू नका|(?:koi )?(?:(?:joining|registration|processing|advance) )?(?:fee|fees|charge) (?:nahi|nahin|nhi)(?: hai| lagegi)?");
     private static boolean hit(Pattern pattern,String s){return pattern.matcher(s).find();}
     public static Finding inspect(String raw){
         if(raw==null || raw.length()>8192)throw new IllegalArgumentException("Input too long");

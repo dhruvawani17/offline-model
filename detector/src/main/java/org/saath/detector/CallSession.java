@@ -14,10 +14,13 @@ public final class CallSession implements AutoCloseable {
     private final Detector detector;
     private final Consumer<Detector.Result> onResult;
     private final Runnable onUnavailable;
+    private final Consumer<Detector.Result> earlyWarning;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final float[] buffer = new float[WINDOW+STEP];
     private volatile boolean closed;
-    private boolean occupied;
+    private int pending;
+    private Float[] scores=new Float[2];
+    private int scheduled;
     private int size;
     private int fresh;
     private long received;
@@ -36,6 +39,12 @@ public final class CallSession implements AutoCloseable {
         return b.substring(Math.max(0,b.length()-3600));
     }
     public CallSession(Detector detector, Consumer<Detector.Result> onResult, Runnable onUnavailable) {
+        this(detector,onResult,onUnavailable,null);
+    }
+    /** Optional research preview. No partial transcript enters conversation history. */
+    public CallSession(Detector detector, Consumer<Detector.Result> onResult, Runnable onUnavailable,
+                       Consumer<Detector.Result> earlyWarning) {
+        this.earlyWarning=earlyWarning;
         this.detector=java.util.Objects.requireNonNull(detector);
         this.onResult=java.util.Objects.requireNonNull(onResult);
         this.onUnavailable=java.util.Objects.requireNonNull(onUnavailable);
@@ -46,22 +55,50 @@ public final class CallSession implements AutoCloseable {
         if (length<0 || length>samples.length || length>STEP) throw new IllegalArgumentException();
         for (int i=0;i<length;i++) buffer[size++]=samples[i]/32768f;
         fresh+=length;received+=length;
+        if(earlyWarning!=null && received-length<STEP && received>=STEP && size>=STEP){
+            float[] prefix=Arrays.copyOf(buffer,STEP);
+            worker.execute(()->{
+                try{
+                    if(closed)return;
+                    Detector.Result r=detector.analyze(prefix);
+                    if(!closed && r.finding.level==Pressure.Level.WARNING)earlyWarning.accept(r);
+                }catch(Exception ignored){ /* The regular eight-second path still runs. */ }
+                finally{Arrays.fill(prefix,0);}
+            });
+        }
+        // Start each complete 4.04 s acoustic frame while the rest of the speech arrives.
+        // Same FIFO worker as ASR, so prepared scores are visible before the full window.
+        if(detector.pipelineVoice && pending<2){
+            while(scheduled<scores.length && size>=Detector.FRAME+scheduled*(Detector.FRAME/2)){
+                int index=scheduled++, start=index*(Detector.FRAME/2);
+                float[] frame=Arrays.copyOfRange(buffer,start,start+Detector.FRAME);
+                Float[] target=scores;
+                worker.execute(()->{
+                    try{if(!closed)target[index]=detector.scoreFrame(frame,0);}
+                    catch(Exception ignored){ /* retry in the full-window path */ }
+                    finally{Arrays.fill(frame,0);}
+                });
+            }
+        }
         if (size<WINDOW) return true;
         boolean accepted=submit(WINDOW);
+        scores=new Float[2];scheduled=0;
         System.arraycopy(buffer,STEP,buffer,0,size-STEP);
         size-=STEP;
         fresh=size-STEP;
         return accepted;
     }
     private boolean submit(int count) {
-        if (occupied) return false;
-        occupied=true;
+        if (pending >= (detector.pipelineVoice?2:1)) return false;
+        pending++;
+        Float[] prepared=scores;
         float[] input=Arrays.copyOf(buffer,count);
         long end=received-size+count;
-        String previous=recent(end);
         worker.execute(()->{
             try {
-                Detector.Result result=detector.analyze(input);
+                if(closed)return;
+                String previous=recent(end);
+                Detector.Result result=detector.analyzeWindow(input,null,prepared);
                 if (!closed){
                     result=detector.withHistory(result,previous);
                     synchronized(this){
@@ -74,7 +111,7 @@ public final class CallSession implements AutoCloseable {
                 if (!closed) onUnavailable.run();
             } finally {
                 Arrays.fill(input,0);
-                synchronized (this) { occupied=false; }
+                synchronized (this) { pending--; notifyAll(); }
             }
         });
         return true;
@@ -82,11 +119,18 @@ public final class CallSession implements AutoCloseable {
     /** Submit the remaining speech after the current callback. Retry if busy. */
     public synchronized boolean flush() {
         if (closed) throw new IllegalStateException("Session ended");
-        if (occupied) return false;
+        if (pending!=0) return false;
         if (fresh>0 && size>=2*Detector.RATE) submit(size);
         Arrays.fill(buffer,0);
         fresh=size=0;
+        scores=new Float[2];scheduled=0;
         return true;
+    }
+    /** Only call from the capture worker after the final offer, never from a callback. */
+    public synchronized void finishInput() throws InterruptedException {
+        while (pending!=0) wait();
+        flush();
+        while (pending!=0) wait();
     }
     /** Discard unprocessed audio. A callback already in progress may complete. */
     @Override public synchronized void close() {

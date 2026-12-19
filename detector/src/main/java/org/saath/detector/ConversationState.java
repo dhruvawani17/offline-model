@@ -87,6 +87,9 @@ final class ConversationState {
         }
         return out.toString();
     }
+    private void evictExpired() {
+        slots.values().removeIf(s -> turn - s.turn > MAX_AGE);
+    }
     private Slot slot(Kind kind) {
         Slot s=slots.get(kind);
         if(s==null || turn-s.turn>MAX_AGE){slots.remove(kind);return null;}
@@ -99,6 +102,7 @@ final class ConversationState {
     }
     synchronized IntentModel.Score analyze(String raw) throws Exception {
         turn++;
+        evictExpired();
         String text=raw==null?"":raw.trim();
         IntentModel.Score single=model.inspect(text);
         modelCalls++;

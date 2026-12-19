@@ -15,6 +15,7 @@ public final class Detector implements AutoCloseable {
     private final IntentModel intent;
     public enum Quality { INSUFFICIENT_AUDIO, NO_TRANSCRIPT, LIMITED_EVIDENCE, ANALYZED }
     private final OrtSession acoustic;
+    final boolean pipelineVoice;
     private boolean closed;
     public static final class Result {
         public final Pressure.Finding finding;
@@ -67,12 +68,22 @@ public final class Detector implements AutoCloseable {
         this(assets,dir,pack,trial,true);
     }
     Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic) throws Exception {
+        this(assets,dir,pack,trial,voiceDiagnostic,-1,3);
+    }
+    public static Detector profileCall(AssetManager assets,int padding,int threads)throws Exception {
+        return new Detector(assets,"",null,false,true,padding,threads);
+    }
+    public static Detector forSystemCall(AssetManager assets)throws Exception {
+        return profileCall(assets,50,1);
+    }
+    private Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic,int padding,int threads) throws Exception {
+        pipelineVoice=voiceDiagnostic && padding==50;
         selected=pack==null ? "" : pack.language;
         OfflineRecognizerConfig cfg = new OfflineRecognizerConfig();
         OfflineModelConfig model = cfg.getModelConfig();
         if(pack==null){
             model.setWhisper(new OfflineWhisperModelConfig(dir+"base-encoder.int8.onnx",
-                    dir+"base-decoder.int8.onnx","","transcribe",-1));
+                    dir+"base-decoder.int8.onnx","","transcribe",padding));
             model.setTokens(dir+"base-tokens.txt");
             model.setModelType("whisper");
         }else{
@@ -84,19 +95,26 @@ public final class Detector implements AutoCloseable {
                 model.setModelType("whisper");
             }else model.setNemo(new OfflineNemoEncDecCtcModelConfig(root+"model.int8.onnx"));
         }
-        model.setNumThreads(3);
+        model.setNumThreads(threads);
         model.setDebug(false);
-        acoustic = voiceDiagnostic ? openAcoustic(assets,dir) : null;
+        acoustic = voiceDiagnostic ? openAcoustic(assets,dir,Math.min(threads,2)) : null;
         try { intent=new IntentModel(assets,dir,trial); }
         catch(Exception | Error e){if(acoustic!=null)acoustic.close();throw e;}
         try { speech = new OfflineRecognizer(pack==null?assets:null,cfg); }
         catch(RuntimeException | Error e) { intent.close();if(acoustic!=null)acoustic.close();throw e; }
     }
-    private static OrtSession openAcoustic(AssetManager assets,String dir) throws IOException,OrtException {
+    private static OrtSession openAcoustic(AssetManager assets,String dir,int threads) throws IOException,OrtException {
+        return openAcoustic(assets,dir,threads,false);
+    }
+    static OrtSession openAcoustic(AssetManager assets,String dir,int threads,boolean tiled) throws IOException,OrtException {
         OrtEnvironment environment = OrtEnvironment.getEnvironment();
         try (OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
-             InputStream stream = assets == null ? new FileInputStream(dir+"aasist.onnx") : assets.open("aasist.onnx")) {
-            opts.setIntraOpNumThreads(2);
+             InputStream stream = assets == null ? new FileInputStream(dir+"aasist.onnx") : assets.open(tiled?"live/voice.onnx":"aasist.onnx")) {
+            if(tiled){
+                opts.setCPUArenaAllocator(false);
+                opts.setMemoryPatternOptimization(false);
+            }
+            opts.setIntraOpNumThreads(threads);
             opts.setInterOpNumThreads(1);
             byte[] block = new byte[32768];
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -105,14 +123,29 @@ public final class Detector implements AutoCloseable {
         }
     }
     // Only the host profiler supplies a timer. No audio, text or identifiers.
-    static final class Timings {
-        long diagnosticNs, speechNs, intentNs;
+    public static final class Timings {
+        public long diagnosticNs, speechNs, intentNs;
     }
     /** Synchronous. Supply 16 kHz mono float PCM at [-1,1]. Do not call on UI or audio threads. */
     public synchronized Result analyze(float[] pcm) throws OrtException {
         return analyze(pcm,null);
     }
-    synchronized Result analyze(float[] pcm,Timings timings) throws OrtException {
+    public synchronized Result analyze(float[] pcm,Timings timings) throws OrtException {
+        return analyzeWindow(pcm,timings,null);
+    }
+    synchronized float scoreFrame(float[] pcm,int pos)throws OrtException{
+        return closed?Float.NaN:scoreFrame(acoustic,pcm,pos);
+    }
+    static float scoreFrame(OrtSession acoustic,float[] pcm,int pos)throws OrtException{
+        if(!audible(pcm,pos,FRAME))return Float.NaN;
+        try(OnnxTensor x=OnnxTensor.createTensor(OrtEnvironment.getEnvironment(),
+                FloatBuffer.wrap(pcm,pos,FRAME).slice(),new long[]{1,FRAME});
+            OrtSession.Result out=acoustic.run(Collections.singletonMap("wav",x))){
+            float[] logits=((float[][])out.get(0).getValue())[0];
+            return logits[0]-logits[1];
+        }
+    }
+    synchronized Result analyzeWindow(float[] pcm,Timings timings,Float[] prepared) throws OrtException {
         if (closed) throw new IllegalStateException("Closed");
         if (pcm.length>MAX_SAMPLES) throw new IllegalArgumentException("Maximum window is 24 seconds");
         for (float sample : pcm)
@@ -123,18 +156,13 @@ public final class Detector implements AutoCloseable {
         int n=0;
         float median=Float.NaN;
         if(acoustic!=null) {
-            OrtEnvironment environment=OrtEnvironment.getEnvironment();
             List<Float> margins = new ArrayList<>();
             // Only real, audible windows. Never pad, loop or score silence.
             for (int pos=0; pos+FRAME<=pcm.length; pos+=FRAME/2) {
-                if (!audible(pcm,pos,FRAME)) continue;
-                try (OnnxTensor x = OnnxTensor.createTensor(environment,
-                        FloatBuffer.wrap(pcm,pos,FRAME).slice(),new long[] {1,FRAME});
-                     OrtSession.Result out = acoustic.run(Collections.singletonMap("wav",x))) {
-                    float[] logits=((float[][])out.get(0).getValue())[0];
-                    float margin = logits[0]-logits[1];
-                    if(Float.isFinite(margin)) margins.add(margin);
-                }
+                int index=pos/(FRAME/2);
+                float margin=prepared!=null && index<prepared.length && prepared[index]!=null
+                    ? prepared[index] : scoreFrame(pcm,pos);
+                if(Float.isFinite(margin)) margins.add(margin);
             }
             Collections.sort(margins);
             n=margins.size();

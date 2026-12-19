@@ -169,10 +169,13 @@ public final class IntentModel implements AutoCloseable {
         if(enough && request && score>=low)for(int j=0;j<TAGS.length;j++)
             if(sigmoid(logits[j+1])>=.72)cues.add(TAGS[j]);
         boolean action=cues.contains(Cue.CREDENTIALS)||cues.contains(Cue.REMOTE_ACCESS)||cues.contains(Cue.PAYMENT);
+        boolean reviewSignal=lastVerb>=0||rules.cues.contains(Cue.URGENCY)||rules.cues.contains(Cue.EMERGENCY)
+                ||rules.cues.contains(Cue.ISOLATION)||rules.cues.contains(Cue.AUTHORITY)
+                ||rules.cues.contains(Cue.JOB_FEE)||rules.cues.contains(Cue.LINK);
         Level l=Level.INCONCLUSIVE;
         if(!benign){
             if(enough && request && score>=high && action)l=Level.WARNING;
-            else if((enough && !advice && score>=low) || rules.level!=Level.INCONCLUSIVE)l=Level.REVIEW;
+            else if((enough && !advice && reviewSignal && score>=low) || rules.level!=Level.INCONCLUSIVE)l=Level.REVIEW;
         }
         if(rules.level.compareTo(l)>0)l=rules.level;
         return new Score(new Finding(l,cues),score,version,enough);

@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = 'Saath'
-include ':app', ':detector'
+include ':app', ':detector', ':talk'

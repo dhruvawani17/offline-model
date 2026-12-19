@@ -1,22 +1,42 @@
 plugins { id 'com.android.application' }
 def lab = providers.gradleProperty("saath21").getOrElse("false").toBoolean()
+def systemPhone = providers.gradleProperty("saathSystem").getOrElse("false").toBoolean()
+def incremental = systemPhone && providers.gradleProperty("incremental").getOrElse("false").toBoolean()
+def liteHindi = incremental && providers.gradleProperty("liteHindi").getOrElse("false").toBoolean()
+def voice31 = liteHindi && providers.gradleProperty("voice31").getOrElse("false").toBoolean()
+def acousticFile = voice31 ? '../.local-build/ml/v31/voice.onnx' : '../.local-build/voice-lite/voice.onnx'
+if (systemPhone && lab) throw new GradleException("Build the system phone separately from the Lab")
+if (systemPhone) layout.buildDirectory.set(layout.projectDirectory.dir("build/system"))
 android {
     buildFeatures { buildConfig true }
+    if(incremental) sourceSets.debug.assets.srcDir(layout.buildDirectory.dir('liveHindi'))
+    if (systemPhone) {
+        sourceSets.debug.manifest.srcFile 'src/system/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'src/system/AndroidManifest.xml'
+        sourceSets.androidTest.assets.srcDir(layout.buildDirectory.dir('systemFixture'))
+    }
     if (lab) { sourceSets.main.assets.srcDir '../research/assets' }
     namespace 'org.saath.app'
     compileSdk 35
     defaultConfig {
         applicationId 'org.saath.app'
+        if(systemPhone) applicationIdSuffix ".system"
+        buildConfigField "boolean", "SYSTEM_PHONE", systemPhone.toString()
+        buildConfigField "boolean", "INCREMENTAL", "false"
+        buildConfigField "boolean", "LITE_HINDI", "false"
+        buildConfigField "boolean", "EARLY_TEST", (systemPhone && providers.gradleProperty("earlyTest").getOrElse("false").toBoolean()).toString()
         minSdk 26
         targetSdk 35
         if(lab) { applicationIdSuffix ".lab" }
-        manifestPlaceholders = [appLabel: lab ? "Saath Lab" : "Saath"]
+        manifestPlaceholders = [appLabel: systemPhone ? "Saath System" : lab ? "Saath Lab" : "Saath"]
         buildConfigField "boolean", "SAATH_LAB", lab.toString()
         versionCode (lab ? 3 : 2)
-        testInstrumentationRunner "org.saath.app.OfflineBenchmark"
+        testInstrumentationRunner systemPhone ? "org.saath.app.SystemTest" : "org.saath.app.OfflineBenchmark"
         versionName (lab ? "0.2.1-lab" : "0.2")
-        ndk { abiFilters 'arm64-v8a' }
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
+    buildTypes.debug.buildConfigField "boolean", "INCREMENTAL", incremental.toString()
+    buildTypes.debug.buildConfigField "boolean", "LITE_HINDI", liteHindi.toString()
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -24,6 +44,44 @@ android {
     androidResources { noCompress += ['onnx'] }
     // Sherpa ships its own shared ONNX library for 32-bit x86 only.
     packaging { jniLibs { excludes += ['lib/x86/**'] } }
+}
+if(systemPhone) {
+    if(incremental) {
+        tasks.register('stageLiveHindi', Sync) {
+            if(liteHindi) {
+                from(acousticFile) { into 'live' }
+                doFirst {
+                    if (!file(acousticFile).isFile())
+                        throw new GradleException('Prepare the selected local voice model before building Hindi Lite')
+                }
+            }
+            from('../.local-build/ml/streaming/hi-hinglish') {
+                include 'encoder.arm.onnx','tokens.txt','README.md','provenance.json'
+                into 'live'
+            }
+            into layout.buildDirectory.dir('liveHindi')
+        }
+        tasks.configureEach { if(name.contains('Debug')) dependsOn 'stageLiveHindi' }
+    }
+    tasks.register('stageSystemFixture', Sync) {
+        if (voice31 && project.hasProperty('voice31Test')) {
+            from('../.local-build/ml/v31/test') { include '*.pcm'; into 'voice31' }
+        }
+        if (project.hasProperty('controls30')) {
+            from('../.local-build/ml/v30/controls') { include '*.pcm'; into 'controls30' }
+        }
+        from('../.local-build/speech') { include 'en.pcm','hi.pcm','safe_english.pcm','safe_hi.pcm' }
+        from('../.local-build/ml/v27/suites/voices/pcm') {
+            ['Lekha','Aman'].each { voice ->
+                ['kyc','upi','hospital','family'].each { topic -> include "${voice}-${topic}-*.pcm" }
+            }
+            into 'early'
+        }
+        into layout.buildDirectory.dir('systemFixture')
+    }
+    tasks.configureEach {
+        if(name.contains('AndroidTest')) dependsOn 'stageSystemFixture'
+    }
 }
 dependencies {
     implementation project(':detector')

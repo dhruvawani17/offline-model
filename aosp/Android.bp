@@ -1,0 +1,14 @@
+android_app_import {
+    name: "SaathSystem",
+    apk: "SaathSystem.apk",
+    privileged: true,
+    default_dev_cert: true,
+    required: ["saath-privapp-permissions"],
+}
+
+prebuilt_etc {
+    name: "saath-privapp-permissions",
+    src: "privapp-permissions-saath.xml",
+    filename_from_src: true,
+    sub_dir: "permissions",
+}

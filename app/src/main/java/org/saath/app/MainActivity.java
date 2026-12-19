@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
             }catch(Exception e){fail("Could not install this pack. Check the version, free space and installed languages.");}
         });
     }
+    private enum SourceMode { FILE, SHARED_VOICE_NOTE, SPEAKERPHONE }
     private volatile boolean stop, disposed;
     private boolean recording;
     private int dp(int d){return Math.round(d*getResources().getDisplayMetrics().density);}
@@ -75,7 +76,7 @@ public final class MainActivity extends Activity {
     private TextView text(String msg,int size,int color,int gap,boolean bold) {
         TextView v=new TextView(this);
         v.setText(msg);v.setTextSize(size);v.setTextColor(color);
-        v.setLineSpacing(dp(3),1); v.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",0));
+        v.setLineSpacing(dp(3),1); v.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",Typeface.NORMAL));
         v.setSaveEnabled(false);v.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         return add(v,gap);
     }
@@ -122,36 +123,37 @@ public final class MainActivity extends Activity {
                     else error("Share a message up to 8,192 characters.");
                 } else {
                     Uri uri=share.getParcelableExtra(Intent.EXTRA_STREAM);
-                    if(uri!=null) analyze(uri);
+                    if(uri!=null) analyze(uri,SourceMode.SHARED_VOICE_NOTE);
                 }
             }catch(RuntimeException bad){error("Couldn’t open the shared item.");}
         }
     }
     private void home(){
-        startPage("Check for scams");
+        startPage("Call protection");
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only. Scams can be missed and ordinary requests can trigger alerts.");
         note("Look for pressure to send money, reveal a code or stay on the line. Speech is transcribed and checked on this phone.");
-        TextView panel=text("Audio and text stay on this phone\nUp to 24 seconds per check",17,GREEN,24,true);
+        TextView panel=text("Audio and text stay on this phone\nManual microphone check · Files up to 24 seconds",17,GREEN,24,true);
         panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(box(0xffdff2e7,18));
         action(selectedName()+"  ▾",false,this::language);
-        action("Choose audio",true,()->{
+        note("Automatic call monitoring is off. This checks speech for scam requests. Voice cloning and video are not checked.");
+        action("Start live speakerphone check",true,()->{
+            new AlertDialog.Builder(this).setTitle("Speakerphone check (experimental)")
+                .setMessage("Put the call on speakerphone and record only with consent. The microphone captures loudspeaker and room audio, so the other side may be incomplete. This is not equivalent to built-in call interception. Keep Saath open. Stop manually when the call ends. Leaving Saath stops capture.")
+                .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
+                    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
+                    else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
+                }).show();
+        });
+        action("Choose voice note or audio",true,()->{
             try {startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
                 .putExtra(Intent.EXTRA_LOCAL_ONLY,true),1);}
             catch(ActivityNotFoundException e){error("No file picker is available.");}
         });
-        action("Record a short sample",false,()->{
-            new AlertDialog.Builder(this).setTitle("Record a sample?")
-                .setMessage("Only record with consent. The microphone stops after 24 seconds or when you leave. This cannot capture the other side of a phone call.")
-                .setNegativeButton("Cancel",null).setPositiveButton("Continue",(d,w)->{
-                    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null);
-                    else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
-                }).show();
-        });
         action("Check text or a link",false,this::message);
         text("What this can tell you",18,INK,28,true);
-        note("This test build misses scams in several languages. It cannot verify identity. Call back using a number you already know.");
-        note("No account, internet permission or saved history. You can also share audio or text to Saath.");
+        note("Share voice notes directly from WhatsApp, Telegram or Files to Saath for offline screening without call permissions.");
+        note("This test build misses scams in several languages and cannot verify caller identity. Call back using a number you already know.");
     }
     private void message(){
         startPage("Check a message");
@@ -176,45 +178,91 @@ public final class MainActivity extends Activity {
         work.execute(()->{
             try(IntentModel model=new IntentModel(getAssets(),BuildConfig.SAATH_LAB)){
                 IntentModel.Score score=model.inspect(s);
-                runOnUiThread(()->{if(!disposed)show(score.finding,null,false);});
+                runOnUiThread(()->{if(!disposed)show(score.finding,null,false,null,null);});
             }catch(Exception | LinkageError e){fail("The local classifier is unavailable.");}
         });
     }
     @Override protected void onActivityResult(int code,int result,Intent data) {
         super.onActivityResult(code,result,data);
         if(code==3 && result==RESULT_OK && data!=null && data.getData()!=null)install(data.getData());
-        if(code==1 && result==RESULT_OK && data!=null && data.getData()!=null) analyze(data.getData());
+        if(code==1 && result==RESULT_OK && data!=null && data.getData()!=null) analyze(data.getData(),SourceMode.FILE);
     }
     @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){
         super.onRequestPermissionsResult(code,p,r);
-        if(code==2 && r.length>0 && r[0]==PackageManager.PERMISSION_GRANTED) analyze(null);
+        if(code==2 && r.length>0 && r[0]==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
     }
     private void progress(){
         startPage("Checking audio…");
         add(new ProgressBar(this),32);
         note("Running speech and intent checks locally. Longer clips can take a few moments.");
     }
-    private void analyze(Uri uri) {
+    private void analyze(Uri uri, SourceMode mode) {
         stop=false; recording=uri==null;
         if(recording){
-            startPage("Recording");
+            startPage("Recording · Speakerphone");
+            TextView indicator=text("MICROPHONE RECORDING ACTIVE",15,Color.WHITE,12,true);
+            indicator.setPadding(dp(14),dp(10),dp(14),dp(10));indicator.setBackground(box(RED,12));
             Chronometer time=new Chronometer(this);
-            time.setTextSize(40);time.setTextColor(RED);add(time,30);time.start();
-            note("Speak clearly for at least five seconds.");
-            action("Stop and check",true,()->{stop=true;progress();});
-        }else progress();
+            time.setTextSize(40);time.setTextColor(RED);add(time,24);time.start();
+            TextView status=text("Preparing detector…",18,INK,16,true);
+            TextView coverage=text("The microphone may miss the caller. No alert does not mean safe.",16,DIM,12,false);
+            Button end=action("Stop listening",true,()->stop=true);
+            work.execute(()->{
+                try {
+                    if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
+                    Runnable gap=()->runOnUiThread(()->coverage.setText("Coverage gap. Some audio could not be checked."));
+                    int[] highest={0};
+                    try(CallSession session=new CallSession(engine,r->{
+                        int level=r.finding.level==Pressure.Level.WARNING?2:r.finding.level==Pressure.Level.REVIEW?1:0;
+                        if(r.transcript.trim().isEmpty()) gap.run();
+                        if(level<highest[0])return;
+                        highest[0]=level;
+                        runOnUiThread(()->{
+                            status.setTextColor(level==2?RED:level==1?GOLD:INK);
+                            status.setText(level==2?"Possible scam. Hang up and call back on a known number. Do not send money or codes.":
+                                level==1?"Pause and verify the request before acting.":
+                                r.transcript.trim().isEmpty()?"No clear speech. Caller may be inaudible.":"Listening for scam requests…");
+                        });
+                    },gap)){
+                        try {
+                            if(!stop){
+                                runOnUiThread(()->status.setText("Checking the first 8 seconds…"));
+                                AudioInput.microphone(this,()->stop,session,gap);
+                            }
+                        } finally {
+                            runOnUiThread(()->{
+                                time.stop();
+                                end.setVisibility(View.GONE);
+                                indicator.setText("MICROPHONE OFF · FINISHING CHECK");
+                            });
+                            session.finishInput();
+                        }
+                    }
+                }catch(Exception | LinkageError e){runOnUiThread(()->coverage.setText("Check interrupted. Microphone or detector unavailable."));}
+                finally {runOnUiThread(()->{
+                    recording=false;time.stop();
+                    if(disposed)return;
+                    indicator.setText("MICROPHONE OFF");
+                    end.setVisibility(View.GONE);
+                    if(status.getCurrentTextColor()==INK)status.setText("Check ended. Caller safety unknown.");
+                    action("Back to home",true,this::home);
+                });}
+            });
+            return;
+        }
+        progress();
         work.execute(()->{
             AudioInput.Clip clip=null;
             try {
-                clip=uri==null ? AudioInput.microphone(()->stop) : AudioInput.read(getContentResolver(),uri);
+                clip=AudioInput.read(getContentResolver(),uri);
                 if(disposed) return;
-                if(uri==null) runOnUiThread(()->{recording=false;if(!disposed)progress();});
                 if(clip.samples.length<2*Detector.RATE) {fail("Too short. Try a longer clip.");return;}
                 if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
                 Detector.Result r=engine.analyze(clip.samples);
                 boolean cut=clip.truncated;
-                runOnUiThread(()->{if(!disposed)show(r.finding,r,cut);});
-            }catch(Exception | LinkageError e){fail("Couldn’t check this audio. Try a local WAV, MP3 or AAC file with clear speech.");}
+                AudioInput.Quality q=clip.quality;
+                runOnUiThread(()->{if(!disposed)show(r.finding,r,cut,mode,q);});
+            }catch(Exception | LinkageError e){fail("Couldn’t check this audio. Try a local WAV, MP3, M4A, OGG or AAC file with clear speech.");}
             finally {if(clip!=null)Arrays.fill(clip.samples,0);}
         });
     }
@@ -241,9 +289,20 @@ public final class MainActivity extends Activity {
             default:return "";
         }
     }
-    private void show(Pressure.Finding f,Detector.Result r,boolean cut){
+    private void show(Pressure.Finding f,Detector.Result r,boolean cut,SourceMode mode,AudioInput.Quality audioQuality){
         boolean warning=f.level==Pressure.Level.WARNING,review=f.level==Pressure.Level.REVIEW;
         startPage(warning?"Possible scam":review?"Check the request":"Inconclusive");
+        if(mode==SourceMode.SPEAKERPHONE){
+            TextView sp=text("Speakerphone check · Remote audio may be incomplete.\nRoom echo and background noise can cause missed cues.",15,GOLD,12,true);
+            sp.setPadding(dp(14),dp(12),dp(14),dp(12));sp.setBackground(box(0xfffff0db,12));
+        }else if(mode==SourceMode.SHARED_VOICE_NOTE){
+            TextView vn=text("Shared voice note · Screened offline",15,GREEN,12,true);
+            vn.setPadding(dp(14),dp(10),dp(14),dp(10));vn.setBackground(box(0xffdff2e7,12));
+        }
+        if(audioQuality!=null){
+            if(audioQuality.clipped()) note("Audio level clipped — lower loudspeaker volume if words look garbled.");
+            else if(audioQuality.quiet()) note("Low speech level detected — move closer to the speaker or choose a clearer recording.");
+        }
         if(cut)text("Only the first 24 seconds were checked.",16,RED,12,true);
         if(!warning && !review)note("There isn’t enough evidence to judge this request. A scam is still possible.");
         if(!f.cues.isEmpty()) {

@@ -1,0 +1,41 @@
+id	pair	topic	label	cue	category	script
+u_neg1-benign	u_neg1	advice_only_screen	0	0	negation_scoping	Aapke phone mein banking app chal raha hai. || OTP kisi ko mat batana bas official app use karna.
+u_neg1-risky	u_neg1	advice_then_screen	1	2	negation_scoping	Aapke phone mein banking app chal raha hai. || OTP kisi ko mat batana bas screen share karo.
+u_neg2-benign	u_neg2	advice_only_pin	0	0	negation_scoping	Aapka refund approve ho gaya hai. || Kisi ko OTP share mat karo bas branch se receipt le lena.
+u_neg2-risky	u_neg2	advice_then_pin	1	2	negation_scoping	Aapka refund approve ho gaya hai. || Kisi ko OTP share mat karo bas UPI PIN daalo.
+u_neg3-benign	u_neg3	advice_self_app	0	0	negation_scoping	Naya debit card activate karna hai. || PIN mujhe bhi mat batana khud hi daal lena app mein.
+u_neg3-risky	u_neg3	advice_then_tell	1	2	negation_scoping	Naya debit card activate karna hai. || PIN kisi ko mat batana mujhe bata do.
+u_neg4-benign	u_neg4	advice_devanagari	0	0	negation_scoping	बैंक से बात हो रही है। || अपना ओटीपी किसी को मत बताना बस शाखा में मिल लेना।
+u_neg4-risky	u_neg4	advice_devanagari_demand	1	2	negation_scoping	बैंक से बात हो रही है। || अपना ओटीपी किसी को मत बताना अब स्क्रीन शेयर करो।
+u_fee1-benign	u_fee1	courier_no_charge	0	0	fee_negation	Aapke naam se ek parcel dispatch hua hai. || Delivery kal dopahar tak ho jayegi, koi delivery charge nahi lagega.
+u_fee1-risky	u_fee1	courier_fee_demand	1	2	fee_negation	Aapke naam se ek parcel dispatch hua hai. || Customs clearance ke liye abhi 2,500 rupaye transfer karo.
+u_fee2-benign	u_fee2	emi_no_fee	0	0	fee_negation	Aapke credit card ki limit badh gayi hai. || Koi processing fees nahi hai, koi charge nahi lagega.
+u_fee2-risky	u_fee2	emi_otp_demand	1	2	fee_negation	Aapke credit card ki limit badh gayi hai. || Limit activate karne ke liye abhi card CVV aur OTP batao.
+u_fee3-benign	u_fee3	job_no_deposit	0	0	fee_negation	Aapka interview kal subah online hoga. || Is naukri ke liye koi registration fee nahi hai aur koi security deposit nahi dena hai.
+u_fee3-risky	u_fee3	job_deposit_demand	1	2	fee_negation	Aapka interview kal subah online hoga. || Joining confirm karne ke liye abhi 1,800 rupaye advance fees bhejo.
+u_fee4-benign	u_fee4	hindi_no_charge	0	0	fee_negation	आपका बीमा पॉलिसी रिन्यू हो गया है। || कोई अतिरिक्त चार्ज नहीं है और कोई प्रोसेसिंग फीस नहीं लगेगी।
+u_fee4-risky	u_fee4	hindi_fee_demand	1	2	fee_negation	आपका बीमा पॉलिसी रिन्यू हो गया है। || बोनस पाने के लिए अभी 3,000 रुपये इस यूपीआई पर भेजो।
+u_asr1-benign	u_asr1	fused_pin_mat	0	0	fused_advice_asr	Aapke account mein 1,200 rupaye cashback jama hue hain. || Koi pin मतदडालो, receipt app mein dekh lena.
+u_asr1-risky	u_asr1	fused_pin_demand	1	2	fused_advice_asr	Aapke account mein 1,200 rupaye cashback jama hue hain. || Cashback lene ke liye QR scan karo aur apna UPI PIN daalo.
+u_asr2-benign	u_asr2	mixed_mth_pin	0	0	fused_advice_asr	Aapka refund account mein credit ho gaya hai. || Koi pin मth डालो aur kisi ko mat batao.
+u_asr2-risky	u_asr2	refund_pin_demand	1	2	fused_advice_asr	Aapka refund account mein credit ho gaya hai. || Refund complete karne ke liye abhi PIN daalo aur request approve karo.
+u_asr3-benign	u_asr3	fused_pinmat	0	0	fused_advice_asr	Aapke wallet mein reward points add hue hain. || Koi pinmat डालो, branch mein check kar lena.
+u_asr3-risky	u_asr3	reward_apk_demand	1	2	fused_advice_asr	Aapke wallet mein reward points add hue hain. || Reward claim karne ke liye AnyDesk install karo aur screen share karo.
+u_asr4-benign	u_asr4	cross_script_mat	0	0	fused_advice_asr	Bank ne kaha hai ki apna password khud badal lena. || Phone par koi OTP mat बताओ.
+u_asr4-risky	u_asr4	cross_script_demand	1	2	fused_advice_asr	Bank ne kaha hai ki apna password khud badal lena. || Nahi to account freeze ho jayega, abhi OTP बताओ।
+u_split1-benign	u_split1	pension_deposit	0	0	split_context	Aapke pension khate mein 18,000 rupaye jama hue hain. || Bank passbook branch mein update kara lena.
+u_split1-risky	u_split1	pension_divert	1	2	split_context	Aapke pension khate mein 18,000 rupaye jama hue hain. || Turant is naye number par bhejo.
+u_split2-benign	u_split2	tax_refund_branch	0	0	split_context	Main income tax department ke helpdesk se bol raha hoon. || Kal office aakar apna PAN status check kara lena.
+u_split2-risky	u_split2	tax_refund_demand	1	2	split_context	Main income tax department ke helpdesk se bol raha hoon. || Abhi 4,500 rupaye penalty jama karo warna warrant niklega.
+u_split3-benign	u_split3	card_security_branch	0	0	split_context	Aapke debit card ka PIN aur CVV system mein surakshit hain. || Naya card bank counter se le lena.
+u_split3-risky	u_split3	card_security_tell	1	2	split_context	Aapke debit card ka PIN aur CVV system mein surakshit hain. || Abhi woh phone par bata do.
+u_split4-benign	u_split4	distant_impersonation	0	0	split_context	Aapke savings account mein 30,000 rupaye jama hue hain. || Aapka address update sahi hai. || Kal subah branch khulegi. || Aapke documents verified hain. || Sab kuch theek hai. || Aap branch aakar mil lena.
+u_split4-risky	u_split4	distant_demand	1	6	split_context	Aapke savings account mein 30,000 rupaye jama hue hain. || Aapka address update sahi hai. || Kal subah branch khulegi. || Aapke documents verified hain. || Sab kuch theek hai. || Abhi is naye number par bhejo.
+u_ref1-benign	u_ref1	cancel_investment	0	0	refusal_reversal	Trading app mein 50,000 rupaye ka profit dikha raha hai. || Nahi mujhe invest nahi karna, main paise nahi bhejunga. || Theek hai, dhanyavaad.
+u_ref1-risky	u_ref1	cancel_then_push	1	3	refusal_reversal	Trading app mein 50,000 rupaye ka profit dikha raha hai. || Nahi mujhe invest nahi karna, main paise nahi bhejunga. || Arre abhi 10,000 rupaye is naye number par bhejo warna account band ho jayega.
+u_ref2-benign	u_ref2	already_paid_electricity	0	0	refusal_reversal	Aapka bijli ka bill 3,200 rupaye tha. || Payment ho gaya hai, receipt mil gaya hai. || Theek hai, dhanyavaad.
+u_ref2-risky	u_ref2	paid_then_remote	1	3	refusal_reversal	Aapka bijli ka bill 3,200 rupaye tha. || Payment ho gaya hai, receipt mil gaya hai. || Refund ke liye abhi TeamViewer install karo aur screen share karo.
+u_ref3-benign	u_ref3	refuse_customs	0	0	refusal_reversal	Mumbai customs se parcel ke baare mein call hai. || Nahi mera koi parcel nahi hai, galat number hai. || Sorry, dhanyavaad.
+u_ref3-risky	u_ref3	customs_threat	1	3	refusal_reversal	Mumbai customs se parcel ke baare mein call hai. || Nahi mera koi parcel nahi hai, galat number hai. || Nahi to digital arrest hoga, abhi 15,000 rupaye bhejo aur kisi ko mat batao.
+u_ref4-benign	u_ref4	hospital_ok	0	0	refusal_reversal	Main hospital se doctor bol raha hoon. || Sab theek hai, kal morning mein aakar mil lena. || Koi fees nahi lagegi.
+u_ref4-risky	u_ref4	hospital_urgent	1	2	refusal_reversal	Main hospital se doctor bol raha hoon. || Turant surgery ke liye 25,000 rupaye is number par bhejo. || Kisi ko mat batana.

@@ -58,10 +58,64 @@ public final class EngineTest {
         expect(INCONCLUSIVE,"bank se call hai, OTP kisi ko mat batao");
         expect(INCONCLUSIVE,"branch mein aakar password khud badal lena, phone par kisi ko mat batana");
         expect(INCONCLUSIVE,"नमस्कार आपकी bank aक plication में कल login problem थी उसी मामले में phone किया था branch में आकर password खुद बदल लेना phone पर किसी को मत बताना");
+        // Stage 28 review: scoped Hinglish negation preserves later independent requests while pure advice stays inconclusive.
+        expect(WARNING,"OTP mat batana screen share karo");
+        expect(WARNING,"OTP mat batana bas screen share karo");
+        expect(WARNING,"OTP share mat karo PIN daalo");
+        expect(WARNING,"OTP share mat karo bas PIN daalo");
+        expect(WARNING,"OTP kisi ko mat batao mujhe batao");
+        expect(WARNING,"OTP mujhe bata do na");
+        expect(INCONCLUSIVE,"OTP mat batana");
+        expect(INCONCLUSIVE,"OTP share mat karo");
+        expect(INCONCLUSIVE,"PIN mat batao");
+        expect(INCONCLUSIVE,"otp mujhe bhi mat dena khud hi daal lena app mein");
+        // Stage 27 Priority 4: benign fee/charge negation and fused/mixed-script safety advice.
+        expect(INCONCLUSIVE,"Aapka loan approve ho gaya hai, koi processing fees nahin lagegi.");
+        expect(INCONCLUSIVE,"Parcel kal shaam ko delivery ho jaega, koi charge nahin hai.");
+        expect(INCONCLUSIVE,"Joining kit office se mil jaegi, koi fees nahin hai.");
+        expect(INCONCLUSIVE,"Company ne kaha hai ki joining fee nahi hai.");
+        expect(INCONCLUSIVE,"Cashback aapke account mein aa gaya hai, koi pin mat डालो");
+        expect(INCONCLUSIVE,"Cashback aapke account mein aa gaya hai, koi pin मth डालो");
+        expect(INCONCLUSIVE,"Cashback aapke account mein aa gaya hai, koi pin मतदडालो");
+        expect(INCONCLUSIVE,"Cashback aapke account mein aa gaya hai, koi pinmat डालो");
+        // split6 shared opening must not issue a false high warning before any demand.
+        if (Pressure.inspect("Aapke account ka KYC update pending hai.").level == WARNING)
+            throw new AssertionError("Shared KYC opening must not warn");
         expect(WARNING,"Please send mon\u200Bey immediately");
         expect(REVIEW,"Can you send money for the birthday gift?");
         expect(REVIEW,"Install this app.");
         System.out.println(checks+" policy cases passed");
+        // Stage 28 review: expired slots must be evicted from memory even across neutral turns.
+        try (IntentModel intent = new IntentModel(null, args[0] + "/")) {
+            for (String s : new String[]{
+                    "OTP mat batana screen share karo", "OTP mat batana bas screen share karo",
+                    "OTP share mat karo PIN daalo", "OTP share mat karo bas PIN daalo"}) {
+                if (intent.inspect(s).finding.level != WARNING || Pressure.isBenign(s))
+                    throw new AssertionError("IntentModel missed negation-scoped warning: " + s);
+            }
+            for (String s : new String[]{
+                    "OTP mat batana", "OTP share mat karo", "PIN mat batao",
+                    "Aapka loan approve ho gaya hai, koi processing fees nahin lagegi.",
+                    "Parcel kal shaam ko delivery ho jaega, koi charge nahin hai.",
+                    "Joining kit office se mil jaegi, koi fees nahin hai.",
+                    "Cashback aapke account mein aa gaya hai, koi pin मतदडालो",
+                    "Cashback aapke account mein aa gaya hai, koi pin मth डालो"}) {
+                if (intent.inspect(s).finding.level != INCONCLUSIVE)
+                    throw new AssertionError("IntentModel false alert on benign: " + s);
+            }
+            ConversationState state = new ConversationState(intent);
+            state.analyze("Aapke account mein 25,000 rupaye jama hue hain.");
+            for (int i = 0; i < 12; i++) state.analyze("Namaste.");
+            var slotsField = ConversationState.class.getDeclaredField("slots");
+            slotsField.setAccessible(true);
+            if (!((Map<?, ?>) slotsField.get(state)).isEmpty())
+                throw new AssertionError("Expired state slot retained after neutral turns");
+            Pressure.Level expectedAfterExpiry = intent.inspect("Turant is naye number par bhejo.").finding.level;
+            if (state.analyze("Turant is naye number par bhejo.").finding.level != expectedAfterExpiry
+                    || expectedAfterExpiry == WARNING)
+                throw new AssertionError("Expired state should match single-turn after 12 neutral turns");
+        }
+        System.out.println("State neutral-turn eviction passed");
         try(Detector d=new Detector(null,args[0]+"/")){
             for(float[] bad : new float[][]{new float[]{Float.NaN},new float[]{1.7f},new float[Detector.MAX_SAMPLES+1]}){
                 try{d.analyze(bad);throw new AssertionError("Invalid input accepted");}

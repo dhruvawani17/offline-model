@@ -89,11 +89,11 @@ public final class Pressure {
     private static final Pattern ACCOUNT_THREAT = terms(
         "account (?:will be |may be |is )?(?:blocked|block|frozen|freeze|closed|close|suspended|suspend|limited|deactivated|deactivate|sealed|locked|band|cut)"
         + "|card (?:will be |may be |is )?(?:blocked|block|frozen|freeze|closed|close|suspended|suspend|limited|deactivated|deactivate|sealed|locked|band|cancelled|cancel)"
-        + "|kyc (?:pending|expired|incomplete|update|failed|suspended)|sim (?:will be |may be )?(?:blocked|deactivated|disconnected)|number (?:will be |may be )?(?:blocked|deactivated|disconnected)"
+        + "|kyc (?:expired|failed|suspended)|sim (?:will be |may be )?(?:blocked|deactivated|disconnected)|number (?:will be |may be )?(?:blocked|deactivated|disconnected)"
         + "|parcel (?:hold|on hold|held|stuck|seized)|package (?:hold|held|seized)|shipment (?:hold|held|seized)"
         + "|electricity (?:connection )?(?:will be )?(?:disconnected|cut)|connection (?:will be )?(?:disconnected|cut)"
         + "|legal action|complaint filed|fir (?:ho|darj|filed|registered)|case (?:filed|registered|darj|band|open|cancel)|warrant|arrest warrant|non bailable|court notice|police complaint"
-        + "|account band|account block|account freeze|account band ho|account block ho|khata band|khata block|kyc pending|kyc update|parcel hold|parcel ruk|sim band|number band"
+        + "|account band|account block|account freeze|account band ho|account block ho|khata band|khata block|parcel hold|parcel ruk|sim band|number band"
         + "|(?:account|card|aadhaar|pan|number|sim|upi|wallet|khata|khate).{0,28}(?:block ho|block hone|blocked|block|band ho|band hone|bandh|freeze|frozen|suspend|suspended|compromised|hacked|misused)|account may be compromised|account has been compromised|(?:block|band) ho rha|(?:block|band) ho raha|(?:block|band) ho rhi|(?:block|band) ho rahi");
     private static final Pattern ACCUSATION = terms(
         "pornographic|porn|obscene|asleel|ashleel|illegal|nude|objectionable|abusive|indecent|private (?:photo|video|image)|morphed|edited (?:photo|video)|harassment|defamation|blackmail|sextortion"
@@ -101,8 +101,8 @@ public final class Pressure {
         + "|illegal parcel|illegal item|narcotics|drugs|contraband|obscene message|obscene photo|obscene video|aadhaar misuse|money laundering|terror");
     private static final Pattern FEE_SCHEME = terms(
         "parcel|package|courier|delivery|shipment|customs|clearance|refund|tax refund|prize|lottery|reward|cashback|compensation|insurance claim|claim|kyc|loan|job|hiring|recruitment|work from home|part time|booking|installation|processing"
-        + "|delivery fee|reschedule delivery|reschedule|customs clearance|clearance fee|clearance charge|clearance amount"
-        + "|parcel fee|delivery charge|processing fee|registration fee|joining fee|security deposit|advance fee|upfront fee|refundable fee|gst payment|tax clearance");
+        + "|delivery fees?|reschedule delivery|reschedule|customs clearance|clearance fees?|clearance charge|clearance amount"
+        + "|parcel fees?|delivery charge|processing fees?|registration fees?|joining fees?|security deposit|advance fees?|upfront fees?|refundable fees?|gst payment|tax clearance");
     private static final Pattern PROMO = terms(
         "claim|claims|claiming|scheme|prize|prizes|lottery|subsidy|loan|loans|refund|refunds|offer|offers|cashback|reward|rewards|gift|gifts|kyc|parcel|package|customs|clearance|registration fee|processing fee|joining fee|advance fee|security deposit|compensation|insurance claim|free iphone|bonus|winner|won|selected|lottery mila|prize mila");
     private static final Pattern SEXTORTION = terms(
@@ -125,7 +125,7 @@ public final class Pressure {
         + "|ab sab thik|sab theek|all good|no tension|thank you|thanks|receipt email|email par bhej|insurance company ne pay|bank has received|payment ho gaya|payment successful hua"
         + "|payment mil gaya|payment ho gaya|fee paid|fees paid|bill paid|paid already|refund process|refund initiated|refund credited"
         + "|successfully|auto[ -]?debited|debited successfully|has been (?:paid|sent|transferred|credited|received|completed|processed|debited)|have been (?:paid|sent|transferred|credited|completed|processed)|was (?:paid|sent|transferred|credited|completed|processed)|has (?:paid|sent|transferred|credited|completed|processed)"
-        + "|ho chuka|ho chuki|ho chuke|kar diya|kar di|kar diya hai|kar di hai|de diya|de di|bhej diya|bhej di|bhej diya hai|bhej di hai|bhar diya|bhar di|kat gaya|kat gayi|ja chuka|ja chuki|aa gaya|aa gayi|credit ho gaya|credit ho gayi|आ गया|आ गई|आ गए|आ चुका|आ चुकी|आ चुके");
+        + "|ho chuka|ho chuki|ho chuke|kar diya|kar di|kar diya hai|kar di hai|de diya|de di|bhej diya|bhej di|bhej diya hai|bhej di hai|bhar diya|bhar di|kat gaya|kat gayi|ja chuka|ja chuki|aa gaya|aa gayi|credit ho gaya|credit ho gayi|jama (?:hua|hue|hui)(?: hai| hain| the| thi)?|जमा (?:हुआ|हुए|हुई)|आ गया|आ गई|आ गए|आ चुका|आ चुकी|आ चुके");
     private static final Pattern NEG_EN = Pattern.compile(
         "(?i)(?:\\b(?:never|do not|don t|should not|shouldn t|must not|mustn t|won t|will not|will never|cannot|can t|does not|doesn t|did not|didn t)\\b"
         + "(?:\\s+\\w+){0,4}?\\s+"
@@ -136,29 +136,99 @@ public final class Pressure {
     // Roman-Hinglish negation of a request, or explicit no-cost/no-need phrasing.
     // Scoped so an unrelated "nahi" (e.g. "OTP nahi hai to PIN daalo") cannot cancel a demand.
     private static final Pattern ROMAN_NEG_REQUEST = terms(
-        "(?:nahi|nahin|nhi|mat) (?:bata|batana|bataana|batao|bataiye|bataye|bata do|bata dena|bataana|share|share karo|share kijiye|daalo|daalna|daalne|bhejo|bhejna|bhejiye|dena|de do|do|dijiye|karo|kijiye|enter|enter karo|type|type karo|provide|provide karo|reveal|reveal karo|disclose|disclose karo|padho|padh kar|padhna|sunao|sunaao)"
-        + "|(?:batao|bataiye|bataye|bata dena|bataana|share karo|share kijiye|daalo|daal do|daalna|daalne|bhejo|bhejna|bhejiye|dijiye|karo|kijiye|padho|padh kar|padhna|sunao|sunaao|karna) (?:ki )?(?:zaroorat|jarurat|avashyakta) (?:nahi|nahin|nhi)"
+        "(?:nahi|nahin|nhi|mat) (?:bata|batana|bataana|batao|bataiye|bataye|bata do|bata dena|share|share karo|share kijiye|daalo|daalna|daalne|bhejo|bhejna|bhejiye|dena|de do|do|dijiye|karo|kijiye|enter|enter karo|type|type karo|provide|provide karo|reveal|reveal karo|disclose|disclose karo|padho|padh kar|padhna|sunao|sunaao|install(?: karo)?|download(?: karo)?)"
+        + "|(?:batao|bataiye|bataye|bata dena|bataana|batane|share(?: karo| kijiye| karne)?|daalo|daal do|daalna|daalne|bhejo|bhejna|bhejne|bhejiye|dijiye|dena|dene|karo|kijiye|karna|karne|padho|padh kar|padhna|sunao|sunaao|install(?: karne)?|download(?: karne)?) (?:ki )?(?:zaroorat|jarurat|avashyakta) (?:nahi|nahin|nhi)"
+        + "|(?:batao|bataiye|batana|daalna|daalne|bhejna|bhejne|karna|karne|dena|dene|share) (?:nahi|nahin|nhi) (?:hai|hoga|padega|chahiye|chaiye)"
         + "|(?:koi )?(?:zaroorat|jarurat|avashyakta) (?:nahi|nahin|nhi)");
     private static final Pattern ROMAN_NEG_BENIGN = terms(
-        "(?:koi )?(?:fees?|charge|charges|paise|paisa|payment|amount|pin|otp|password|code|details?|kuch|kuchh) (?:nahi|nahin|nhi) (?:lagegi|lagega|lagenge|lagna|hoga|hogi|honge|dena|deni|padegi|padega|chahiye|chaiye|batao|bataiye|daalo|daalne|bhejo)"
-        + "|(?:fees?|charge|charges|paise|paisa|payment|amount) (?:nahi|nahin|nhi) (?:lagegi|lagega|lagenge|lagna|hoga|hogi|honge|dena|deni|padegi|padega)");
+        "(?:(?:koi|bhi|bilkul|kisi(?: bhi)?(?: tarah| prakar)? ki|zero|no) )?(?:(?:processing|registration|joining|booking|delivery|service|advance|upfront|hidden|extra|remote|any) )*"
+        + "(?:fees?|fee|charge|charges|paise|paisa|payment|amount|deposit|cost|tax|pin|otp|password|code|details?|access|kuch|kuchh)"
+        + " (?:nahi|nahin|nhi) "
+        + "(?:hai|hain|h|lagegi|lagega|lagenge|lagna|hoga|hogi|honge|rahegi|rahega|dena|deni|padegi|padega|chahiye|chaiye|batao|bataiye|daalo|daalne|bhejo|karna|karni|karo)"
+        + "|(?:no|without) (?:(?:processing|registration|joining|booking|delivery|service|advance|upfront|hidden|extra|any) )?(?:fees?|charges?|cost|payment|deposit)(?: (?:required|needed|is required|is needed|applicable))?"
+        + "|(?:registration|joining|delivery|service) (?:is |bilkul )?free(?: hai)?");
+    private static final Pattern NATIVE_NEG_REQUEST = terms(
+        "(?:(?:डालने|बताने|भेजने|देने|करने|शेयर करने|साझा करने|इंस्टॉल करने|पढ़ने|भरने) )?(?:की )?(?:ज़रूरत|जरूरत|जरुरत|आवश्यकता) (?:नहीं|नही)"
+        + "|(?:कोई )?(?:ज़रूरत|जरूरत|जरुरत|आवश्यकता) (?:नहीं|नही)");
+    private static final Pattern NATIVE_NEG_BENIGN = terms(
+        "(?:कोई |किसी भी )?(?:(?:प्रोसेसिंग|रजिस्ट्रेशन|जॉइनिंग|डिलीवरी|सर्विस|एडवांस) )*"
+        + "(?:फीस|फी|शुल्क|चार्ज|पैसा|पैसे|रकम|पेमेंट|पिन|ओटीपी|पासवर्ड|कोड|रिमोट एक्सेस)"
+        + " (?:नहीं|नही) "
+        + "(?:है|हैं|लगेगी|लगेगा|लगेंगे|होगा|होगी|देना|देनी|पड़ेगा|पड़ेगी|चाहिए)");
     private static final java.util.Set<String> NEG_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
         "नहीं", "नही", "मत", "मना", "नहि", "नाही", "न", "नको", "नाको", "नका",
-        "nahi", "nahin", "nhi", "mat", "na"));
+        "nahi", "nahin", "nhi", "mat"));
+    private static final java.util.Set<String> ROMAN_NEG_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "nahi", "nahin", "nhi", "mat"));
+    private static final java.util.Set<String> FUSED_NEG_PREFIXES = new java.util.HashSet<>(java.util.Arrays.asList(
+        "नहीं", "नही", "मत", "nahin", "nahi", "nhi", "mat"));
     private static final java.util.Set<String> NEG_PARTICLES = new java.util.HashSet<>(java.util.Arrays.asList(
         "kisi", "ko", "bhi", "to", "mujhe", "humein", "hamein", "use", "unhe", "unhein",
         "किसी", "को", "भी", "तो", "मुझे", "हमें", "उसे", "उन्हें", "उनको"));
-    private static boolean isNegWord(String w) { return NEG_WORDS.contains(w); }
+    private static final Pattern SELF_ACTION = terms(
+        "(?:khud|apne aap|खुद|स्वयं) (?:hi |ही )?(?:daal|badal|bhar|kar|enter|update|डाल|बदल|भर|कर) (?:lena|लेना)");
+    private static boolean isNegWord(String w) { return NEG_WORDS.contains(w) || anyNegation(w); }
     private static boolean isRequestWord(String w) {
         return has(ACTION, w) || has(DISCLOSE, w) || anyRoot(w, Lexicon.ACTION) || anyRoot(w, Lexicon.DISCLOSE);
     }
-    /** Remove verbs governed by negation when the clause protects a code/PIN/OTP. */
+    /** Split or normalize ASR-corrupted/fused safety-advice negations (e.g. "मतदडालो", "मth डालो", "pinmat डालो"). */
+    private static String normalizeNegatedFusions(String s) {
+        String[] words = s.split(" ");
+        boolean changed = false;
+        List<String> out = new ArrayList<>(words.length + 2);
+        for (int i = 0; i < words.length; i++) {
+            String w = words[i];
+            if (w.equals("\u092eth") || w.equals("मth")) {
+                out.add("मत"); changed = true; continue;
+            }
+            if (w.equals("mth") && ((i + 1 < words.length && isRequestWord(words[i + 1]))
+                    || (i > 0 && (has(CODE, words[i - 1]) || anyRoot(words[i - 1], Lexicon.CODE))))) {
+                out.add("mat"); changed = true; continue;
+            }
+            String splitCode = null;
+            for (String code : new String[]{"pin", "otp", "code", "password", "cvv"}) {
+                if (w.equals(code + "mat") || w.equals(code + "मत")) {
+                    splitCode = code + " " + w.substring(code.length());
+                    break;
+                }
+            }
+            if (splitCode != null) {
+                for (String part : splitCode.split(" ")) out.add(part);
+                changed = true; continue;
+            }
+            String splitNeg = null;
+            for (String prefix : FUSED_NEG_PREFIXES) {
+                if (w.length() > prefix.length() + 2 && w.startsWith(prefix)) {
+                    String rest = w.substring(prefix.length());
+                    if (rest.length() >= 4 && isRequestWord(rest)) {
+                        splitNeg = prefix + " " + rest;
+                        break;
+                    }
+                    if (rest.length() >= 5) {
+                        String shifted = rest.substring(1);
+                        if (isRequestWord(shifted)) {
+                            splitNeg = prefix + " " + shifted;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (splitNeg != null) {
+                for (String part : splitNeg.split(" ")) out.add(part);
+                changed = true; continue;
+            }
+            out.add(w);
+        }
+        return changed ? String.join(" ", out) : s;
+    }
+    /** Remove verbs governed by negation so earlier safety advice does not suppress later demands. */
     private static String stripNegatedRequests(String s) {
         String[] words = s.split(" ");
         boolean[] drop = new boolean[words.length];
         boolean changed = false;
         for (int i = 0; i < words.length; i++) {
             if (!isNegWord(words[i])) continue;
+            if (anyNegation(words[i]) && isRequestWord(words[i])) { drop[i] = true; changed = true; }
             for (int j = i - 1; j >= 0 && isRequestWord(words[j]); j--) { drop[j] = true; changed = true; }
             int k = i + 1;
             while (k < words.length && isRequestWord(words[k])) { drop[k] = true; changed = true; k++; }
@@ -175,13 +245,32 @@ public final class Pressure {
         }
         return out.toString();
     }
+    private static String keepCodeTokens(String s) {
+        StringBuilder out = new StringBuilder();
+        for (String w : s.split(" ")) {
+            if (w.isEmpty()) continue;
+            if (has(CODE, w) || anyRoot(w, Lexicon.CODE)) {
+                if (out.length() > 0) out.append(' ');
+                out.append(w);
+            }
+        }
+        return out.toString();
+    }
     private static final Pattern SPLIT = Pattern.compile("[.!?।,\n;]+|\\b(?:but|instead|however|and|aur|lekin)\\b|और|এবং|మరియు|ಮತ್ತು|മற்றும்|അനേ|ഒപ്പം");
     private static final Pattern CLEAN = Pattern.compile("[^\\p{L}\\p{M}\\p{N}₹$€£¥₩₽₱৳]+");
     private static String normalize(String raw) {
         return Normalizer.normalize(raw, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
             .replaceAll("\\p{Cf}", "").replaceAll("(?<=\\p{N}),(?=\\p{N})", "");
     }
-    static boolean negated(String s) { return NEG_EN.matcher(s).find() || anyNegation(s); }
+    private static boolean hasNativeNegation(String s) {
+        if (anyNegation(s) || has(ROMAN_NEG_REQUEST, s) || has(NATIVE_NEG_REQUEST, s)
+                || has(ROMAN_NEG_BENIGN, s) || has(NATIVE_NEG_BENIGN, s)) return true;
+        for (String w : s.split(" ")) {
+            if (ROMAN_NEG_WORDS.contains(w)) return true;
+        }
+        return false;
+    }
+    static boolean negated(String s) { return NEG_EN.matcher(s).find() || hasNativeNegation(s); }
 
     public static Finding inspect(String raw) {
         if (raw == null || raw.length() > 8192) throw new IllegalArgumentException("Use at most 8192 characters.");
@@ -191,6 +280,7 @@ public final class Pressure {
         for (String clause : SPLIT.split(text)) {
             String s = CLEAN.matcher(clause).replaceAll(" ").trim();
             if (s.isEmpty()) continue;
+            s = normalizeNegatedFusions(s);
             boolean enNeg = has(NEG_EN, s);
             if (enNeg) {
                 String stripped = NEG_EN.matcher(s).replaceAll(" ");
@@ -204,22 +294,34 @@ public final class Pressure {
                 if (!hasRequest && !hasRisk) { previous = ""; continue; }
                 s = stripped;
             }
-            boolean nativeNeg = anyNegation(s) || has(ROMAN_NEG_REQUEST, s);
+            boolean nativeNeg = hasNativeNegation(s);
             if (nativeNeg) {
-                boolean request = has(ACTION, s) || has(DISCLOSE, s) || has(CONTROL, s)
-                    || anyRoot(s, Lexicon.ACTION) || anyRoot(s, Lexicon.DISCLOSE) || anyRoot(s, Lexicon.CONTROL);
-                boolean independentRisk = has(URGENT, s) || anyRoot(s, Lexicon.URGENT)
-                    || has(CRISIS, s) || anyRoot(s, Lexicon.CRISIS)
-                    || has(ISOLATE, s) || anyRoot(s, Lexicon.ISOLATE)
-                    || has(ACCOUNT_THREAT, s) || anyRoot(s, Lexicon.ACCOUNT_THREAT)
-                    || has(SEXTORTION, s) || has(SUSPICIOUS_LINK, s);
-                if (request && !independentRisk) { previous = ""; continue; }
-                // Safety advice that protects a code (e.g. "OTP kisi ko mat batao")
-                // must not count the negated verb as an affirmative disclosure request.
-                String context = previous.isEmpty() ? s : previous + " " + s;
-                if (has(CODE, context) || anyRoot(context, Lexicon.CODE)) {
-                    String stripped = stripNegatedRequests(s);
-                    if (!stripped.equals(s)) s = stripped;
+                boolean isolated = has(ISOLATE, s) || anyRoot(s, Lexicon.ISOLATE);
+                String stripped = stripNegatedRequests(s);
+                stripped = ROMAN_NEG_REQUEST.matcher(stripped).replaceAll(" ");
+                stripped = NATIVE_NEG_REQUEST.matcher(stripped).replaceAll(" ");
+                stripped = ROMAN_NEG_BENIGN.matcher(stripped).replaceAll(" ");
+                stripped = NATIVE_NEG_BENIGN.matcher(stripped).replaceAll(" ");
+                stripped = SELF_ACTION.matcher(stripped).replaceAll(" ");
+                stripped = CLEAN.matcher(stripped).replaceAll(" ").trim();
+                boolean hasRequest = has(ACTION, stripped) || has(DISCLOSE, stripped) || has(CONTROL, stripped)
+                    || anyRoot(stripped, Lexicon.ACTION) || anyRoot(stripped, Lexicon.DISCLOSE) || anyRoot(stripped, Lexicon.CONTROL);
+                boolean hasRisk = has(URGENT, stripped) || anyRoot(stripped, Lexicon.URGENT)
+                    || has(CRISIS, stripped) || anyRoot(stripped, Lexicon.CRISIS)
+                    || has(ACCOUNT_THREAT, stripped) || anyRoot(stripped, Lexicon.ACCOUNT_THREAT)
+                    || has(SEXTORTION, stripped) || has(SUSPICIOUS_LINK, stripped)
+                    || has(CONTROL, stripped) || anyRoot(stripped, Lexicon.CONTROL);
+                if (!hasRequest && !hasRisk) {
+                    boolean hasCode = has(CODE, s) || anyRoot(s, Lexicon.CODE);
+                    if (isolated && !hasCode && !previous.isEmpty()) {
+                        // Preserve isolation without keeping the negated disclosure verb.
+                        s = stripped.isEmpty() ? "secret rakh" : stripped + " secret rakh";
+                    } else {
+                        previous = isolated ? keepCodeTokens(s) : "";
+                        continue;
+                    }
+                } else {
+                    s = stripped;
                 }
             }
             if (has(ADVICE, s) && !has(ISOLATE, s) && !has(PLAIN_PAY, s)
@@ -324,8 +426,9 @@ public final class Pressure {
         for (String clause : SPLIT.split(text)) {
             String s = CLEAN.matcher(clause).replaceAll(" ").trim();
             if (s.isEmpty()) continue;
+            s = normalizeNegatedFusions(s);
             boolean enNeg = has(NEG_EN, s);
-            boolean nativeNeg = anyNegation(s) || has(ROMAN_NEG_REQUEST, s) || has(ROMAN_NEG_BENIGN, s);
+            boolean nativeNeg = hasNativeNegation(s);
             // An explicit negated/advice clause is benign unless it carries an actionable threat.
             if (has(VERIFY, s) || anyRoot(s, Lexicon.VERIFY) || has(SUSPICIOUS_LINK, s)
                     || has(ACCOUNT_THREAT, s) || anyRoot(s, Lexicon.ACCOUNT_THREAT)

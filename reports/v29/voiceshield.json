@@ -1,0 +1,80 @@
+{
+  "cohorts": {
+    "direct_pcm": {
+      "benign": 8,
+      "benign_alert": 1,
+      "benign_alerts": [
+        "vs_neg_hi-0"
+      ],
+      "benign_high": 0,
+      "clips": 16,
+      "missed_risky": [
+        "vs_short_hi-1"
+      ],
+      "p50_ms": 695.672,
+      "p95_ms": 1063.762,
+      "positives": 8,
+      "risky_any": 7,
+      "risky_warning": 7,
+      "short_utterance_total": 2,
+      "short_utterance_warning": 1,
+      "vad_dropped_speech": [],
+      "vad_silence_skipped": 2,
+      "vad_silence_total": 2,
+      "vad_speech_retained": 14,
+      "vad_speech_total": 14
+    },
+    "shared_media": {
+      "benign": 8,
+      "benign_alert": 1,
+      "benign_alerts": [
+        "vs_neg_hi-0"
+      ],
+      "benign_high": 0,
+      "clips": 16,
+      "missed_risky": [
+        "vs_short_hi-1"
+      ],
+      "p50_ms": 680.788,
+      "p95_ms": 1370.305,
+      "positives": 8,
+      "risky_any": 7,
+      "risky_warning": 7,
+      "short_utterance_total": 2,
+      "short_utterance_warning": 1,
+      "vad_dropped_speech": [],
+      "vad_silence_skipped": 2,
+      "vad_silence_total": 2,
+      "vad_speech_retained": 14,
+      "vad_speech_total": 14
+    },
+    "speakerphone": {
+      "benign": 8,
+      "benign_alert": 1,
+      "benign_alerts": [
+        "vs_neg_hi-0"
+      ],
+      "benign_high": 0,
+      "clips": 16,
+      "missed_risky": [
+        "vs_short_hi-1"
+      ],
+      "p50_ms": 661.296,
+      "p95_ms": 1120.993,
+      "positives": 8,
+      "risky_any": 7,
+      "risky_warning": 7,
+      "short_utterance_total": 2,
+      "short_utterance_warning": 1,
+      "vad_dropped_speech": [],
+      "vad_silence_skipped": 2,
+      "vad_silence_total": 2,
+      "vad_speech_retained": 14,
+      "vad_speech_total": 14
+    }
+  },
+  "experiment": "Stage 29 Voice Shield Lite 3-cohort local benchmark",
+  "note": "Speakerphone cohort uses simulated bandpass/echo/noise via ffmpeg, not real hardware microphone capture.",
+  "synthetic_and_simulated_only": true,
+  "verified_real_calls": 0
+}

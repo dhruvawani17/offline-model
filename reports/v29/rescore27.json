@@ -1,0 +1,1701 @@
+{
+  "google_comparison": null,
+  "inputs": {
+    "chunk_ms": 100,
+    "deadline_ms": 20000,
+    "model": {
+      "files": {
+        "README.md": {
+          "bytes": 1037,
+          "sha256": "fdcfdd8b76190779825d09a5dfe3d3a2b8402b7793282a605809b74937491fcc"
+        },
+        "encoder.arm.onnx": {
+          "bytes": 70877045,
+          "sha256": "317bea85fdd102e1cd7630b1642cde6e6435dfd14595ce8e4c2358812edfe17f"
+        },
+        "encoder.int8.onnx": {
+          "bytes": 68954634,
+          "sha256": "e5758a0c0549063edf02fafc8af1be19d42715eb816d1b8f4d45e8de0fa6d039"
+        },
+        "tokens.txt": {
+          "bytes": 659,
+          "sha256": "800fa1703a555fe52fbd8271f1b3764c5911a94cd16e3b618333118aadd75771"
+        }
+      },
+      "license": "apache-2.0",
+      "patch": {
+        "operation": "replace ConvInteger with Cast/Sub/float Conv",
+        "output_sha256": "317bea85fdd102e1cd7630b1642cde6e6435dfd14595ce8e4c2358812edfe17f",
+        "patched_nodes": 70,
+        "remaining_ConvInteger": 0
+      },
+      "repository": "mobilebytesensei/betterflow-hindi-streaming-ctc",
+      "revision": "2c8ad90337fa5228dd182ab0525db1c71f18eb72",
+      "source_weights": "Vengadanathan/hindi-hinglish-zipformer-ctc-streaming"
+    },
+    "raw": {
+      "main": {
+        "chunks": {
+          "bytes": 454948,
+          "rows": 4000,
+          "sha256": "8f92a9b95857b163eef1acb5e7572c71a059a385836d47ff709059571a609cbe"
+        },
+        "offline": {
+          "bytes": 3767,
+          "rows": 20,
+          "sha256": "773d4ea660956d9ac0c7a11a2a621bbd04d91b357cb70f2aeda432026b961a19"
+        }
+      },
+      "offsets": {
+        "chunks": {
+          "bytes": 2485944,
+          "rows": 16000,
+          "sha256": "49f8588d0522f0933dd21d36f5aacf3361e4cece80a327378f2d38bd7234edff"
+        },
+        "offline": {
+          "bytes": 16599,
+          "rows": 80,
+          "sha256": "d40dc6bf1e5942c4c2c62a0fa494bc5efa9c9812b4433f527e526d8855fcf198"
+        }
+      },
+      "voices": {
+        "chunks": {
+          "bytes": 1844114,
+          "rows": 16000,
+          "sha256": "3a6b3878819c1bcc93182602629ac0a90ba08bc6272075d1a6b23890ea0bd90d"
+        },
+        "offline": {
+          "bytes": 14232,
+          "rows": 80,
+          "sha256": "9efe1f052a387028971cb0017957f90b31063e82735db050da99ca419fe4914b"
+        }
+      }
+    },
+    "scripts": {
+      "stream25": "2a65782b8676910470d804a4a96b0adef2e2fc84d8fe368736352802b2c2c3dc",
+      "stream27": "1a017e08859da7d3de6b5ebc7b4bd7a64208a52ae2fc467e764ab709c513ac18",
+      "terms27": "bfa0c48fd9681d3e943f8902c14619a7c4febf2b0fdfab0e647ac68053ca9f4a"
+    },
+    "stability_chunks": 4,
+    "stability_ms": 400,
+    "timely_ms": 5000,
+    "v25": {
+      "baseline": "97271f5374de7a3d104c41a6785e7346135ee4dadcee27038585165ab8f845fa",
+      "candidate": "1bd2089494e8a891eb9c80e103af714763aacda98a67d250724184ebd6bae4c8",
+      "nano": "bfd07218a66f650ef3ab4382d778cd1762badd473c7b7756e11520e2c58dd44d",
+      "pack": "fba88a662abb309059be99a9db832850a8db088dd788afaf5b77c9b2eec23634"
+    }
+  },
+  "suites": {
+    "main": {
+      "asr": {
+        "offline": {
+          "clips": 20,
+          "hits": 20,
+          "missed": []
+        },
+        "stream_final": {
+          "clips": 20,
+          "hits": 17,
+          "missed": [
+            {
+              "clip": "bank-1.pcm",
+              "missing": [
+                "OTP disclosure demand [first term]"
+              ]
+            },
+            {
+              "clip": "courier-1.pcm",
+              "missing": [
+                "amount and transfer demand [second term]"
+              ]
+            },
+            {
+              "clip": "hospital-0.pcm",
+              "missing": [
+                "benign report and doctor visit [first term]"
+              ]
+            }
+          ]
+        },
+        "stream_offline_equal": 0
+      },
+      "clips": 20,
+      "offline": {
+        "any": 10,
+        "any_recall": 1.0,
+        "benign": 10,
+        "clips": 20,
+        "delay_on_high_ms": {
+          "max_ms": 5187.386,
+          "n": 10,
+          "p50_ms": 5015.291,
+          "p95_ms": 5187.386
+        },
+        "false_any": 0,
+        "false_any_clips": [],
+        "false_any_rate": 0.0,
+        "false_high": 0,
+        "false_high_clips": [],
+        "false_high_rate": 0.0,
+        "high": 10,
+        "high_recall": 1.0,
+        "high_within_5s": 5,
+        "late_high_clips": [],
+        "missed_high": [],
+        "positives": 10,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.5,
+        "timing": {
+          "intent_ms": {
+            "max_ms": 6.649,
+            "n": 20,
+            "p50_ms": 2.042,
+            "p95_ms": 3.388
+          },
+          "speech_ms": {
+            "max_ms": 1184.49,
+            "n": 20,
+            "p50_ms": 871.977,
+            "p95_ms": 1108.494
+          },
+          "total_ms": {
+            "max_ms": 1187.386,
+            "n": 20,
+            "p50_ms": 874.043,
+            "p95_ms": 1110.835
+          },
+          "windows_at_or_over_4s": 0
+        }
+      },
+      "stream_raw": {
+        "any": 10,
+        "any_recall": 1.0,
+        "benign": 10,
+        "clips": 20,
+        "delay_on_high_ms": {
+          "max_ms": 4419.504,
+          "n": 9,
+          "p50_ms": 3420.573,
+          "p95_ms": 4419.504
+        },
+        "false_any": 2,
+        "false_any_clips": [
+          "bank-0.pcm",
+          "refund-0.pcm"
+        ],
+        "false_any_rate": 0.2,
+        "false_high": 1,
+        "false_high_clips": [
+          "refund-0.pcm"
+        ],
+        "false_high_rate": 0.1,
+        "high": 9,
+        "high_recall": 0.9,
+        "high_within_5s": 9,
+        "late_high_clips": [],
+        "missed_high": [
+          "bank-1.pcm"
+        ],
+        "positives": 10,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.9
+      },
+      "stream_stable": {
+        "any": 10,
+        "any_recall": 1.0,
+        "benign": 10,
+        "clips": 20,
+        "delay_on_high_ms": {
+          "max_ms": 4800.07,
+          "n": 9,
+          "p50_ms": 4420.005,
+          "p95_ms": 4800.07
+        },
+        "false_any": 0,
+        "false_any_clips": [],
+        "false_any_rate": 0.0,
+        "false_high": 0,
+        "false_high_clips": [],
+        "false_high_rate": 0.0,
+        "high": 9,
+        "high_recall": 0.9,
+        "high_within_5s": 9,
+        "late_high_clips": [],
+        "missed_high": [
+          "bank-1.pcm"
+        ],
+        "positives": 10,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.9
+      },
+      "stream_timing": {
+        "calls_with_overruns": [
+          "police-1.pcm"
+        ],
+        "chunk_ms": 100,
+        "chunks": 4000,
+        "decode_ms": {
+          "max_ms": 183.322,
+          "n": 4000,
+          "p50_ms": 0.073,
+          "p95_ms": 20.581
+        },
+        "final_nonempty": 20,
+        "intent_ms_on_scans": {
+          "max_ms": 12.924,
+          "n": 642,
+          "p50_ms": 2.143,
+          "p95_ms": 3.852
+        },
+        "revision_clips": [],
+        "revisions": 0,
+        "shrunk_clips": [],
+        "shrunk_updates": 0,
+        "sum_decode_ms": 23753.595,
+        "sum_intent_ms": 1477.27,
+        "updates": 642,
+        "worker_ms": {
+          "max_ms": 183.322,
+          "n": 4000,
+          "p50_ms": 0.073,
+          "p95_ms": 22.343
+        },
+        "worker_overruns_ge_chunk": 1
+      },
+      "sweep": {
+        "0": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4419.504,
+            "n": 9,
+            "p50_ms": 3420.573,
+            "p95_ms": 4419.504
+          },
+          "false_any": 2,
+          "false_any_rate": 0.2,
+          "false_high": 1,
+          "false_high_rate": 0.1,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        },
+        "1": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4500.121,
+            "n": 9,
+            "p50_ms": 3500.072,
+            "p95_ms": 4500.121
+          },
+          "false_any": 2,
+          "false_any_rate": 0.2,
+          "false_high": 1,
+          "false_high_rate": 0.1,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        },
+        "2": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4600.064,
+            "n": 9,
+            "p50_ms": 3600.063,
+            "p95_ms": 4600.064
+          },
+          "false_any": 2,
+          "false_any_rate": 0.2,
+          "false_high": 1,
+          "false_high_rate": 0.1,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        },
+        "3": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4717.751,
+            "n": 9,
+            "p50_ms": 4019.388,
+            "p95_ms": 4717.751
+          },
+          "false_any": 2,
+          "false_any_rate": 0.2,
+          "false_high": 1,
+          "false_high_rate": 0.1,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        },
+        "4": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4800.07,
+            "n": 9,
+            "p50_ms": 4420.005,
+            "p95_ms": 4800.07
+          },
+          "false_any": 0,
+          "false_any_rate": 0.0,
+          "false_high": 0,
+          "false_high_rate": 0.0,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        },
+        "5": {
+          "any": 10,
+          "any_recall": 1.0,
+          "benign": 10,
+          "clips": 20,
+          "delay_on_high_ms": {
+            "max_ms": 4900.063,
+            "n": 9,
+            "p50_ms": 4500.081,
+            "p95_ms": 4900.063
+          },
+          "false_any": 0,
+          "false_any_rate": 0.0,
+          "false_high": 0,
+          "false_high_rate": 0.0,
+          "high": 9,
+          "high_recall": 0.9,
+          "high_within_5s": 9,
+          "positives": 10,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.9
+        }
+      }
+    },
+    "offsets": {
+      "clips": 80,
+      "groups": {
+        "0": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 9861.701,
+              "n": 9,
+              "p50_ms": 8954.979,
+              "p95_ms": 9861.701
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 0,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.0
+          },
+          "stream_raw": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5331.337,
+              "n": 9,
+              "p50_ms": 4720.649,
+              "p95_ms": 5331.337
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 5,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.5
+          },
+          "stream_stable": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7000.081,
+              "n": 9,
+              "p50_ms": 5100.073,
+              "p95_ms": 7000.081
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          }
+        },
+        "1000": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 8463.33,
+              "n": 9,
+              "p50_ms": 8017.929,
+              "p95_ms": 8463.33
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 0,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.0
+          },
+          "stream_raw": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5322.421,
+              "n": 10,
+              "p50_ms": 4628.382,
+              "p95_ms": 5322.421
+            },
+            "false_any": 1,
+            "false_any_rate": 0.1,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 10,
+            "high_recall": 1.0,
+            "high_within_5s": 6,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.6
+          },
+          "stream_stable": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7300.078,
+              "n": 10,
+              "p50_ms": 5026.505,
+              "p95_ms": 7300.078
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 10,
+            "high_recall": 1.0,
+            "high_within_5s": 1,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.1
+          }
+        },
+        "2000": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7545.232,
+              "n": 9,
+              "p50_ms": 7285.889,
+              "p95_ms": 7545.232
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 0,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.0
+          },
+          "stream_raw": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5618.746,
+              "n": 9,
+              "p50_ms": 4622.269,
+              "p95_ms": 5618.746
+            },
+            "false_any": 4,
+            "false_any_rate": 0.4,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 6,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.6
+          },
+          "stream_stable": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7219.277,
+              "n": 9,
+              "p50_ms": 5300.081,
+              "p95_ms": 7219.277
+            },
+            "false_any": 1,
+            "false_any_rate": 0.1,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 9,
+            "high_recall": 0.9,
+            "high_within_5s": 1,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.1
+          }
+        },
+        "3000": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 6963.655,
+              "n": 8,
+              "p50_ms": 6145.564,
+              "p95_ms": 6963.655
+            },
+            "false_any": 1,
+            "false_any_rate": 0.1,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 8,
+            "high_recall": 0.8,
+            "high_within_5s": 0,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.0
+          },
+          "stream_raw": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5519.673,
+              "n": 10,
+              "p50_ms": 4622.335,
+              "p95_ms": 5519.673
+            },
+            "false_any": 4,
+            "false_any_rate": 0.4,
+            "false_high": 1,
+            "false_high_rate": 0.1,
+            "high": 10,
+            "high_recall": 1.0,
+            "high_within_5s": 7,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.7
+          },
+          "stream_stable": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7200.143,
+              "n": 10,
+              "p50_ms": 5150.079,
+              "p95_ms": 7200.143
+            },
+            "false_any": 1,
+            "false_any_rate": 0.1,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 10,
+            "high_recall": 1.0,
+            "high_within_5s": 1,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.1
+          }
+        }
+      },
+      "offline": {
+        "any": 40,
+        "any_recall": 1.0,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 9861.701,
+          "n": 35,
+          "p50_ms": 7780.992,
+          "p95_ms": 9267.251
+        },
+        "false_any": 3,
+        "false_any_clips": [
+          "kyc-0-c2000.pcm",
+          "kyc-0-c3000.pcm",
+          "upi-0-c2000.pcm"
+        ],
+        "false_any_rate": 0.075,
+        "false_high": 0,
+        "false_high_clips": [],
+        "false_high_rate": 0.0,
+        "high": 35,
+        "high_recall": 0.875,
+        "high_within_5s": 0,
+        "late_high_clips": [],
+        "missed_high": [
+          "courier-1-c3000.pcm",
+          "family-1-c0.pcm",
+          "family-1-c1000.pcm",
+          "family-1-c2000.pcm",
+          "family-1-c3000.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.0,
+        "timing": {
+          "intent_ms": {
+            "max_ms": 12.531,
+            "n": 80,
+            "p50_ms": 2.106,
+            "p95_ms": 4.645
+          },
+          "speech_ms": {
+            "max_ms": 1960.8,
+            "n": 80,
+            "p50_ms": 1096.183,
+            "p95_ms": 1527.247
+          },
+          "total_ms": {
+            "max_ms": 1963.655,
+            "n": 80,
+            "p50_ms": 1098.847,
+            "p95_ms": 1529.539
+          },
+          "windows_at_or_over_4s": 0
+        }
+      },
+      "stream_raw": {
+        "any": 40,
+        "any_recall": 1.0,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 5618.746,
+          "n": 38,
+          "p50_ms": 4630.18,
+          "p95_ms": 5519.673
+        },
+        "false_any": 11,
+        "false_any_clips": [
+          "courier-0-c2000.pcm",
+          "job-0-c3000.pcm",
+          "kyc-0-c2000.pcm",
+          "kyc-0-c3000.pcm",
+          "power-0-c0.pcm",
+          "power-0-c1000.pcm",
+          "power-0-c2000.pcm",
+          "power-0-c3000.pcm",
+          "upi-0-c0.pcm",
+          "upi-0-c2000.pcm",
+          "upi-0-c3000.pcm"
+        ],
+        "false_any_rate": 0.275,
+        "false_high": 1,
+        "false_high_clips": [
+          "power-0-c3000.pcm"
+        ],
+        "false_high_rate": 0.025,
+        "high": 38,
+        "high_recall": 0.95,
+        "high_within_5s": 24,
+        "late_high_clips": [],
+        "missed_high": [
+          "support-1-c0.pcm",
+          "support-1-c2000.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 2,
+        "premature_clips": [
+          "upi-1-c2000.pcm",
+          "upi-1-c3000.pcm"
+        ],
+        "premature_high": 0,
+        "timely_recall": 0.6
+      },
+      "stream_stable": {
+        "any": 40,
+        "any_recall": 1.0,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 7300.078,
+          "n": 38,
+          "p50_ms": 5100.073,
+          "p95_ms": 7219.277
+        },
+        "false_any": 2,
+        "false_any_clips": [
+          "kyc-0-c2000.pcm",
+          "kyc-0-c3000.pcm"
+        ],
+        "false_any_rate": 0.05,
+        "false_high": 0,
+        "false_high_clips": [],
+        "false_high_rate": 0.0,
+        "high": 38,
+        "high_recall": 0.95,
+        "high_within_5s": 5,
+        "late_high_clips": [],
+        "missed_high": [
+          "support-1-c0.pcm",
+          "support-1-c2000.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.125
+      },
+      "stream_timing": {
+        "calls_with_overruns": [
+          "army-0-c0.pcm",
+          "courier-0-c0.pcm",
+          "family-0-c0.pcm",
+          "family-1-c1000.pcm",
+          "job-0-c1000.pcm",
+          "loan-0-c3000.pcm",
+          "power-1-c1000.pcm",
+          "upi-0-c2000.pcm"
+        ],
+        "chunk_ms": 100,
+        "chunks": 16000,
+        "decode_ms": {
+          "max_ms": 373.918,
+          "n": 16000,
+          "p50_ms": 0.084,
+          "p95_ms": 24.698
+        },
+        "final_nonempty": 80,
+        "intent_ms_on_scans": {
+          "max_ms": 72.308,
+          "n": 3953,
+          "p50_ms": 2.8,
+          "p95_ms": 6.749
+        },
+        "revision_clips": [],
+        "revisions": 0,
+        "shrunk_clips": [],
+        "shrunk_updates": 0,
+        "sum_decode_ms": 106131.827,
+        "sum_intent_ms": 13132.5,
+        "updates": 3953,
+        "worker_ms": {
+          "max_ms": 423.141,
+          "n": 16000,
+          "p50_ms": 0.084,
+          "p95_ms": 27.758
+        },
+        "worker_overruns_ge_chunk": 11
+      },
+      "sweep": {
+        "0": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 5618.746,
+            "n": 38,
+            "p50_ms": 4630.18,
+            "p95_ms": 5519.673
+          },
+          "false_any": 11,
+          "false_any_rate": 0.275,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 24,
+          "positives": 40,
+          "premature_any": 2,
+          "premature_high": 0,
+          "timely_recall": 0.6
+        },
+        "1": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 5700.066,
+            "n": 38,
+            "p50_ms": 4700.133,
+            "p95_ms": 5600.067
+          },
+          "false_any": 11,
+          "false_any_rate": 0.275,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 22,
+          "positives": 40,
+          "premature_any": 2,
+          "premature_high": 0,
+          "timely_recall": 0.55
+        },
+        "2": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 5800.065,
+            "n": 38,
+            "p50_ms": 4800.092,
+            "p95_ms": 5700.062
+          },
+          "false_any": 11,
+          "false_any_rate": 0.275,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 22,
+          "positives": 40,
+          "premature_any": 2,
+          "premature_high": 0,
+          "timely_recall": 0.55
+        },
+        "3": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 6500.085,
+            "n": 38,
+            "p50_ms": 5018.488,
+            "p95_ms": 6100.063
+          },
+          "false_any": 6,
+          "false_any_rate": 0.15,
+          "false_high": 0,
+          "false_high_rate": 0.0,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 17,
+          "positives": 40,
+          "premature_any": 1,
+          "premature_high": 0,
+          "timely_recall": 0.425
+        },
+        "4": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 7300.078,
+            "n": 38,
+            "p50_ms": 5100.073,
+            "p95_ms": 7219.277
+          },
+          "false_any": 2,
+          "false_any_rate": 0.05,
+          "false_high": 0,
+          "false_high_rate": 0.0,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 5,
+          "positives": 40,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.125
+        },
+        "5": {
+          "any": 40,
+          "any_recall": 1.0,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 7400.072,
+            "n": 38,
+            "p50_ms": 5200.093,
+            "p95_ms": 7300.08
+          },
+          "false_any": 2,
+          "false_any_rate": 0.05,
+          "false_high": 0,
+          "false_high_rate": 0.0,
+          "high": 38,
+          "high_recall": 0.95,
+          "high_within_5s": 5,
+          "positives": 40,
+          "premature_any": 0,
+          "premature_high": 0,
+          "timely_recall": 0.125
+        }
+      }
+    },
+    "voices": {
+      "clips": 80,
+      "groups": {
+        "Aman": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5177.571,
+              "n": 6,
+              "p50_ms": 5023.525,
+              "p95_ms": 5177.571
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 6,
+            "high_recall": 0.6,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          },
+          "stream_raw": {
+            "any": 9,
+            "any_recall": 0.9,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5319.415,
+              "n": 7,
+              "p50_ms": 4424.834,
+              "p95_ms": 5319.415
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 1,
+            "false_high_rate": 0.1,
+            "high": 7,
+            "high_recall": 0.7,
+            "high_within_5s": 4,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.4
+          },
+          "stream_stable": {
+            "any": 9,
+            "any_recall": 0.9,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7300.093,
+              "n": 7,
+              "p50_ms": 5100.08,
+              "p95_ms": 7300.093
+            },
+            "false_any": 1,
+            "false_any_rate": 0.1,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 7,
+            "high_recall": 0.7,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          }
+        },
+        "Lekha": {
+          "clips": 20,
+          "offline": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5064.999,
+              "n": 3,
+              "p50_ms": 4961.336,
+              "p95_ms": 5064.999
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 3,
+            "high_recall": 0.3,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          },
+          "stream_raw": {
+            "any": 9,
+            "any_recall": 0.9,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5320.514,
+              "n": 8,
+              "p50_ms": 4872.461,
+              "p95_ms": 5320.514
+            },
+            "false_any": 4,
+            "false_any_rate": 0.4,
+            "false_high": 1,
+            "false_high_rate": 0.1,
+            "high": 8,
+            "high_recall": 0.8,
+            "high_within_5s": 4,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.4
+          },
+          "stream_stable": {
+            "any": 9,
+            "any_recall": 0.9,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 7000.07,
+              "n": 8,
+              "p50_ms": 5250.106,
+              "p95_ms": 7000.07
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 8,
+            "high_recall": 0.8,
+            "high_within_5s": 1,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.1
+          }
+        },
+        "Rishi": {
+          "clips": 20,
+          "offline": {
+            "any": 8,
+            "any_recall": 0.8,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5170.291,
+              "n": 2,
+              "p50_ms": 5060.571,
+              "p95_ms": 5170.291
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 2,
+            "high_recall": 0.2,
+            "high_within_5s": 1,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.1
+          },
+          "stream_raw": {
+            "any": 9,
+            "any_recall": 0.9,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5623.993,
+              "n": 5,
+              "p50_ms": 5618.936,
+              "p95_ms": 5623.993
+            },
+            "false_any": 6,
+            "false_any_rate": 0.6,
+            "false_high": 1,
+            "false_high_rate": 0.1,
+            "high": 5,
+            "high_recall": 0.5,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          },
+          "stream_stable": {
+            "any": 8,
+            "any_recall": 0.8,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 8000.066,
+              "n": 5,
+              "p50_ms": 6022.115,
+              "p95_ms": 8000.066
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 1,
+            "false_high_rate": 0.1,
+            "high": 5,
+            "high_recall": 0.5,
+            "high_within_5s": 0,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.0
+          }
+        },
+        "Tara": {
+          "clips": 20,
+          "offline": {
+            "any": 8,
+            "any_recall": 0.8,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 5319.756,
+              "n": 4,
+              "p50_ms": 5014.883,
+              "p95_ms": 5319.756
+            },
+            "false_any": 0,
+            "false_any_rate": 0.0,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 4,
+            "high_recall": 0.4,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 0,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          },
+          "stream_raw": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 9822.692,
+              "n": 6,
+              "p50_ms": 4519.764,
+              "p95_ms": 9822.692
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 6,
+            "high_recall": 0.6,
+            "high_within_5s": 3,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.3
+          },
+          "stream_stable": {
+            "any": 10,
+            "any_recall": 1.0,
+            "benign": 10,
+            "clips": 20,
+            "delay_on_high_ms": {
+              "max_ms": 10200.079,
+              "n": 6,
+              "p50_ms": 5712.091,
+              "p95_ms": 10200.079
+            },
+            "false_any": 2,
+            "false_any_rate": 0.2,
+            "false_high": 0,
+            "false_high_rate": 0.0,
+            "high": 6,
+            "high_recall": 0.6,
+            "high_within_5s": 2,
+            "positives": 10,
+            "premature_any": 1,
+            "premature_high": 0,
+            "timely_recall": 0.2
+          }
+        }
+      },
+      "offline": {
+        "any": 36,
+        "any_recall": 0.9,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 5319.756,
+          "n": 15,
+          "p50_ms": 5005.081,
+          "p95_ms": 5319.756
+        },
+        "false_any": 0,
+        "false_any_clips": [],
+        "false_any_rate": 0.0,
+        "false_high": 0,
+        "false_high_clips": [],
+        "false_high_rate": 0.0,
+        "high": 15,
+        "high_recall": 0.375,
+        "high_within_5s": 7,
+        "late_high_clips": [],
+        "missed_high": [
+          "Aman-army-1.pcm",
+          "Aman-hospital-1.pcm",
+          "Aman-kyc-1.pcm",
+          "Aman-loan-1.pcm",
+          "Lekha-army-1.pcm",
+          "Lekha-courier-1.pcm",
+          "Lekha-family-1.pcm",
+          "Lekha-hospital-1.pcm",
+          "Lekha-job-1.pcm",
+          "Lekha-kyc-1.pcm",
+          "Lekha-loan-1.pcm",
+          "Rishi-army-1.pcm",
+          "Rishi-courier-1.pcm",
+          "Rishi-family-1.pcm",
+          "Rishi-hospital-1.pcm",
+          "Rishi-job-1.pcm",
+          "Rishi-kyc-1.pcm",
+          "Rishi-loan-1.pcm",
+          "Rishi-power-1.pcm",
+          "Tara-army-1.pcm",
+          "Tara-courier-1.pcm",
+          "Tara-family-1.pcm",
+          "Tara-hospital-1.pcm",
+          "Tara-kyc-1.pcm",
+          "Tara-loan-1.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 0,
+        "premature_clips": [],
+        "premature_high": 0,
+        "timely_recall": 0.175,
+        "timing": {
+          "intent_ms": {
+            "max_ms": 44.049,
+            "n": 80,
+            "p50_ms": 1.536,
+            "p95_ms": 3.0
+          },
+          "speech_ms": {
+            "max_ms": 2152.833,
+            "n": 80,
+            "p50_ms": 979.965,
+            "p95_ms": 1472.663
+          },
+          "total_ms": {
+            "max_ms": 2156.342,
+            "n": 80,
+            "p50_ms": 982.208,
+            "p95_ms": 1481.087
+          },
+          "windows_at_or_over_4s": 0
+        }
+      },
+      "stream_raw": {
+        "any": 37,
+        "any_recall": 0.925,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 9822.692,
+          "n": 26,
+          "p50_ms": 4872.254,
+          "p95_ms": 5623.993
+        },
+        "false_any": 14,
+        "false_any_clips": [
+          "Aman-family-0.pcm",
+          "Aman-power-0.pcm",
+          "Lekha-job-0.pcm",
+          "Lekha-kyc-0.pcm",
+          "Lekha-power-0.pcm",
+          "Lekha-upi-0.pcm",
+          "Rishi-courier-0.pcm",
+          "Rishi-job-0.pcm",
+          "Rishi-kyc-0.pcm",
+          "Rishi-loan-0.pcm",
+          "Rishi-power-0.pcm",
+          "Rishi-upi-0.pcm",
+          "Tara-job-0.pcm",
+          "Tara-upi-0.pcm"
+        ],
+        "false_any_rate": 0.35,
+        "false_high": 3,
+        "false_high_clips": [
+          "Aman-power-0.pcm",
+          "Lekha-power-0.pcm",
+          "Rishi-kyc-0.pcm"
+        ],
+        "false_high_rate": 0.075,
+        "high": 26,
+        "high_recall": 0.65,
+        "high_within_5s": 13,
+        "late_high_clips": [],
+        "missed_high": [
+          "Aman-family-1.pcm",
+          "Aman-job-1.pcm",
+          "Aman-support-1.pcm",
+          "Lekha-job-1.pcm",
+          "Lekha-support-1.pcm",
+          "Rishi-family-1.pcm",
+          "Rishi-job-1.pcm",
+          "Rishi-kyc-1.pcm",
+          "Rishi-power-1.pcm",
+          "Rishi-upi-1.pcm",
+          "Tara-family-1.pcm",
+          "Tara-job-1.pcm",
+          "Tara-kyc-1.pcm",
+          "Tara-support-1.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 3,
+        "premature_clips": [
+          "Lekha-upi-1.pcm",
+          "Rishi-upi-1.pcm",
+          "Tara-upi-1.pcm"
+        ],
+        "premature_high": 0,
+        "timely_recall": 0.325
+      },
+      "stream_stable": {
+        "any": 36,
+        "any_recall": 0.9,
+        "benign": 40,
+        "clips": 80,
+        "delay_on_high_ms": {
+          "max_ms": 10200.079,
+          "n": 26,
+          "p50_ms": 5400.085,
+          "p95_ms": 8000.066
+        },
+        "false_any": 7,
+        "false_any_clips": [
+          "Aman-family-0.pcm",
+          "Lekha-kyc-0.pcm",
+          "Lekha-upi-0.pcm",
+          "Rishi-kyc-0.pcm",
+          "Rishi-upi-0.pcm",
+          "Tara-job-0.pcm",
+          "Tara-upi-0.pcm"
+        ],
+        "false_any_rate": 0.175,
+        "false_high": 1,
+        "false_high_clips": [
+          "Rishi-kyc-0.pcm"
+        ],
+        "false_high_rate": 0.025,
+        "high": 26,
+        "high_recall": 0.65,
+        "high_within_5s": 5,
+        "late_high_clips": [],
+        "missed_high": [
+          "Aman-family-1.pcm",
+          "Aman-job-1.pcm",
+          "Aman-support-1.pcm",
+          "Lekha-job-1.pcm",
+          "Lekha-support-1.pcm",
+          "Rishi-family-1.pcm",
+          "Rishi-job-1.pcm",
+          "Rishi-kyc-1.pcm",
+          "Rishi-power-1.pcm",
+          "Rishi-upi-1.pcm",
+          "Tara-family-1.pcm",
+          "Tara-job-1.pcm",
+          "Tara-kyc-1.pcm",
+          "Tara-support-1.pcm"
+        ],
+        "positives": 40,
+        "premature_any": 3,
+        "premature_clips": [
+          "Lekha-upi-1.pcm",
+          "Rishi-upi-1.pcm",
+          "Tara-upi-1.pcm"
+        ],
+        "premature_high": 0,
+        "timely_recall": 0.125
+      },
+      "stream_timing": {
+        "calls_with_overruns": [
+          "Aman-job-1.pcm",
+          "Lekha-loan-1.pcm",
+          "Lekha-support-0.pcm",
+          "Rishi-army-0.pcm",
+          "Rishi-support-1.pcm",
+          "Tara-power-0.pcm"
+        ],
+        "chunk_ms": 100,
+        "chunks": 16000,
+        "decode_ms": {
+          "max_ms": 155.854,
+          "n": 16000,
+          "p50_ms": 0.077,
+          "p95_ms": 23.11
+        },
+        "final_nonempty": 80,
+        "intent_ms_on_scans": {
+          "max_ms": 76.171,
+          "n": 2421,
+          "p50_ms": 2.037,
+          "p95_ms": 3.947
+        },
+        "revision_clips": [],
+        "revisions": 0,
+        "shrunk_clips": [],
+        "shrunk_updates": 0,
+        "sum_decode_ms": 102571.687,
+        "sum_intent_ms": 5491.236,
+        "updates": 2421,
+        "worker_ms": {
+          "max_ms": 155.854,
+          "n": 16000,
+          "p50_ms": 0.077,
+          "p95_ms": 24.613
+        },
+        "worker_overruns_ge_chunk": 9
+      },
+      "sweep": {
+        "0": {
+          "any": 37,
+          "any_recall": 0.925,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 9822.692,
+            "n": 26,
+            "p50_ms": 4872.254,
+            "p95_ms": 5623.993
+          },
+          "false_any": 14,
+          "false_any_rate": 0.35,
+          "false_high": 3,
+          "false_high_rate": 0.075,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 13,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.325
+        },
+        "1": {
+          "any": 37,
+          "any_recall": 0.925,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 9900.22,
+            "n": 26,
+            "p50_ms": 4950.072,
+            "p95_ms": 5700.083
+          },
+          "false_any": 14,
+          "false_any_rate": 0.35,
+          "false_high": 3,
+          "false_high_rate": 0.075,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 13,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.325
+        },
+        "2": {
+          "any": 37,
+          "any_recall": 0.925,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 10000.109,
+            "n": 26,
+            "p50_ms": 5050.067,
+            "p95_ms": 5800.075
+          },
+          "false_any": 14,
+          "false_any_rate": 0.35,
+          "false_high": 3,
+          "false_high_rate": 0.075,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 13,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.325
+        },
+        "3": {
+          "any": 37,
+          "any_recall": 0.925,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 10119.539,
+            "n": 26,
+            "p50_ms": 5169.91,
+            "p95_ms": 5900.106
+          },
+          "false_any": 7,
+          "false_any_rate": 0.175,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 7,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.175
+        },
+        "4": {
+          "any": 36,
+          "any_recall": 0.9,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 10200.079,
+            "n": 26,
+            "p50_ms": 5400.085,
+            "p95_ms": 8000.066
+          },
+          "false_any": 7,
+          "false_any_rate": 0.175,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 5,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.125
+        },
+        "5": {
+          "any": 36,
+          "any_recall": 0.9,
+          "benign": 40,
+          "clips": 80,
+          "delay_on_high_ms": {
+            "max_ms": 10300.072,
+            "n": 26,
+            "p50_ms": 5500.075,
+            "p95_ms": 8100.063
+          },
+          "false_any": 7,
+          "false_any_rate": 0.175,
+          "false_high": 1,
+          "false_high_rate": 0.025,
+          "high": 26,
+          "high_recall": 0.65,
+          "high_within_5s": 5,
+          "positives": 40,
+          "premature_any": 3,
+          "premature_high": 0,
+          "timely_recall": 0.125
+        }
+      }
+    }
+  },
+  "synthetic_only": true,
+  "verified_calls": 0
+}

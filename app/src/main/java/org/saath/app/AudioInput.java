@@ -14,31 +14,58 @@ import java.util.function.BooleanSupplier;
 final class AudioInput {
     private AudioInput() {}
     static final int RATE=Detector.RATE, LIMIT=Detector.MAX_SAMPLES;
+    static final class Quality {
+        final float rms, peak;
+        final int activeFrames, totalFrames;
+        Quality(float r, float p, int active, int total) {
+            rms=r; peak=p; activeFrames=active; totalFrames=total;
+        }
+        boolean clipped() { return peak>=0.98f; }
+        boolean quiet() { return activeFrames<35 || rms<0.006f; }
+    }
     static final class Clip {
         final float[] samples;
         final boolean truncated;
-        Clip(float[] data, boolean cut) { samples=data; truncated=cut; }
+        final Quality quality;
+        Clip(float[] data, boolean cut) {
+            samples=data; truncated=cut; quality=measure(data);
+        }
     }
-    static Clip microphone(BooleanSupplier stop) throws IOException {
+    static Quality measure(float[] pcm) {
+        double sq=0; float peak=0; int active=0, total=pcm.length/320;
+        for(int i=0;i+320<=pcm.length;i+=320) {
+            double frame=0;
+            for(int j=i;j<i+320;j++) {
+                float v=pcm[j];
+                float abs=Math.abs(v);
+                if(abs>peak) peak=abs;
+                frame+=v*v;
+            }
+            sq+=frame;
+            if(frame/320>0.00001) active++;
+        }
+        float rms=pcm.length==0?0:(float)Math.sqrt(sq/pcm.length);
+        return new Quality(rms,peak,active,total);
+    }
+    static void microphone(android.content.Context context, BooleanSupplier stop, org.saath.detector.CallSession session, Runnable gap) throws IOException {
+        if(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+            throw new IOException("Microphone permission unavailable");
         int min=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
         if (min<0) throw new IOException();
         AudioRecord mic=new AudioRecord(MediaRecorder.AudioSource.MIC,RATE,AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,Math.max(8192,min));
         short[] part=new short[800];
-        float[] all=new float[LIMIT];
-        int length=0;
         try {
             mic.startRecording();
             if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING) throw new IOException();
-            while(!stop.getAsBoolean() && length<LIMIT) {
-                int n=mic.read(part,0,Math.min(part.length,LIMIT-length));
+            while(!stop.getAsBoolean()) {
+                int n=mic.read(part,0,part.length);
                 if(n<=0) throw new IOException();
-                for(int i=0;i<n;i++) all[length++]=part[i]/32768f;
+                if(!session.offer(part,n)) gap.run();
             }
-            return new Clip(Arrays.copyOf(all,length),length==LIMIT);
         } finally {
             mic.release();
-            Arrays.fill(all,0); Arrays.fill(part,(short)0);
+            Arrays.fill(part,(short)0);
         }
     }
     // Never pass an intent-supplied path or URL to a decoder.

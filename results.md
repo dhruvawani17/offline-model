@@ -1,6 +1,6 @@
 # Saath results
 
-Updated 17 December 2026 · [Work plan](plan.md)
+Updated 19 December 2026 · [Work plan](plan.md)
 
 **Verified Indian phone calls so far — 0 scam, 0 legitimate.** Real-call accuracy, recall and false-alert rates remain unknown. No comparison with Google on equivalent devices has been run.
 
@@ -152,6 +152,64 @@ The faster path saved time in all 20 pairs. Median paired saving was 321 ms, or 
 
 **Decision** — Separate origin, request confirmation and conversation risk in the [plan](plan.md#contact-impersonation-and-family-verification) and [benchmark](BENCHMARK.md#contact-impersonation-track). This was a source review. No verification feature was implemented or tested, and no competitor comparison was run.
 
+## Pasted model proposal review · 17 December 2026
+
+The supplied proposal is directionally helpful. It correctly keeps the existing 579 KB classifier, recommends a specialist cascade, prioritises Indian-language semantics, warns that full IndicLID is large, separates voice authenticity from fraud intent, and treats speaker verification as a similarity signal. It also correctly identifies the previous AASIST human false-alert result as a reason to keep voice alerts experimental.
+
+### What can be used now
+
+| Proposal item | Decision | Reason |
+|---|---|---|
+| Keep the current compact model as a first pass | Adopt | It is fast, deterministic and already covered by the regression suite. |
+| Distilled IndicBERT semantic student | Investigate | [AI4Bharat's repository states MIT licensing](https://github.com/AI4Bharat/IndicBERT). It could improve unseen Hinglish and native-script semantics, but no distilled mobile model or Saath accuracy has been measured. |
+| Distilled IndicLID router | Investigate | [IndicLID documents 22 languages, Romanized support and 47 classes](https://github.com/AI4Bharat/IndicLID). The full published models are not a reason to claim a 2–8 MB student until we train and measure one. |
+| Silero VAD | Candidate | A small MIT-licensed VAD could reduce silence work. It must be tested against short, quiet and noisy scam speech before integration. |
+| Sherpa-ONNX VAD, streaming and speaker APIs | Benchmark | Saath already uses Sherpa-ONNX for offline recognition. Feature overlap does not prove lower latency or better accuracy. |
+| Speaker verification | Separate family track | Useful for “does this match the enrolled profile?” It cannot prove a caller's identity or replace conversation analysis. |
+| C2PA | Later media track | Provenance is useful when present. Missing credentials are inconclusive. |
+| Tiny voice/video models | Defer | Stage 23 showed unacceptable human false alerts and limited generalisation. |
+| Gemini Nano or ML Kit Decisions API | Optional Android arm | [The official Decisions API documentation](https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api?hl=en) describes an alpha, device-managed, foreground-oriented API with availability and runtime failure modes. It can be evaluated for bounded semantic checks. It cannot be the universal or continuous detector. |
+
+### What is not established
+
+The proposal's model-size targets, the claim that a distilled IndicBERT will improve accuracy, the 50 ms browser figure as a call benchmark, and Gemini Nano's availability across Indian mid-range Android phones are not Saath measurements. The proposal's mention of a cloud fallback conflicts with Saath's core offline requirement and is excluded from the product path.
+
+No new model was downloaded, trained or shipped from this review. No private recordings were used. The next useful implementation is an isolated VAD benchmark, followed by a licensed semantic-distillation experiment if it beats the current held-out baseline without increasing false interruptions.
+
+## Older-phone Voice Shield proposal review · 17 December 2026
+
+The proposal correctly separates model feasibility from call-audio access. A small anti-spoof model, VAD and speaker embedding can run on budget hardware in principle, but their proposed sizes are targets. Android's official rules say that during an active voice call the call receives audio, while call capture is available to an accessibility service or a privileged pre-installed app. [Android audio-input documentation](https://developer.android.com/media/platform/sharing-audio-input). Therefore a normal Saath APK cannot promise Pixel-style live cellular analysis on every older phone.
+
+### What is possible
+
+| Mode | Older-phone feasibility | Product claim allowed |
+|---|---|---|
+| Shared voice note or audio file | High | Offline local voice and scam screening after the user shares media |
+| Saath-controlled VoIP call | High | Continuous on-device screening with the host's authorised PCM |
+| Explicit speakerphone mode | Conditional | User-assisted microphone analysis with echo and room-noise limitations |
+| Ordinary cellular call in a normal APK | Low | Offer independent verification guidance, without claiming remote-audio detection |
+| OEM, carrier or privileged dialer integration | Potentially high | Continuous detection after platform and partner access is verified |
+
+The first two modes can be made useful now. Speakerphone mode needs a consent screen, visible recording indicator, echo/noise quality status and an explicit “remote audio may be incomplete” result. It should be evaluated separately from direct PCM. The SDK already accepts host-supplied PCM, so an authorized VoIP integration is the most direct implementation path.
+
+### Safety decision
+
+Keep voice authenticity separate from fraud intent. A speaker mismatch can support “possible family impersonation” when combined with an urgent payment request. A voice match cannot prove identity, and synthetic-voice evidence cannot prove criminal intent. No voice model was trained or enabled from this review. No private or real call recordings were used.
+
+### Next experiment
+
+Build a local Voice Shield Lite benchmark with three input cohorts: shared media, direct host PCM and speakerphone recordings. Use a VAD gate and existing scam detector first. Add a candidate tiny voice student only after the data registry records rights for genuine human, replayed, cloned and telephone-compressed audio. Measure human false alarms, speaker holdout, generator holdout, codec degradation, CPU, RAM, battery and end-to-end warning delay. Keep the feature experimental until it passes the existing false-warning bar.
+
+## Android Studio test availability · 17 December 2026
+
+The cached Gradle build remains available and has produced the debug APK, instrumentation APK and release AAR. This workspace currently has no visible `adb`, emulator, Android Studio application or attached Android device. Host Java tests and archived report checks pass, but they do not verify Android UI, device memory, battery, thermal behaviour, microphone routing or speakerphone Voice Shield. The device test is therefore blocked on a named emulator or phone.
+
+## Android Studio SDK alignment · 17 December 2026
+
+Android Studio reported that the project SDK differed from its installed SDK. The project had referenced the missing workspace path `.local-build/sdk`; `local.properties` was corrected to `/Users/dhruvawani17/Library/Android/sdk`, which exists and contains the Android SDK platforms. This is a local configuration change only. Gradle sync/build still needs to be run from Android Studio, followed by an emulator or physical-device test. No private recordings or transcripts were added.
+
+An offline Gradle verification using Android Studio's bundled JDK reached the installed SDK but stopped because `platforms;android-35` is not installed there. Android Studio should install Android SDK Platform 35 and the matching build tools through SDK Manager before the next sync/build. The SDK XML version warning indicates the IDE and command-line tools are from different releases, but the actionable build blocker is the missing platform.
+
 ## Stage 27 · 17 December 2026
 
 **Objective** — Can a stateful streaming speech recognizer preserve requests, amounts and negation and warn within five seconds across cue offsets and voices better than the Stage 26 lean path? [Protocol and reproduction](BENCHMARK.md#reproduce-the-stage-27-streaming-comparison)
@@ -237,3 +295,109 @@ State differed from single on only three prefixes: `split1-risky` turn 2, `split
 **Verification** — 62 scripts and 172 prefixes scored; prefix isolation verified; 1,548 timing rows (3 rounds × 3 arms × 172 prefixes); archived scores verified with `ml/eval28.py --archived`. Java checks passed: `EngineTest` 47 policy cases plus stream/invalid/flush/closure checks, `SignalsTest` 22 cases, `IntentTest` 745 Java/Python comparisons, `CharacterTest` 190 policy cases, and `Audit22` matched all 190 archived Stage 22 Lab decisions row-for-row. Python scorer tests passed: `test_eval28` 3, `test_stream25` 2, `test_paired` 5 and `test_eval27` 3. Archived Stage 24/25/26/27 reports re-verified. Offline Gradle built the debug APK, instrumentation APK and release AAR. No real calls, audio harness, Android device or Google comparison was run.
 
 [Summary and hashes](reports/v28/summary.json) · [Raw decisions and cues](reports/v28/results.tsv) · [Host timings](reports/v28/timings.tsv) · [Fixture](ml/state28.tsv) · [Harness](tests/State28.java) · [Scorer](ml/eval28.py) · [Scorer tests](tests/test_eval28.py)
+
+## Stage 28 code review
+
+17 December 2026 · Reviewed commits `5e7aa17` and `34aac18` on the development Mac. No detector or model changes.
+
+- Recompiled the [text harness](tests/State28.java) in isolation. All 172 prefix records matched the [frozen table](reports/v28/results.tsv) byte for byte. Stage 27 and 28 archive checks, 13 Python tests, 47 policy checks, 22 signal cases, 745 intent parity checks and 190 character-policy comparisons passed. The signal harness replayed zero ASR outputs. No new call audio, Android hardware or Google measurement was involved.
+- **Active regression.** On [16 targeted synthetic variants](reports/review28/negation.tsv), four inputs combining negated advice with a separate affirmative request changed from WARNING under the Stage 22 policy to INCONCLUSIVE under the current one, in both base and experimental modes. Inserting a comma restored the warning. The [negation branch](detector/src/main/java/org/saath/detector/Pressure.java#L216) skips the entire clause before examining the remaining action. These are diagnostic examples, not an accuracy estimate.
+- **Counting distinction.** The state arm warned at the cue on 31/31 risky scripts. On `split6-risky` it had already warned on the shared opening. Counting only scripts whose first high warning occurred at the cue gives 30/31 for state, 28/31 for history and 27/31 for single. State alerted on 17/31 benign scripts, including 15 on the opening turn. These are text turns with no time or harm deadline.
+- **State and timing checks.** In a synthetic expiry probe the stored money reference stopped affecting scoring after six intervening turns but was still present in memory after twelve neutral turns. Reset cleared its effect. The [timing validator](ml/eval28.py#L149) accepted a copy of the table where one record replaced another. The original table was left intact.
+
+## Live speakerphone experiment · 17 December 2026
+
+[MainActivity](app/src/main/java/org/saath/app/MainActivity.java) streams foreground microphone input to [CallSession](detector/src/main/java/org/saath/detector/CallSession.java) with eight-second windows and four-second steps. The strongest warning remains visible. SDK 35 is now available. Offline assembleDebug passed, installation succeeded and emulator-5554 reported a successful cold launch. This supersedes the earlier SDK blocker. No live microphone, real call, unseen accuracy or deepfake tests ran. Automatic call access and voice/video authenticity checks remain unavailable.
+
+## Default dialer feasibility · 17 December 2026
+
+Reviewed [dialer requirements](https://developer.android.com/develop/connectivity/telecom/dialer-app) and [voice downlink restrictions](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource). Default dialer callbacks expose call lifecycle. Cellular audio still requires privileged integration. Prioritize an authorized VoIP stream for live tests and OEM integration for SIM calls. No role change, device experiment or accuracy measurement.
+
+## Default phone prototype · 17 December 2026
+
+Android Studio ARM64 emulator-5554, API 37. ADB assigned and verified both Phone and Call Screening roles for org.saath.app. [PhoneService](app/src/main/java/org/saath/app/PhoneService.java) posted a high-importance incoming notification with the personal warning. Answer preserved the warning through Connected. End and outgoing dial to a different simulated number showed Connecting then Connected with identity unknown. Explicit emulator accept returned no match after auto-connect. A package-only launcher command failed, then launcher resolution and a launcher event succeeded.
+
+First lint run returned 13 errors. After API guards, resource, permission and manifest fixes, the bundled Java 25 runtime failed Gradle script compilation (major 69). Local JDK 17 offline assembleDebug and lintDebug passed with 0 errors and 11 warnings. Final APK SHA-256 `2f8efa26f6f0e4dc6ed1b8104df26e4147fce7fa798773a64aac0baf7ff4a212`. Verified all three native libraries for ARMv7 and ARM64 and no INTERNET permission. Reinstalled, verified both roles, simulated another flagged call with screen asleep, observed automatic call UI and warning, declined and confirmed empty GSM list and cleared notification.
+
+These were simulated call-control checks only. No real calls, unseen accuracy, audio capture or deepfake results. Android 8–9, role consent UI, carrier failure signals and [optional silencing](app/src/main/java/org/saath/app/ScreenService.java) remain unverified. Keep this [demo](DIALER_DEMO.md) on test devices.
+
+## Independent call audio feasibility · 17 December 2026
+
+Reviewed Android [downlink permissions](https://developer.android.com/reference/android/media/MediaRecorder.AudioSource#VOICE_DOWNLINK), [playback capture eligibility](https://developer.android.com/media/platform/av-capture) and the [local SDK](SDK.md). No supported general-purpose cellular downlink was identified for a third-party default phone app on stock Android 8+. Choose a separate local-network calling host for the first independent media experiment. Existing scam mode skips the experimental voice diagnostic. No new hardware, call or model test ran.
+
+## Saath Talk · 17 December 2026
+
+Separate [foreground LAN app](talk/README.md) built with JDK 17. Direct mutual TLS over TCP was chosen for a local prototype. The dialer retains its existing permissions. Fixed duplicate x86 native packaging, test asset dependencies and a lint constant. Initial TLS handshakes failed even after adding engine alias callbacks. Android Keystore reported incompatible digest. [Link](talk/src/main/java/org/saath/talk/Link.java) now permits Conscrypt to sign prehashed TLS transcripts with a dedicated EC key. Build and lint passed with 0 errors and 14 warnings including custom certificate trust. Security review remains open.
+
+Installed on API 37 ARM64 emulator-5554. Cold launch returned OK. [LinkTest](talk/src/androidTest/java/org/saath/talk/LinkTest.java) reported pair_match=true, media_gate=true, speech=true, level=WARNING and instrumentation code -1. This is one regression using existing generated English audio padded to eight seconds, delivered over encrypted loopback in a burst. It bypasses actual microphones and playback. No real or unseen calls, accuracy, timing, physical LAN, older hardware or clone detection claim follows. The UI requires independent comparison of both key fingerprints before joining.
+
+## Saath System · 17 December 2026
+
+Built separate ARM32/64 debug, test and unsigned release APKs plus [AOSP integration files](aosp/README.md). System debug lint reported 0 errors and 10 warnings. Ordinary dialer build and lint passed. Checked merged manifests for separation of capture permissions and absence of INTERNET. [SimMonitor](app/src/main/java/org/saath/app/SimMonitor.java) uses incoming downlink only after opt-in. No microphone fallback.
+
+[SystemTest](app/src/androidTest/java/org/saath/app/SystemTest.java) returned code -1 on API 37 ARM64 emulator-5554. All 64 eligibility combinations passed. One reused generated English fixture padded to eight seconds yielded WARNING and a synthetic signal (2 acoustic windows, median margin 9.214019 at threshold 3). Silence produced no voice score. Initialization took 2,916 ms, paced input 8,488 ms and processing after the last frame 12,087 ms. This misses the four-second step. The margin is a diagnostic score, not a probability. See [earlier human false positives](reports/v23/voice.json).
+
+The production emulator reported privileged=false. No AOSP tree or Linux build host was available here, and only 5.3 GB was free before building. The full image, Soong integration, radio downlink, physical call lifecycle, live warning latency and unseen clone accuracy remain unverified. No real call was recorded or tested.
+
+## System streaming optimization · 17 December 2026
+
+API 37 ARM64 emulator, one configured core and 2 GB RAM. [SystemTest](app/src/androidTest/java/org/saath/app/SystemTest.java) used generated regression audio. An initial synchronous English profile took 7,609 ms including 5,323 ms speech and 2,093 ms voice. The profiler failed to finish after reporting and was stopped. Fixed its completion path. A single speech thread with default padding took 3,727 ms. Reducing Whisper tail padding to 50 retained the four fixtures' levels but benign Hindi still took 5,301 ms. With one thread for both models the paced English run took 3,905 ms after input. The 32-second mixed stream skipped one of seven windows with a 4,322 ms peak.
+
+[CallSession](detector/src/main/java/org/saath/detector/CallSession.java) now runs the two complete acoustic frames as they arrive and allows one waiting speech window in [system mode](detector/src/main/java/org/saath/detector/Detector.java). No change to model weights, thresholds or the four-second step. Final English run took 1,362 ms initialization, 8,416 ms paced input and 1,145 ms after input versus the earlier 12,087 ms after input. WARNING and synthetic margin 9.214019 were retained. All 64 eligibility cases and silence abstention passed.
+
+[64-second replay](aosp/README.md#timing-regression) repeated four generated English and Hindi fixtures twice. All 15 windows completed with two acoustic frames each, zero skipped. Callback delays in ms were 1620, 1126, 2486, 1076, 990, 1932, 2733, 1892, 944, 736, 2650, 1414, 1129, 2035, 2587. Median 1,620 ms and nearest-rank p95/max 2,733 ms. This measures delay after window close. First warning requires eight seconds of audio plus processing. Debug and unsigned release builds passed, lint had 0 errors and 10 warnings, and host EngineTest passed 65 policy cases and lifecycle checks.
+
+Keep this configuration for system experiments. Separate runs varied. Artificial clip boundaries, synthetic voices and a short emulator run cannot establish accuracy, older-phone performance or live cellular coverage. The earlier [voice false positives](reports/v23/voice.json) remain unresolved.
+
+## Early warning trial · 17 December 2026
+
+[Android test](app/src/androidTest/java/org/saath/app/SystemTest.java) on the same API 37 ARM64 emulator. Sixteen existing [synthetic speech fixtures](ml/fixtures27.py) from Lekha (Hindi) and Aman (Roman Hinglish scripts), four topics each with risky and benign pairs. Isolated seconds 8–16, omitting the common introduction. Warm detector. No real calls, verified clones, unseen evaluation or Google head-to-head. [IndiF](https://github.com/nitinc24009/IndiF) describes TTS audio. [Vartalaap](https://huggingface.co/datasets/kapturecx/Vartalaap) is gated for noncommercial research. Neither was used.
+
+| Input | Risky WARNING | Risky REVIEW or higher | Benign WARNING | Benign REVIEW or higher |
+|---|---:|---:|---:|---:|
+| 3.5 seconds | 0/8 | 4/8 | 0/8 | 2/8 |
+| 4 seconds | 1/8 | 3/8 | 0/8 | 2/8 |
+| 8 seconds | 2/8 | 6/8 | 0/8 | 2/8 |
+
+The sole four-second WARNING was a different turn from both baseline warnings. The additive policy would cover 3/8 risky turns with a strong warning and leave 0/8 benign strong warnings on these reused clips. This paired calculation cannot establish non-inferiority. Four-second prefix plus synchronous inference was 4,947 ms on the Hindi hospital case. A subsequent [paced preview](aosp/README.md#early-speech-experiment) on three selected cases produced a 4,989 ms callback on that case, followed by REVIEW. Neither Hinglish UPI case warned early. The full path returned WARNING on risky UPI and REVIEW on benign UPI. Timing excludes startup, prior conversation and UI delivery. No claim of universal five-second warnings.
+
+The full voice model flagged 14/16 TTS clips. Neither prefix reaches the 64,600-sample voice minimum. No clone sensitivity or human false alarm rate measured. [CallSession](detector/src/main/java/org/saath/detector/CallSession.java) keeps the preview separate from history. Opt-in debug build installed on emulator. Keep disabled by default until sustained load, truncation errors, real audio and late-turn coverage are tested.
+
+## Incremental Hindi and Hinglish · 19 December 2026
+
+The [debug system build](aosp/README.md#incremental-hindi-and-hinglish) uses the existing Stage 27 Zipformer2 CTC model with a new [400 ms partial speech rule](detector/src/main/java/org/saath/detector/LiveHindi.java) and [bounded worker](app/src/main/java/org/saath/app/LiveLane.java). Require two decoded updates with the same high-risk category, action language and no detected negation. No retraining. APK grew from 215 to 283 MB. Debug lint passed with 10 warnings. The ordinary app and release path do not enable this experiment.
+
+**Isolated Android regression.** API 37 ARM64 emulator, existing Stage 27 generated audio, 16 full clips, 800 chunks. No real SIM calls or physical phones. Running inference without pacing, p95 step time was 231 ms and maximum 1,074 ms. First warning estimates include accumulated compute lag. Delays after the scripted 8 s turn boundary in ms were 5,255, 5,694, 5,239 and 4,870 for Hindi family, hospital, KYC and UPI. Hinglish hospital and UPI took 6,240 and 4,473. Hinglish family and KYC were missed. Overall 6/8 risky turns warned, 2/8 by five seconds, no premature warning and 0/8 benign strong warnings. These are synthetic regressions.
+
+**Paced combined replay.** [SystemTest](app/src/androidTest/java/org/saath/app/SystemTest.java) fed 20 ms frames with four seconds of inserted silence. At 12 s cue onset, Hinglish UPI warned after 4,491 ms versus 9,158 ms for the concurrent full path. Hindi KYC missed with two full windows skipped. Neither matched benign call generated an incremental warning. The full detector produced REVIEW on benign UPI and on the shared risky UPI opening. A process memory snapshot during combined testing showed 1,068,427 KB PSS versus 224,140 KB sampled in isolation. These snapshots are not peak measurements. The companion worker can also drop chunks under pressure and those gaps were not counted.
+
+**Archived text check.** [PartialReplay](tests/PartialReplay.java) sampled existing synthetic recognition outputs every 400 ms on the host. Voice suite 18/40 detected, 6/40 within five seconds. Offset suite 26/40 detected, 11/40 timely. No premature positives and 0/80 benign strong warnings. A single-update alternative improved timely counts to 8 and 15 on these reused partials, with unchanged totals. Do not infer real-world performance or Android latency from this resampling.
+
+**Later cue.** With 12 seconds of inserted silence, Hindi UPI warned at 24,878 ms (4,878 ms after turn onset) versus 25,169 ms for the concurrent full detector. Neither arm produced a strong warning on its benign pair. Both full paths produced an opening REVIEW. No full windows skipped in this pair. Across three selected paced pairs the incremental path warned within five seconds on 2/3 risky turns and issued zero warnings on three benign turns. This does not establish unchanged false-alarm rates or a recall gain. Keep opt-in only due to missed deadlines, memory use and lost coverage.
+
+## Hindi Lite · 19 December 2026
+
+[Reproduction](aosp/README.md#hindi-lite-memory-and-coverage-test) · [Single-worker audio path](detector/src/main/java/org/saath/detector/HindiLite.java) · [Acoustic tiling](ml/tile_voice.py) · [Android test](app/src/androidTest/java/org/saath/app/SystemTest.java)
+
+No physical device was connected. Android Studio API 37 ARM64 emulator, one configured core and 2 GB RAM. All calls below are synthetic regression fixtures. The live Hindi-only experiment keeps CTC and AASIST, drops concurrent Whisper/translation and the learned intent review stage, and does not change the default. A first KYC rule produced a strong warning on Rishi's benign advice. Requiring urgency for that disclosure pattern removed the observed error. Resampling saved partials at 400 ms with the revised single-update gate yielded 20/40 risky detections (10 timely) in the voice suite and 26/40 (16 timely) on offsets. No premature or benign strong warnings across 80 controls. Development data was used in tuning.
+
+The initial 16-block queue overflowed during startup (0/17 processed). With 64 slots, all scheduled work completed but sampled peak reached 704,517 KiB. Splitting the acoustic front end into 53 overlapping tiles reduced peak to 315,831 KiB. Maximum absolute logit difference on four host fixtures was 0.00000144. Neither run met the memory budget.
+
+**250 ms paced replay.** Reset and cache one CTC recognizer for 30 seconds. Four 24-second calls with a second turn at 12 seconds reached 284,483 KiB sampled process PSS (291.31 MB decimal) at 250 ms sampling. All 384 blocks, 20 overlapping acoustic windows and 40 acoustic frame checks completed. Initialization ranged from 143 to 6,152 ms. Hindi KYC warned 5,099 ms after turn onset and Hinglish UPI 4,036 ms. Both matched benign calls had no strong warnings. Earlier concurrent run missed Hindi KYC with two skipped full windows and warned on Hinglish UPI at 4,491 ms. Different runtime load and repeated fixtures limit comparison. No conclusions about unseen accuracy, real SIM routing, cloned voices, sustained memory peaks or older physical phones.
+
+**Isolated recognition.** The 16-clip Android regression estimated warning delays using the 250 ms audio clock plus compute lag. Hinglish family, hospital, KYC and UPI took 4,053, 5,537, 4,537 and 4,024 ms. Hindi took 4,772, 5,034, 4,773 and 4,522 ms respectively. All 8 risky turns warned, 6/8 within five seconds versus the earlier 6/8 detected and 2/8 timely. Benign strong warnings remained 0/8. No pre-cue warnings. Isolated block p95 42 ms and maximum 288 ms. Timing excludes voice processing, input routing, model load and UI. Debug lint passed with 10 warnings. APK SHA-256 `d243a73e1b56e469b99f2514e39a7c873219ac838d7338b83eafdf56f0703293`.
+
+**Second paced run.** Hindi UPI pair with 20 s onset, 280,289 KiB peak sampled PSS. Warning at 24,313 ms versus 24,878 ms previously. No strong warning on the benign call. Total across the two final paced runs was 640/640 blocks, 34/34 complete acoustic windows and 68 frame checks across 160 seconds of synthetic audio. Two of three risky cases met five seconds, three of three warned eventually and zero of three benign cases warned. Retain as a debug experiment only.
+
+## Fresh public human speech controls · 19 December 2026
+
+[Source review, attribution and reproduction](reports/v30/README.md) · [Selection](ml/controls30.py) · [Android runner](app/src/androidTest/java/org/saath/app/SystemTest.java)
+
+Verified the unchanged Hindi Lite app hash on API 37 ARM64 emulator-5554. The first installation attempt found the emulator still booting. The first benchmark stopped at the coverage guard on the initial Hindi clip. Extended the test harness startup allowance and reran all 48 locked samples without changing weights or thresholds. Instrumentation code -1. All 1,536 blocks and 48 complete windows processed. The 384 seconds of input were public read speech and lecture excerpts previously unused in known Saath tests. Speaker and upstream pretraining independence are unverified.
+
+| Source | Strong scam warnings | Synthetic-voice false flags / scorable | Abstained | Batch p50 / p95 per 8 s |
+|---|---:|---:|---:|---:|
+| Hindi FLEURS | 0/24 | 3/24 (12.5%) | 0 | 2.454 / 8.914 s |
+| MUCS-Hinglish | 0/24 | 6/23 (26.1%) | 1 | 1.932 / 2.715 s |
+
+Voice diagnostic false flags were 9/47 scorable human samples (19.1%) or 9/48 including abstentions (18.75%). Keep voice verdicts disabled. Zero strong scam warnings on controls does not establish the legitimate-call false-alarm rate. Batch processing includes initialization or reuse and drain. No genuine scam, verified legitimate call or verified clone was obtained for this run. Accuracy, recall, clone sensitivity and cue-to-warning latency on those classes remain unmeasured. Retire this set to regression.

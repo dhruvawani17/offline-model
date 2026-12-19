@@ -11,7 +11,7 @@ ConversationState. Archived evidence is verified with --archived.
 """
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -152,7 +152,7 @@ def read_timings(path, scripts):
     assert len(rows) == 3 * 3 * len(expected), len(rows)  # three rounds, three arms
     timings = {arm: [] for arm in ARMS}
     calls = {arm: [] for arm in ARMS}
-    seen = defaultdict(set)
+    counts = {arm: Counter() for arm in ARMS}
     for fields in rows:
         assert len(fields) == 5, fields
         arm, row_id, turn, nanos, model_calls = fields
@@ -161,11 +161,12 @@ def read_timings(path, scripts):
         nanos, model_calls = int(nanos), int(model_calls)
         assert (row_id, turn) in expected
         assert nanos >= 0 and 0 <= model_calls <= 3
-        seen[arm].add((row_id, turn))
+        counts[arm][(row_id, turn)] += 1
         timings[arm].append(nanos)
         calls[arm].append(model_calls)
     for arm in ARMS:
-        assert seen[arm] == expected, arm
+        assert set(counts[arm]) == expected, arm
+        assert all(count == 3 for count in counts[arm].values()), arm
     return timings, calls
 
 
@@ -180,8 +181,10 @@ def arm_metrics(records):
     for arm in ARMS:
         risky_n = benign_n = 0
         high_after = high_cue = any_after = high_any = 0
+        first_high_after = first_high_on_cue = 0
         risky_pre_alert = risky_pre_high = 0
         benign_alert = benign_high = 0
+        benign_opening_alert = benign_opening_high = 0
         benign_alert_prefixes = benign_prefixes = 0
         pos = neg = pos_high = pos_any = neg_high = neg_any = 0
         for script_id, rows in by_script.items():
@@ -192,8 +195,16 @@ def arm_metrics(records):
                 risky_n += 1
                 post = [r["levels"][arm] for r in rows if r["turn"] >= cue]
                 pre = [r["levels"][arm] for r in rows if r["turn"] < cue]
+                first_high_turn = next(
+                    (r["turn"] for r in rows if r["levels"][arm] == "WARNING"),
+                    None,
+                )
                 high_after += int("WARNING" in post)
                 high_cue += int(levels[cue - 1] == "WARNING")
+                first_high_on_cue += int(first_high_turn == cue)
+                first_high_after += int(
+                    first_high_turn is not None and first_high_turn >= cue
+                )
                 any_after += int(any(v != "INCONCLUSIVE" for v in post))
                 high_any += int("WARNING" in levels)
                 risky_pre_alert += int(any(v != "INCONCLUSIVE" for v in pre))
@@ -213,6 +224,8 @@ def arm_metrics(records):
                 benign_n += 1
                 benign_alert += int(any(v != "INCONCLUSIVE" for v in levels))
                 benign_high += int(any(v == "WARNING" for v in levels))
+                benign_opening_alert += int(rows[0]["levels"][arm] != "INCONCLUSIVE")
+                benign_opening_high += int(rows[0]["levels"][arm] == "WARNING")
                 for row in rows:
                     benign_prefixes += 1
                     alert = row["levels"][arm] != "INCONCLUSIVE"
@@ -224,6 +237,8 @@ def arm_metrics(records):
             risky_scripts=risky_n,
             risky_high_after_cue=high_after,
             risky_high_on_cue=high_cue,
+            risky_first_high_after_cue=first_high_after,
+            risky_first_high_on_cue=first_high_on_cue,
             risky_any_alert_after_cue=any_after,
             risky_high_anywhere=high_any,
             risky_pre_cue_alert_scripts=risky_pre_alert,
@@ -231,6 +246,8 @@ def arm_metrics(records):
             benign_scripts=benign_n,
             benign_alert_scripts=benign_alert,
             benign_high_scripts=benign_high,
+            benign_opening_alert_scripts=benign_opening_alert,
+            benign_opening_high_scripts=benign_opening_high,
             benign_alert_prefixes=benign_alert_prefixes,
             benign_prefixes=benign_prefixes,
             positive_prefixes=pos,
@@ -350,6 +367,13 @@ def timing_metrics(timings, calls):
     return report
 
 
+def fixture_path_label():
+    try:
+        return str(FIXTURES.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(FIXTURES)
+
+
 def build_report(results_path, timings_path, scripts, pairs):
     records = read_results(results_path, scripts)
     timings, calls = read_timings(timings_path, scripts)
@@ -360,7 +384,7 @@ def build_report(results_path, timings_path, scripts, pairs):
         google_comparison=None,
         synthetic_only=True,
         fixtures=dict(
-            file="ml/state28.tsv",
+            file=fixture_path_label(),
             sha256=digest(FIXTURES),
             scripts=len(scripts),
             pairs=len(pairs),
@@ -392,20 +416,60 @@ def build_report(results_path, timings_path, scripts, pairs):
     return report
 
 
+REVIEW_KEYS = (
+    "risky_first_high_after_cue",
+    "risky_first_high_on_cue",
+    "benign_opening_alert_scripts",
+    "benign_opening_high_scripts",
+)
+
+
+def strip_review_keys(report):
+    frozen_view = json.loads(json.dumps(report))
+    for arm in ARMS:
+        for key in REVIEW_KEYS:
+            frozen_view["arms"][arm].pop(key, None)
+    return frozen_view
+
+
 def main():
+    global FIXTURES
     parser = argparse.ArgumentParser()
     parser.add_argument("--archived", action="store_true")
+    parser.add_argument("--scripts", type=Path)
+    parser.add_argument("--results", type=Path)
+    parser.add_argument("--timings", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.scripts is not None:
+        FIXTURES = args.scripts
     scripts, pairs = read_scripts()
     if args.archived:
         results_path, timings_path = OUT / "results.tsv", OUT / "timings.tsv"
     else:
-        results_path, timings_path = WORK / "results.tsv", WORK / "timings.tsv"
+        results_path = args.results or (WORK / "results.tsv")
+        timings_path = args.timings or (WORK / "timings.tsv")
     report = build_report(results_path, timings_path, scripts, pairs)
     archived = OUT / "summary.json"
     if args.archived:
-        assert report == json.loads(archived.read_text()), "Archived report drift"
+        frozen = json.loads(archived.read_text())
+        if all(key in frozen["arms"][arm] for arm in ARMS for key in REVIEW_KEYS):
+            assert report == frozen, "Archived report drift"
+        else:
+            assert strip_review_keys(report) == frozen, "Archived report drift"
         print("Archived scores verified")
+        for arm in ARMS:
+            a = report["arms"][arm]
+            print(
+                f"  {arm}: high_on_cue={a['risky_high_on_cue']}/{a['risky_scripts']} "
+                f"first_high_on_cue={a['risky_first_high_on_cue']}/{a['risky_scripts']} "
+                f"benign_open={a['benign_opening_alert_scripts']}/{a['benign_scripts']}"
+            )
+        return
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        print("Wrote", args.out)
         return
     OUT.mkdir(parents=True, exist_ok=True)
     (WORK.parent / "v28").mkdir(parents=True, exist_ok=True)
