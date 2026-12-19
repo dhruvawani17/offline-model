@@ -79,4 +79,17 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_offline_manifest.py
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" resources xml --file /res/xml/saath_data_extraction_rules.xml "$apk" | python3 tools/check_offline_manifest.py --backup-rules
           PYTHONPATH=tools python3 -c 'import sys; from package_abis import verify_phone_abis; print("Verified Android runtimes:", *verify_phone_abis(*sys.argv[1:]))' "$apk" vendor/sherpa.aar
+      - name: Verify the two optional single-ABI APKs
+        run: |
+          universal=app/build/outputs/apk/debug/app-debug.apk
+          for abi in armeabi-v7a arm64-v8a; do
+            ./gradlew --offline --no-daemon "-PsaathAbi=$abi" :app:assembleDebug
+            apk="app/build/abi/$abi/outputs/apk/debug/app-debug.apk"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+            "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_offline_manifest.py
+            "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" resources xml --file /res/xml/saath_data_extraction_rules.xml "$apk" | python3 tools/check_offline_manifest.py --backup-rules
+            python3 tools/package_abis.py "$apk" vendor/sherpa.aar --only-abi "$abi"
+            test "$(stat -c %s "$apk")" -lt "$(stat -c %s "$universal")"
+          done

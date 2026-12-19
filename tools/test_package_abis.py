@@ -70,6 +70,32 @@ class PackageAbiTests(unittest.TestCase):
             capture_output=True, check=False,
         )
 
+    def verify_explicit_abi(self, abi):
+        self.zip("test.apk", self.apk)
+        self.zip("vendor/sherpa.aar", self.vendor)
+        return subprocess.run(
+            [sys.executable, "tools/package_abis.py", "test.apk", "vendor/sherpa.aar", "--only-abi", abi],
+            cwd=self.root, text=True, capture_output=True, check=False,
+        )
+
+    def test_explicit_abi_accepts_exact_32_bit_archive(self):
+        self.apk = {name: data for name, data in self.apk.items() if not name.startswith(f"lib/{ARM64}/")}
+        result = self.verify_explicit_abi(ARM32)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"Verified native runtime libraries for {ARM32}", result.stdout)
+
+    def test_explicit_abi_rejects_other_native_abis(self):
+        result = self.verify_explicit_abi(ARM32)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(f"APK must contain only {ARM32}", result.stderr)
+
+    def test_explicit_abi_rejects_architecture_mislabeled_at_same_path(self):
+        self.apk = {name: data for name, data in self.apk.items() if not name.startswith(f"lib/{ARM64}/")}
+        self.apk[f"lib/{ARM32}/{SHERPA}"] = elf(ARM64)
+        result = self.verify_explicit_abi(ARM32)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(f"Invalid native library for {ARM32}", result.stderr)
+
     def assert_failure(self, expected):
         result = self.package()
         self.assertNotEqual(result.returncode, 0, result.stdout)

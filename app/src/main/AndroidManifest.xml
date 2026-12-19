@@ -4,7 +4,8 @@
     <uses-permission android:name="android.permission.CALL_PHONE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
-    <application android:allowBackup="false" android:usesCleartextTraffic="false"
+    <application android:allowBackup="false" android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/saath_data_extraction_rules" android:usesCleartextTraffic="false"
         android:label="${appLabel}" android:icon="@drawable/mark" android:theme="@style/AppTheme">
         <service android:name=".PhoneService" android:exported="true" android:permission="android.permission.BIND_INCALL_SERVICE">
             <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true"/>

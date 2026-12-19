@@ -38,11 +38,11 @@ public final class MainActivity extends Activity {
     }
     private void language(){
         startPage("Speech language");
-        note("Automatic uses the built-in multilingual model. For Indian languages, choose a matching pack for better transcription. Import its signed .saath file from your phone.");
-        action("Automatic",selection.isEmpty(),()->changePack(""));
+        note("This changes speech recognition, not the app language. Automatic uses the built-in multilingual model. For Indian languages, import a matching signed .saath file for better transcription.");
+        languageChoice("Automatic (multilingual)", "");
         for(String l:LanguagePack.installed(this)){
             String name=l.equals("hi-en")?"Hinglish":Locale.forLanguageTag(l).getDisplayLanguage(Locale.ENGLISH);
-            action(name,selection.equals(l),()->changePack(l));
+            languageChoice(name, l);
         }
         action("Import offline pack",false,()->{
             try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -50,6 +50,10 @@ public final class MainActivity extends Activity {
             catch(ActivityNotFoundException e){error("No file picker available.");}
         });
         action("Back",false,this::home);
+    }
+    private void languageChoice(String name,String tag){
+        boolean current=selection.equals(tag);
+        action(current?"Selected: "+name:name,current,()->changePack(tag));
     }
     private void install(Uri uri){
         if(!"content".equals(uri.getScheme())){error("Select a local file.");return;}
@@ -134,7 +138,7 @@ public final class MainActivity extends Activity {
         note("Look for pressure to send money, reveal a code or stay on the line. Speech is transcribed and checked on this phone.");
         TextView panel=text("Audio and text stay on this phone\nManual microphone check · Files up to 24 seconds",17,GREEN,24,true);
         panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(box(0xffdff2e7,18));
-        action(selectedName()+"  ▾",false,this::language);
+        action("Speech language: "+selectedName(),false,this::language);
         note("Automatic call monitoring is off. This checks speech for scam requests. Voice cloning and video are not checked.");
         action("Start live speakerphone check",true,()->{
             new AlertDialog.Builder(this).setTitle("Speakerphone check (experimental)")

@@ -33,7 +33,7 @@ The interface is English. Native and English-mixed text was represented in train
 - The detector accepts speech, text, or a consented host PCM stream. It transcribes with Whisper Base, an IndicConformer pack or Hinglish Swift. On inconclusive automatic non-English speech it may run Whisper translation locally and use legacy rules for a review. That can add substantial latency.
 - A trained compact transformer scores risky intent and seven tactics. Additional checks look for concrete requests, remote support, job fees, off-platform contact, risky links and deceptive collection requests. The policy uses language-specific words and cannot generalize to arbitrary speech. See [training details](ml/README.md).
 - [Android SDK](out/saath-sdk.zip) and [integration instructions](SDK.md) cover host audio, text, first-party login domains, and payment prompts. The host must supply its own authorized data. Saath cannot read other apps' messages, intercept third-party calls, monitor Chrome, inspect bank accounts or block transactions. [Android audio capture rules](https://developer.android.com/media/platform/sharing-audio-input) apply.
-- The standard app has no internet permission, account, analytics or saved conversation history. The optional phone interface keeps caller details in the app instead of its own call notifications. Android telecom, the keyboard and sharing apps retain their own access and privacy boundaries. The selected language and imported models persist. Temporary audio and transcripts occupy memory. Immediate erasure cannot be guaranteed. A keyboard, document provider, source app or SDK host has its own privacy boundary.
+- The standard app has no internet permission, account, analytics or saved conversation history. The optional phone interface keeps caller details in the app instead of its own call notifications. The standard app disables legacy backup and excludes its files and settings from Android 12+ cloud backup and device transfer. This is not evidence about a particular phone maker’s migration tool; do not use personal data in device-transfer tests. Android telecom, the keyboard and sharing apps retain their own access and privacy boundaries. The selected language and imported models persist. Temporary audio and transcripts occupy memory. Immediate erasure cannot be guaranteed. A keyboard, document provider, source app or SDK host has its own privacy boundary.
 - No speaker authentication, verified family check, location tracking or video detection is present. An experimental acoustic diagnostic remains in the SDK for evaluation only. The unrelated HTML practice exercise and family drill are separate from this app.
 
 ## Build and verify
@@ -46,6 +46,15 @@ python3 tools/fetch.py
 python3 tools/package.py
 (cd out && shasum -a 256 -c SHA256SUMS)
 ```
+
+The default APK contains both ARM runtimes. For a smaller **debug** APK for a known device, first check the device's supported ABIs (for example with `adb shell getprop ro.product.cpu.abilist`). Then use one of these flags with the standard app:
+
+```sh
+./gradlew -PsaathAbi=armeabi-v7a :app:assembleDebug
+./gradlew -PsaathAbi=arm64-v8a :app:assembleDebug
+```
+
+The output is `app/build/abi/<abi>/outputs/apk/debug/app-debug.apk`. The standard APK and SDK packaging command still uses the universal build. In the 19 December cloud build, universal was 215.18 MiB, ARM32 was 180.37 MiB, and ARM64 was 190.77 MiB. Use the universal APK if unsure; single-ABI builds keep the same models and need physical-device checks too.
 
 After caching dependencies the Gradle build can run with `--offline`. Large binaries and development keys are excluded from Git. The test APK is debug signed. Keep it out of production. Check third-party license terms before distribution. Model credits and license texts are bundled in the assets. See [test reproduction and the field audit](ml/README.md), [machine-readable results](reports/evaluation.json) and [the previous evaluation](V1-RESULTS.md).
 

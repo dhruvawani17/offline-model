@@ -417,3 +417,10 @@ Voice diagnostic false flags were 9/47 scorable human samples (19.1%) or 9/48 in
 - The Linux host suite runs the shipped ONNX model alongside 65 policy cases and 22 local-signal cases, plus model, conversation, origin and payment checks. No detector weights or decision policy changed, and no real-call accuracy was measured.
 
 The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instrumentation APK and detector release AAR. Signature verification, the compiled offline-manifest guard, and checks for both ARM native sets passed on the actual debug APK (225,634,076 bytes). No physical phone or Android instrumentation was run.
+
+## Backup privacy and smaller debug APKs · 19 December 2026
+
+- The standard app explicitly disables legacy Android backup and excludes its app-data domains from Android 12+ cloud backup and device transfer. The build now checks the packaged offline manifest and decoded backup-rule resource, not just source XML. Device-maker migration behavior has not been independently tested. The Gradle wrapper now requires the published digest for its pinned distribution.
+- Cloud builds produced a 215.18 MiB universal test APK, a 180.37 MiB ARM32 APK and a 190.77 MiB ARM64 APK. The two optional APKs passed signature, manifest, backup rules and exact native-library checks. App bytecode, resources, offline model files, and retained native libraries matched the universal package. The benchmark APK and SDK built, and standard packaging checksums passed. No installation, inference, battery or timing measurements were made on a phone.
+- The speech-language control has an explicit label and the current option is marked in text; it still changes recognition only. Large text and TalkBack on physical devices remain untested.
+- Twenty-nine Python tooling tests, the shipped-model text and local evidence suites, and host UI/PCM checks passed. A small [benign safety-advice diagnostic](benchmark/BENIGN-ADVICE.md) exposed false warnings in three development cases; detector logic and thresholds stayed unchanged pending independent evaluation. This is not a field false-alert rate.

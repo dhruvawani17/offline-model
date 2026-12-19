@@ -6,7 +6,16 @@ def liteHindi = incremental && providers.gradleProperty("liteHindi").getOrElse("
 def voice31 = liteHindi && providers.gradleProperty("voice31").getOrElse("false").toBoolean()
 def acousticFile = voice31 ? '../.local-build/ml/v31/voice.onnx' : '../.local-build/voice-lite/voice.onnx'
 if (systemPhone && lab) throw new GradleException("Build the system phone separately from the Lab")
+def phoneAbis = ['arm64-v8a', 'armeabi-v7a']
+def selectedAbi = providers.gradleProperty("saathAbi").orNull
+if (selectedAbi != null && !phoneAbis.contains(selectedAbi))
+    throw new GradleException("saathAbi must be arm64-v8a or armeabi-v7a")
+if (selectedAbi != null && (systemPhone || lab))
+    throw new GradleException("saathAbi is only supported for the standard Saath app")
 if (systemPhone) layout.buildDirectory.set(layout.projectDirectory.dir("build/system"))
+// Separate outputs ensure an ABI-specific build cannot overwrite the standard APK.
+if (selectedAbi != null)
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/abi/${selectedAbi}"))
 android {
     buildFeatures { buildConfig true }
     if(incremental) sourceSets.debug.assets.srcDir(layout.buildDirectory.dir('liveHindi'))
@@ -33,7 +42,7 @@ android {
         versionCode (lab ? 3 : 2)
         testInstrumentationRunner systemPhone ? "org.saath.app.SystemTest" : "org.saath.app.OfflineBenchmark"
         versionName (lab ? "0.2.1-lab" : "0.2")
-        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        ndk { abiFilters.addAll(selectedAbi == null ? phoneAbis : [selectedAbi]) }
     }
     buildTypes.debug.buildConfigField "boolean", "INCREMENTAL", incremental.toString()
     buildTypes.debug.buildConfigField "boolean", "LITE_HINDI", liteHindi.toString()

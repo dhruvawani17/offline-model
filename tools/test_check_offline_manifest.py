@@ -8,7 +8,8 @@ BASE = """<manifest xmlns:android="http://schemas.android.com/apk/res/android"
   package="org.saath.app">
   <uses-permission android:name="android.permission.CALL_PHONE"/>
   <uses-permission android:name="org.saath.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
-  <application android:allowBackup="false" android:usesCleartextTraffic="false">
+  <application android:allowBackup="false" android:usesCleartextTraffic="false"
+    android:fullBackupContent="false" android:dataExtractionRules="@xml/saath_data_extraction_rules">
     <service android:name="org.saath.app.PhoneService"
       android:permission="android.permission.BIND_INCALL_SERVICE"/>
     <service android:name=".ScreenService"
@@ -40,10 +41,17 @@ class OfflineManifestTest(unittest.TestCase):
             check_manifest(xml)
 
     def test_requires_explicit_privacy_controls(self):
-        for attr in ("allowBackup", "usesCleartextTraffic"):
+        for attr in ("allowBackup", "usesCleartextTraffic", "fullBackupContent"):
             with self.subTest(attr=attr):
                 with self.assertRaisesRegex(ValueError, attr):
                     check_manifest(BASE.replace(f'android:{attr}="false"', ""))
+
+    def test_requires_data_extraction_rules(self):
+        check_manifest(BASE.replace("@xml/saath_data_extraction_rules", "@ref/0x7f040000"))
+        with self.assertRaisesRegex(ValueError, "dataExtractionRules"):
+            check_manifest(BASE.replace('android:dataExtractionRules="@xml/saath_data_extraction_rules"', ""))
+        with self.assertRaisesRegex(ValueError, "dataExtractionRules"):
+            check_manifest(BASE.replace("@xml/saath_data_extraction_rules", "false"))
 
     def test_requires_system_only_bindings(self):
         for binding in ("BIND_INCALL_SERVICE", "BIND_SCREENING_SERVICE"):

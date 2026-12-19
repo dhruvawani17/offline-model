@@ -37,10 +37,20 @@ def _check_elf(archive, entry, abi):
         raise ValueError(f"Invalid native library for {abi}: {entry}")
 
 
-def verify_phone_abis(apk_path, sherpa_aar_path):
-    """Fail closed if either ARM ABI is missing, incomplete, or mislabeled."""
+def verify_phone_abis(apk_path, sherpa_aar_path, *, only_abi=None):
+    """Validate the universal APK or an exact, deliberately selected phone ABI."""
+    if only_abi is not None and only_abi not in PHONE_ABIS:
+        raise ValueError(f"Unsupported phone ABI: {only_abi}")
+    abis = tuple(PHONE_ABIS) if only_abi is None else (only_abi,)
     with ZipFile(apk_path) as apk, ZipFile(sherpa_aar_path) as sherpa:
-        for abi in PHONE_ABIS:
+        if only_abi is not None:
+            actual = {parts[1] for name in apk.namelist()
+                      if len(parts := name.split("/")) == 3
+                      and parts[0] == "lib" and parts[2].endswith(".so")}
+            if actual != {only_abi}:
+                names = ", ".join(sorted(actual)) or "none"
+                raise ValueError(f"APK must contain only {only_abi}; found native ABIs: {names}")
+        for abi in abis:
             vendor = _libraries(sherpa, "jni", abi)
             if SHERPA_JNI not in vendor:
                 raise ValueError(f"Sherpa AAR is missing {abi}/{SHERPA_JNI}")
@@ -51,4 +61,19 @@ def verify_phone_abis(apk_path, sherpa_aar_path):
                 raise ValueError(f"APK is missing {abi} native libraries: {names}")
             for name in sorted(packaged):
                 _check_elf(apk, f"lib/{abi}/{name}", abi)
-    return tuple(PHONE_ABIS)
+    return abis
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk")
+    parser.add_argument("sherpa_aar")
+    parser.add_argument("--only-abi", choices=PHONE_ABIS)
+    args = parser.parse_args()
+    try:
+        abis = verify_phone_abis(args.apk, args.sherpa_aar, only_abi=args.only_abi)
+    except ValueError as error:
+        parser.error(str(error))
+    print("Verified native runtime libraries for " + ", ".join(abis))

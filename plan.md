@@ -1,5 +1,11 @@
 # Saath work plan
 
+## Privacy-first ongoing work · 19 December 2026
+
+- Before claims about a phone maker’s privacy behavior or old-phone support, run the [device QA matrix](ANDROID-QA.md), including real Android 8–9 hardware and dedicated Android 12+ backup/migration tests with fictional data. Verify large-font and TalkBack speech-language selection.
+- Optional ARM32 and ARM64 APKs save native-runtime space only; the universal build remains the default and the model payloads do not change. Profile device memory and thermal behavior separately before claiming performance gains.
+- Investigate the [benign safety-advice false-warning finding](benchmark/BENIGN-ADVICE.md) on a frozen, independent Hindi/Hinglish/English sample before changing policy. Preserve risky-case recall and warning timing; keep voice-clone verdicts off by default.
+
 ## Privacy and usability verification · 19 December 2026
 
 - Use the [physical-device checklist](ANDROID-QA.md) to check TalkBack, large text, backgrounding, rotation and the locked-screen notification path. Prioritize a real ARM32 Android 8–9 phone before an older-device support claim.

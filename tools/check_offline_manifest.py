@@ -1,4 +1,5 @@
 """Verify the standard APK's compiled manifest, decoded by apkanalyzer."""
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -36,6 +37,13 @@ def check_manifest(xml):
     for key in ("allowBackup", "usesCleartextTraffic"):
         if app.get(ANDROID + key) != "false":
             raise ValueError(f"Application must set {key}=false")
+    if app.get(ANDROID + "fullBackupContent") != "false":
+        raise ValueError("Application must disable fullBackupContent")
+    transfer = app.get(ANDROID + "dataExtractionRules", "")
+    if transfer != "@xml/saath_data_extraction_rules" and not re.fullmatch(
+        r"@(?:ref/)?0x[0-9a-fA-F]{8}", transfer
+    ):
+        raise ValueError("Application must reference Android dataExtractionRules")
     services = {
         node.get(ANDROID + "name", "").removeprefix(APP_ID + ".")
         .removeprefix("."): node for node in app.findall("service")
@@ -46,13 +54,37 @@ def check_manifest(xml):
             raise ValueError(f"{name} must require {permission}")
 
 
+BACKUP_DOMAINS = {
+    "root", "file", "database", "sharedpref", "external",
+    "device_root", "device_file", "device_database", "device_sharedpref",
+}
+
+
+def check_backup_rules(xml):
+    rules = ET.fromstring(xml)
+    if rules.tag != "data-extraction-rules" or [e.tag for e in rules] != [
+        "cloud-backup", "device-transfer"
+    ]:
+        raise ValueError("Expected cloud backup and device transfer exclusions")
+    expected = {("exclude", domain, ".") for domain in BACKUP_DOMAINS}
+    for section in rules:
+        entries = {(e.tag, e.get("domain"), e.get("path")) for e in section}
+        if len(section) != len(expected) or entries != expected:
+            raise ValueError(f"Incomplete or unexpected {section.tag} data exclusions")
+
+
 def main():
+    backup_rules = sys.argv[1:] == ["--backup-rules"]
+    if len(sys.argv) > 1 and not backup_rules:
+        print("Usage: check_offline_manifest.py [--backup-rules]", file=sys.stderr)
+        return 2
     try:
-        check_manifest(sys.stdin.buffer.read())
+        (check_backup_rules if backup_rules else check_manifest)(sys.stdin.buffer.read())
     except (ET.ParseError, ValueError) as error:
         print(f"Offline APK manifest check failed: {error}", file=sys.stderr)
         return 1
-    print("Standard APK manifest passed the offline permission and binding checks")
+    print("Standard APK backup and device transfer exclusions verified" if backup_rules
+          else "Standard APK manifest passed the offline permission, privacy, and binding checks")
     return 0
 
 
