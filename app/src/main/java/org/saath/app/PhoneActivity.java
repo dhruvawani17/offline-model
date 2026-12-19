@@ -24,7 +24,7 @@ public final class PhoneActivity extends PhonePage {
         if(checkerFirst){
             TextView brand=label("Saath",20);
             brand.setPadding(0,0,0,pixels(20));
-            brand.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+            brand.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));
             LinearLayout hero=new LinearLayout(this);
             hero.setOrientation(LinearLayout.VERTICAL);
             hero.setPadding(pixels(20),pixels(20),pixels(20),pixels(20));
@@ -33,7 +33,7 @@ public final class PhoneActivity extends PhonePage {
             TextView heading=new TextView(this);
             heading.setText("Pause. Check. Decide.");
             heading.setTextSize(32);heading.setTextColor(0xff103c34);
-            heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+            heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));
             if(Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
             hero.addView(heading);
             TextView detail=new TextView(this);

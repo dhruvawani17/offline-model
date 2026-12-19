@@ -229,7 +229,8 @@ public final class MainActivity extends Activity {
         text("Paste here or share a message from another app. Links stay closed.",15,DIM,6,false);
         messageComposer();
         homeAction("Check a voice note or audio file","Choose a file stored on this phone",2,false,this::pickAudio);
-        action("Settings and limits",false,this::checkSettings);
+        action("Try a practice check",false,this::practice);
+        action("Protection settings",false,this::checkSettings);
         // Don't pop up the keyboard or focus the editor while opening the app.
         page.setFocusableInTouchMode(true);
         page.requestFocus();
@@ -251,12 +252,56 @@ public final class MainActivity extends Activity {
             }).show();
     }
 
+    private void practice(){
+        startPage("Practice check");
+        note("Fictional example only. No message, payment or call is sent.");
+        resultCard("“To get your refund, approve this payment request first.”",
+                20,INK,0xffe4f1e9,0xffb6d3c9,18);
+        resultSection("What would you do?",20);
+        action("Approve the request",false,()->practiceResult(false));
+        action("Open my payment app myself",false,()->practiceResult(true));
+        action("Exit practice",false,this::home);
+    }
+
+    private void practiceResult(boolean verifiedIndependently){
+        startPage("Practice result");
+        resultSection(verifiedIndependently?"That’s the safer choice":"Pause before approving",20);
+        resultCard("Approving a payment request can send money. A refund should not require you to approve a debit.",
+                18,INK,0xffe4f1e9,0xffb6d3c9,12);
+        resultSection("What to do",20);
+        note("Open your payment app yourself and check who would receive the money. Don’t approve a request to receive a refund.");
+        note("This was a guided example, not an AI accuracy test.");
+        action("Back to checks",true,this::home);
+    }
+
+    private String callerScreeningStatus(){
+        if(Build.VERSION.SDK_INT<29)return "Android’s screening role is not available on this version.";
+        try {
+            android.app.role.RoleManager roles=getSystemService(android.app.role.RoleManager.class);
+            if(roles==null || !roles.isRoleAvailable(android.app.role.RoleManager.ROLE_CALL_SCREENING))
+                return "The screening role is unavailable on this device.";
+            if(roles.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING))
+                return "On for eligible calls. Checks caller information, not speech.";
+            return "Not enabled. Optional in Phone and caller ID settings.";
+        } catch(RuntimeException unavailable){
+            return "Unable to confirm whether caller screening is on.";
+        }
+    }
+
     private void checkSettings(){
-        startPage("Settings and limits");
+        startPage("Protection settings");
+        resultSection("Caller ID screening",18);
+        note(callerScreeningStatus());
+        resultSection("Call speech",18);
+        note(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
+            ?"Manual speakerphone only in this screen. The microphone stays off until you start a check."
+            :"Manual speakerphone only in this screen. Saath asks for the microphone after consent.");
+        resultSection("Messages and audio files",18);
+        note("Ready offline when you paste, share, or choose a file. No microphone needed.");
+        note("These checks can miss scams. They do not verify voice or video authenticity.");
         action("Speech language: "+selectedName(),false,this::language);
         action("Phone and caller ID settings",false,
                 ()->startActivity(new Intent(this,PhoneActivity.class)));
-        note("Caller ID checks do not listen to speech. Saath can miss scams and does not tell whether a voice is cloned.");
         action("Back to checks",true,this::home);
     }
 
