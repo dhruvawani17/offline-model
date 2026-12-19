@@ -142,11 +142,17 @@ public final class MainActivity extends Activity {
         });
         selection=getPreferences(MODE_PRIVATE).getString("speech","");
         if(!LanguagePack.installed(this).contains(selection))selection="";
-        setContentView(screen);home();
+        setContentView(screen);
         Intent share=getIntent();
-        fromShare=state==null && Intent.ACTION_SEND.equals(share.getAction());
+        boolean freshShare=state==null && share!=null && Intent.ACTION_SEND.equals(share.getAction());
+        fromShare=freshShare || (state!=null && state.getBoolean("saath.fromShare",false));
         setIntent(new Intent());
-        if(fromShare){
+        if(fromShare && !freshShare){
+            error("This check wasn’t kept. Share the item again to recheck.");
+            return;
+        }
+        home();
+        if(freshShare){
             try{
                 switch(SharedInput.kind(share.getType())){
                     case TEXT:
@@ -652,6 +658,10 @@ public final class MainActivity extends Activity {
         TranscriptControl control=new TranscriptControl();
         control.hide();
         concealTranscript=control::hide;
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(fromShare)state.putBoolean("saath.fromShare",true);
     }
     @Override protected void onPause(){
         if(recording)stop=true;
