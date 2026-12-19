@@ -7,7 +7,7 @@ This is a local scoring tool, not a collection tool, a claim of field accuracy, 
 - Use only recordings or call observations you are allowed to use for this study, with appropriate consent and review. Have fluent reviewers independently adjudicate the fraud label and timing, and resolve disagreements before scoring. Do not infer fraud from voice origin. Keep recordings and transcripts entirely outside this ledger and repository.
 - Choose one independent trial per group. Before assigning opaque aliases, group related recordings by shared speaker, original source, and campaign or scenario family. If two trials share any of those, keep them in the same group. Use only one per group in the primary ledger; compare repeated measurements in separately labeled sensitivity studies. Keep the frozen trial groups disjoint from training and development groups. The program checks alias reuse, not whether the underlying groups are truly independent.
 - Include ordinary financial and support conversations as negative controls. Freeze coverage across Hindi, Hinglish, and device/audio routes; use distinct private manifests for materially different test versions. Separate `field-call` (independently adjudicated genuine calls), `scripted-call` (consented staged or scripted tests), and `speech-control` (negative speech excerpts with no risky cue, not legitimate-call evidence). Never extrapolate one cohort's score into another.
-- Use time relative to trial start. For risky trials, mark the first independently adjudicated actionable cue and freeze the harm deadline. For a five-second recall study, apply the same rule to every case: deadline is the earlier of cue + 5,000 ms and the adjudicated harm boundary. Freeze the observation end for both classes. Record the APK hash, model/pack versions, device/OS, audio route, and annotation rule in separate study notes without transcripts or identifiers.
+- Use time relative to trial start. For risky trials, mark the first independently adjudicated actionable cue and freeze the harm deadline. For a new five-second recall study, record the adjudicated harm deadline itself, not the earlier of that deadline and cue + 5,000 ms. Freeze the observation end for both classes. Record the APK hash, model/pack versions, device/OS, audio route, and annotation rule in separate study notes without transcripts or identifiers.
 
 Create a private ASCII `manifest.csv` using this header (comma separated):
 
@@ -45,6 +45,8 @@ Pass the pre-recorded hash, not a hash regenerated after observing outputs:
 python3 benchmark/field_quality.py /private/study/manifest.csv /private/study/observations.csv --sha256 <frozen-hash>
 python3 benchmark/test_field_quality.py
 ```
+
+For new manifests with independently frozen, **uncapped** harm deadlines only, append `--harm-deadlines` to the scoring command. This adds five-second warning and any-alert recall: an alert must be on or after the cue, at most 5,000 ms after it, and strictly before harm. Existing timely fields keep using the recorded deadline as before. Legacy capped manifests cannot recover the original harm deadline from that cap; score them without this flag. The caller must verify deadline provenance; the program cannot infer it from timestamps.
 
 ## Interpret the report
 
