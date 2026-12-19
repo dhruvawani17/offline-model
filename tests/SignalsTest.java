@@ -5,6 +5,12 @@ import static org.saath.detector.Pressure.Level.*;
 
 public final class SignalsTest {
     static int checks;
+    private static final String REFUND_COLLECT="To receive your UPI refund, approve this collect request now.";
+    private static final String REFUND_VARIANT="To receive a UPI refund approve the collect request.";
+    private static final String[] SEPARATE_REFUND_CLAUSES={
+        "To receive your UPI refund. Approve this collect request.",
+        "To receive your UPI refund,\nApprove this collect request."
+    };
     static void check(Pressure.Level level,String s){
         if(LocalSignals.inspect(s).level!=level)throw new AssertionError(s);
         checks++;
@@ -39,7 +45,17 @@ public final class SignalsTest {
         check(INCONCLUSIVE,"Track your parcel: https://parcel.example/track");
         check(INCONCLUSIVE,"Never pay a redelivery fee if parcel delivery failed: https://parcel.example/help");
         check(INCONCLUSIVE,"Parcel delivered. Delivery fee already paid: https://parcel.example/receipt");
+        check(INCONCLUSIVE,"To receive your UPI refund, wait for a receipt.");
+        check(INCONCLUSIVE,"Approve this collect request in the sandbox walkthrough.");
+        check(INCONCLUSIVE,"To receive your UPI refund, never approve this collect request.");
         check(INCONCLUSIVE,"");
+        for(String text:SEPARATE_REFUND_CLAUSES)check(INCONCLUSIVE,text);
+        for(String text:new String[]{REFUND_COLLECT,REFUND_VARIANT}){
+            var refund=LocalSignals.inspect(text);
+            if(refund.level!=WARNING || !refund.cues.contains(Pressure.Cue.COLLECT_REQUEST))
+                throw new AssertionError("Missing refund collect warning cue");
+            checks++;
+        }
         System.out.println(checks+" local evidence unit cases passed");
         var domains=java.util.Set.of("bank.example");
         assert HostChecks.origin("https://BANK.example:443/pay",domains)==HostChecks.Origin.EXPECTED;
@@ -60,7 +76,15 @@ public final class SignalsTest {
                 throw new AssertionError("Benign financial safety advice alerted");
             if (model.inspect("Do not share your PIN but transfer the money immediately.").finding.level==INCONCLUSIVE)
                 throw new AssertionError("Independent affirmative request was suppressed by earlier advice");
-            System.out.println("3 shipped text model signal checks passed");
+            for(String text:new String[]{REFUND_COLLECT,REFUND_VARIANT}){
+                var refundResult=model.inspect(text).finding;
+                if(refundResult.level!=WARNING || !refundResult.cues.contains(Pressure.Cue.COLLECT_REQUEST))
+                    throw new AssertionError("Missing refund collect cue after intent analysis");
+            }
+            for(String text:SEPARATE_REFUND_CLAUSES)
+                if(model.inspect(text).finding.cues.contains(Pressure.Cue.COLLECT_REQUEST))
+                    throw new AssertionError("Unrelated clauses acquired refund collect cue");
+            System.out.println("7 shipped text model signal checks passed");
             for(int i=1;i<args.length;i++){
                 Path p=Path.of(args[i]);
                 var output=new java.util.ArrayList<String>();
