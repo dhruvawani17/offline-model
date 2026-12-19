@@ -1,5 +1,11 @@
 # Saath work plan
 
+## Standard app reliability and field validation · 19 December 2026
+
+- Install the standard APK on physical Android 8–9 ARM32 and ARM64 phones, in airplane mode. Exercise paste/share, signed-pack import, local audio and speakerphone listening; confirm startup, time to first decision, zero network permission, memory under sustained use and behavior when the microphone stops.
+- With TalkBack enabled, verify the speakerphone announces a new warning, keeps that warning after a coverage gap, and distinguishes interrupted, incomplete and no-clear-speech checks from a completed check with no alert. No alert proves neither safety nor full coverage.
+- Run the [Saath-only field protocol](benchmark/FIELD-QUALITY.md) on consented, independently adjudicated Hindi and Hinglish calls. Freeze cohorts, speakers, campaigns and timing before scoring. Audit unavailable and late outcomes, false interruptions and subgroup coverage before changing warning thresholds. Keep voice-clone verdicts disabled.
+
 ## First priority · protection during incoming calls
 
 ### Genuine-call evaluation · 19 December 2026

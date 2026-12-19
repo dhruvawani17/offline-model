@@ -401,3 +401,9 @@ Verified the unchanged Hindi Lite app hash on API 37 ARM64 emulator-5554. The fi
 | MUCS-Hinglish | 0/24 | 6/23 (26.1%) | 1 | 1.932 / 2.715 s |
 
 Voice diagnostic false flags were 9/47 scorable human samples (19.1%) or 9/48 including abstentions (18.75%). Keep voice verdicts disabled. Zero strong scam warnings on controls does not establish the legitimate-call false-alarm rate. Batch processing includes initialization or reuse and drain. No genuine scam, verified legitimate call or verified clone was obtained for this run. Accuracy, recall, clone sensitivity and cue-to-warning latency on those classes remain unmeasured. Retire this set to regression.
+
+## Standard app reliability · 19 December 2026
+
+- Speakerphone status distinguishes no clear speech, incomplete coverage, interruption and completed checks without an alert. Earlier Review/Warning remains visible; the status is a polite accessibility live region. Seven host state checks passed. TalkBack on-device remains untested.
+- The standard APK packager now checks required ONNX/Sherpa libraries for both ARM ABIs. Five fixture-driven CLI tests passed. Compiled APK signing, offline manifest and ARM native libraries are checked in the new [Android build workflow](.github/workflows/android-build.yml); six offline-manifest unit tests passed on the host. Archive checks do not replace installation or inference on physical devices.
+- [Saath-only field scoring](benchmark/FIELD-QUALITY.md) separates genuine calls from scripts and speech controls and counts late or unavailable scam detections as misses. Four host tests passed, including freeze and scoring via CLI. No genuine calls were added or scored; no claims about real-call accuracy or clone detection change.

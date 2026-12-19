@@ -4,6 +4,8 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile, ZIP_STORED
 
+from package_abis import verify_phone_abis
+
 root = Path(__file__).resolve().parents[1]
 out = root/'out'
 out.mkdir(exist_ok=True)
@@ -11,11 +13,14 @@ apk = out/'saath-test-arm64.apk'
 aar = root/'detector/build/outputs/aar/detector-release.aar'
 sdk = out/'saath-sdk.zip'
 benchmark = out/'saath-benchmark.apk'
-with ZipFile(root/'app/build/outputs/apk/debug/app-debug.apk') as check:
+app_debug = root/'app/build/outputs/apk/debug/app-debug.apk'
+with ZipFile(app_debug) as check:
     if 'assets/saath21.bin' in check.namelist():
         raise ValueError('Lab build detected. Use tools/package21.py or rebuild without -Psaath21=true.')
+for abi in verify_phone_abis(app_debug, root/'vendor/sherpa.aar'):
+    print('Verified native runtime libraries for', abi)
 shutil.copyfile(root/'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk',benchmark)
-shutil.copyfile(root/'app/build/outputs/apk/debug/app-debug.apk',apk)
+shutil.copyfile(app_debug,apk)
 def digest(stream):
     h=hashlib.sha256()
     for block in iter(lambda: stream.read(1024*1024),b''):

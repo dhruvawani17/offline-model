@@ -1,0 +1,82 @@
+name: Standard Android build
+
+on:
+  push:
+    paths:
+      - '.github/workflows/android-build.yml'
+      - 'app/**'
+      - 'detector/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - '*.gradle'
+      - 'gradle.properties'
+      - 'talk/build.gradle'
+      - 'tools/fetch.py'
+      - 'tests/SpeakerphoneStatusTest.java'
+      - 'tools/package.py'
+      - 'tools/package_abis.py'
+      - 'tools/test_package_abis.py'
+      - 'tools/check_offline_manifest.py'
+      - 'tools/test_check_offline_manifest.py'
+  pull_request:
+    paths:
+      - '.github/workflows/android-build.yml'
+      - 'app/**'
+      - 'detector/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - '*.gradle'
+      - 'gradle.properties'
+      - 'talk/build.gradle'
+      - 'tools/fetch.py'
+      - 'tests/SpeakerphoneStatusTest.java'
+      - 'tools/package.py'
+      - 'tools/package_abis.py'
+      - 'tools/test_package_abis.py'
+      - 'tools/check_offline_manifest.py'
+      - 'tools/test_check_offline_manifest.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Select Java 17 and check Android SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+      - name: Run packaging and offline manifest regression tests
+        run: |
+          python3 -m unittest discover -s tools -p test_check_offline_manifest.py
+          python3 -m unittest discover -s tools -p test_package_abis.py
+      - name: Run speakerphone status regression tests
+        run: |
+          classes="$RUNNER_TEMP/saath-status-test"
+          mkdir -p "$classes"
+          javac --release 8 -d "$classes" \
+            app/src/main/java/org/saath/app/SpeakerphoneStatus.java \
+            tests/SpeakerphoneStatusTest.java
+          java -cp "$classes" org.saath.app.SpeakerphoneStatusTest
+      - name: Fetch checksummed public model and runtime assets
+        run: python3 tools/fetch.py
+      - name: Assemble standard debug app, benchmark runner, and detector SDK
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+      - name: Verify standard APK signature, offline manifest, and ARM runtimes
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_offline_manifest.py
+          PYTHONPATH=tools python3 -c 'import sys; from package_abis import verify_phone_abis; print("Verified Android runtimes:", *verify_phone_abis(*sys.argv[1:]))' "$apk" vendor/sherpa.aar

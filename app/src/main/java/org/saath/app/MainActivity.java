@@ -204,29 +204,32 @@ public final class MainActivity extends Activity {
             indicator.setPadding(dp(14),dp(10),dp(14),dp(10));indicator.setBackground(box(RED,12));
             Chronometer time=new Chronometer(this);
             time.setTextSize(40);time.setTextColor(RED);add(time,24);time.start();
-            TextView status=text("Preparing detector…",18,INK,16,true);
-            TextView coverage=text("The microphone may miss the caller. No alert does not mean safe.",16,DIM,12,false);
+            SpeakerphoneStatus state=new SpeakerphoneStatus();
+            TextView status=text(state.message(),18,INK,16,true);
+            status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            TextView coverage=text(state.coverage(),16,DIM,12,false);
+            Runnable refresh=()->{
+                status.setTextColor(state.level()==2?RED:state.level()==1?GOLD:INK);
+                if(!TextUtils.equals(status.getText(),state.message()))status.setText(state.message());
+                if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
+            };
             Button end=action("Stop listening",true,()->stop=true);
             work.execute(()->{
                 try {
                     if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
-                    Runnable gap=()->runOnUiThread(()->coverage.setText("Coverage gap. Some audio could not be checked."));
-                    int[] highest={0};
+                    Runnable gap=()->runOnUiThread(()->{
+                        if(!disposed){state.markGap();refresh.run();}
+                    });
                     try(CallSession session=new CallSession(engine,r->{
                         int level=r.finding.level==Pressure.Level.WARNING?2:r.finding.level==Pressure.Level.REVIEW?1:0;
-                        if(r.transcript.trim().isEmpty()) gap.run();
-                        if(level<highest[0])return;
-                        highest[0]=level;
+                        boolean hasSpeech=!r.transcript.trim().isEmpty();
                         runOnUiThread(()->{
-                            status.setTextColor(level==2?RED:level==1?GOLD:INK);
-                            status.setText(level==2?"Possible scam. Hang up and call back on a known number. Do not send money or codes.":
-                                level==1?"Pause and verify the request before acting.":
-                                r.transcript.trim().isEmpty()?"No clear speech. Caller may be inaudible.":"Listening for scam requests…");
+                            if(!disposed){state.result(level,hasSpeech);refresh.run();}
                         });
                     },gap)){
                         try {
                             if(!stop){
-                                runOnUiThread(()->status.setText("Checking the first 8 seconds…"));
+                                runOnUiThread(()->{if(!disposed){state.start();refresh.run();}});
                                 AudioInput.microphone(this,()->stop,session,gap);
                             }
                         } finally {
@@ -238,13 +241,15 @@ public final class MainActivity extends Activity {
                             session.finishInput();
                         }
                     }
-                }catch(Exception | LinkageError e){runOnUiThread(()->coverage.setText("Check interrupted. Microphone or detector unavailable."));}
-                finally {runOnUiThread(()->{
+                }catch(Exception | LinkageError e){
+                    runOnUiThread(()->{if(!disposed)state.fail();});
+                }finally {runOnUiThread(()->{
                     recording=false;time.stop();
                     if(disposed)return;
                     indicator.setText("MICROPHONE OFF");
                     end.setVisibility(View.GONE);
-                    if(status.getCurrentTextColor()==INK)status.setText("Check ended. Caller safety unknown.");
+                    state.finish();
+                    refresh.run();
                     action("Back to home",true,this::home);
                 });}
             });
