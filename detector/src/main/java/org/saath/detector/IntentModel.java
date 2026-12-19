@@ -15,7 +15,8 @@ public final class IntentModel implements AutoCloseable {
     private final OrtEnvironment env=OrtEnvironment.getEnvironment();
     private final OrtSession session;
     private final CharacterModel secondary;
-    private final Map<String,Integer> vocab=new HashMap<>();
+    private final Map<String,Integer> wordsByFeature=new HashMap<>();
+    private final Trigrams gramsByFeature=new Trigrams();
     private final double temp,high,low;
     public final String version;
     static final Cue[] TAGS={Cue.PAYMENT,Cue.CREDENTIALS,Cue.URGENCY,Cue.ISOLATION,Cue.EMERGENCY,Cue.AUTHORITY,Cue.REMOTE_ACCESS};
@@ -36,7 +37,15 @@ public final class IntentModel implements AutoCloseable {
             String[] h=br.readLine().split("\t");
             version=h[0]+(trial?"+char21":"");temp=Double.parseDouble(h[1]);high=Double.parseDouble(h[2]);low=Double.parseDouble(h[3]);
             int idx=2;
-            for(String s;(s=br.readLine())!=null;)vocab.put(s,idx++);
+            for(String s;(s=br.readLine())!=null;idx++){
+                if(s.startsWith("="))wordsByFeature.put(s,idx);
+                if(s.codePointCount(0,s.length())==3){
+                    int first=s.codePointAt(0),afterFirst=Character.charCount(first);
+                    int second=s.codePointAt(afterFirst);
+                    int third=s.codePointAt(afterFirst+Character.charCount(second));
+                    gramsByFeature.put(Trigrams.pack(first,second,third),idx);
+                }
+            }
         }
         try(InputStream in=a==null?new FileInputStream(dir+"intent.onnx"):a.open("intent.onnx");
             OrtSession.SessionOptions opts=new OrtSession.SessionOptions()){
@@ -155,7 +164,7 @@ public final class IntentModel implements AutoCloseable {
             // Distant verbs can refer to an unrelated object such as an emailed receipt.
             request|=lastObject>=0 && lastVerb>=0 && Math.abs(lastObject-lastVerb)<=4;
             int i=(w-start)*9,base=i;
-            Integer word=vocab.get("="+words[w]);
+            Integer word=wordsByFeature.get("="+words[w]);
             if(word!=null){input[i++]=word;familiar++;}
             // Prefix/suffix fit in the same 10-code-point limit as the trained features.
             String token=words[w];
@@ -167,8 +176,8 @@ public final class IntentModel implements AutoCloseable {
             }
             if(count<cs.length)cs[count++]='$';
             for(int j=0;j+2<count;j++){
-                Integer gram=vocab.get(new String(cs,j,3));
-                if(gram!=null)input[i++]=gram;
+                int gram=gramsByFeature.get(Trigrams.pack(cs[j],cs[j+1],cs[j+2]));
+                if(gram!=0)input[i++]=gram;
             }
             if(i==base)input[i]=1;
         }
@@ -195,6 +204,44 @@ public final class IntentModel implements AutoCloseable {
         }
         if(rules.level.compareTo(l)>0)l=rules.level;
         return new Score(new Finding(l,cues),score,version,enough);
+    }
+    /** Model vocabulary only: does not retain tokens from inspected text. */
+    private static final class Trigrams {
+        private long[] keys=new long[16];
+        private int[] ids=new int[16];
+        private int size;
+        // Three disjoint 21-bit fields cover every Unicode code point without collisions.
+        static long pack(int a,int b,int c){return ((long)a<<42)|((long)b<<21)|c;}
+        private int slot(long key){
+            long mixed=key^(key>>>33);
+            mixed*=0xff51afd7ed558ccdL;
+            mixed^=mixed>>>33;
+            int mask=ids.length-1;
+            int i=(int)mixed&mask;
+            while(ids[i]!=0 && keys[i]!=key)i=(i+1)&mask;
+            return i;
+        }
+        int get(long key){return ids[slot(key)];}
+        void put(long key,int id){
+            int i=slot(key);
+            if(ids[i]==0){
+                if(size>=ids.length/2){
+                    long[] oldKeys=keys;
+                    int[] oldIds=ids;
+                    keys=new long[oldIds.length*2];
+                    ids=new int[keys.length];
+                    for(int j=0;j<oldIds.length;j++)if(oldIds[j]!=0){
+                        int to=slot(oldKeys[j]);
+                        keys[to]=oldKeys[j];
+                        ids[to]=oldIds[j];
+                    }
+                    i=slot(key);
+                }
+                size++;
+                keys[i]=key;
+            }
+            ids[i]=id; // vocabulary duplicates, if any, keep the last line as before
+        }
     }
     public synchronized void close()throws OrtException{session.close();}
 }

@@ -21,7 +21,9 @@ public final class MainActivity extends Activity {
     private final ExecutorService work=Executors.newSingleThreadExecutor();
     private LinearLayout page;
     private ScrollView scroll;
+    // Detector sessions are owned only by the serial worker.
     private Detector engine;
+    private IntentModel textEngine;
     private String selection;
     private String selectedName(){
         if(selection.isEmpty())return "Automatic · multilingual";
@@ -219,11 +221,31 @@ public final class MainActivity extends Activity {
     private void runMessageCheck(String s){
         startPage("Checking message…");add(new ProgressBar(this),32);
         work.execute(()->{
-            try(IntentModel model=new IntentModel(getAssets(),BuildConfig.SAATH_LAB)){
-                IntentModel.Score score=model.inspect(s);
+            if(disposed)return;
+            try{
+                IntentModel.Score score;
+                if(engine!=null)score=engine.analyzeText(s);
+                else{
+                    if(textEngine==null)textEngine=new IntentModel(getAssets(),BuildConfig.SAATH_LAB);
+                    score=textEngine.inspect(s);
+                }
                 runOnUiThread(()->{if(!disposed)show(score.finding,null,false,null,null);});
-            }catch(Exception | LinkageError e){fail("The local classifier is unavailable.");}
+            }catch(Exception | LinkageError e){
+                closeTextEngine();
+                fail("The local classifier is unavailable.");
+            }
         });
+    }
+    private void closeTextEngine(){
+        IntentModel model=textEngine;
+        textEngine=null;
+        if(model!=null)try{model.close();}catch(Exception | LinkageError ignored){}
+    }
+    private void readyAudio() throws Exception{
+        if(engine!=null)return;
+        LanguagePack pack=selection.isEmpty()?null:LanguagePack.open(this,selection);
+        closeTextEngine();
+        engine=Detector.forScamDetection(getAssets(),pack,BuildConfig.SAATH_LAB);
     }
     @Override protected void onActivityResult(int code,int result,Intent data) {
         super.onActivityResult(code,result,data);
@@ -279,7 +301,7 @@ public final class MainActivity extends Activity {
             work.execute(()->{
                 try {
                     if(stop || disposed)return;
-                    if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
+                    readyAudio();
                     Runnable gap=()->runOnUiThread(()->{
                         if(!disposed){state.markGap();refresh.run();}
                     });
@@ -335,7 +357,7 @@ public final class MainActivity extends Activity {
                 clip=AudioInput.read(getContentResolver(),uri,()->disposed);
                 if(disposed) return;
                 if(clip.samples.length<2*Detector.RATE) {fail("Too short. Try a longer clip.");return;}
-                if(engine==null) engine=Detector.forScamDetection(getAssets(),selection.isEmpty()?null:LanguagePack.open(this,selection),BuildConfig.SAATH_LAB);
+                readyAudio();
                 Detector.Result r=engine.analyze(clip.samples);
                 boolean cut=clip.truncated;
                 AudioInput.Quality q=clip.quality;
@@ -456,9 +478,18 @@ public final class MainActivity extends Activity {
         if(concealTranscript!=null)concealTranscript.run();
         super.onPause();
     }
+    @Override protected void onStop(){
+        // Keep the text-only engine warm for repeated foreground checks, not while hidden.
+        if(!disposed)work.execute(this::closeTextEngine);
+        super.onStop();
+    }
     @Override protected void onDestroy(){
         disposed=true;stop=true;
-        work.execute(()->{if(engine!=null)try{engine.close();}catch(Exception ignored){}});
+        work.execute(()->{
+            closeTextEngine();
+            if(engine!=null)try{engine.close();}catch(Exception | LinkageError ignored){}
+            engine=null;
+        });
         work.shutdown();
         super.onDestroy();
     }

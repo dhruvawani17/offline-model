@@ -35,6 +35,8 @@ for name in Lexicon Pressure LocalSignals HostChecks CharacterModel IntentModel 
     sources+=("detector/src/main/java/org/saath/detector/$name.java")
 done
 "$javac" --release 17 -encoding UTF-8 -cp "$cp" -d "$classes" "${sources[@]}" \
-    tests/TextEngineTest.java tests/SignalsTest.java
+    tests/TextEngineTest.java tests/SignalsTest.java tests/TrigramParity.java
 "$java" -ea -cp "$classes:$cp" org.saath.detector.TextEngineTest "$assets"
 "$java" -ea -cp "$classes:$cp" org.saath.detector.SignalsTest "$assets"
+
+"$java" -ea -cp "$classes:$cp" org.saath.detector.TrigramParity "$assets"

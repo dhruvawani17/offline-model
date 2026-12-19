@@ -70,3 +70,7 @@ On compact phones in portrait and landscape, start from the actual launcher icon
 ## Live warning and transcript privacy
 
 On a dedicated device, use only a fictional and consented speakerphone test. When a warning appears, check that the suggested action is visible above the timer, that repeating the same severity does not produce repeated TalkBack announcements, and that a stronger warning replaces a review without later downgrading it. Stop Saath and verify that only the checker stops, not the phone call. For a recorded clip, check the transcript starts hidden, appears only after Show transcript, clears from the visible page on Hide transcript or Home, and stays hidden on return until requested again. Keep screenshots and transcripts out of test evidence; record pass/fail and device details only.
+
+## Repeated text checks
+
+Use a generated or public test message, not a private message. On a cold run, open the standard app and check text. In the same foreground session, clear and repeat, then check another message. Confirm decisions remain stable for the same input. Background the app and return to repeat a check, then try an audio check followed by another text check. Record tap-to-result time and sampled memory separately for each phase on both old and current phones. The foreground reuse path should open one text runtime per active text-only stretch, release it on stop or before audio starts, and use the loaded audio detector's text runtime when available. Do not infer device latency or peak memory from the Linux host reuse benchmark.

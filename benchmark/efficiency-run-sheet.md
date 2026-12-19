@@ -22,3 +22,5 @@ bash tools/benchmark-intent-host.sh /tmp/IntentModel.java
 ```
 
 The runner rotates baseline/candidate order across separate warmed JVMs and rejects output-digest differences. Its allocation statistic covers Java objects allocated by the calling thread, not the ONNX native heap. Fixture replays and microbenchmark timing do not replace physical-device evidence. Use the [paced device run](../ANDROID-QA.md) to observe source pacing separately from inference backpressure before measuring visible alert timing in full calls.
+
+For the foreground text-session change, run `bash tools/benchmark-intent-session-reuse.sh` on Linux with Java 17 and Android SDK 35. It compares opening/closing the shipped ONNX session for each fixture with opening one session for the same requests, alternating in ABBA order. It does not exercise Android Activity events. For the production feature-packing change, use the baseline-vs-candidate text harness above with the frozen `51d39bb7a7f5d8db948e35c1d089e50b6a749632` source as the baseline.
