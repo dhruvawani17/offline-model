@@ -192,7 +192,7 @@ public final class Talk extends Activity {
         }
         String mic=active==null&&workerBusy!=null?"Finishing audio cleanup…":
                 state.isMicActive()?"Microphone on.":"Microphone off.";
-        String limitations=state.hasGap()&&state.severity()>0?" Some speech could not be checked.":"";
+        String limitations=state.hasGap()?" Some remote audio could not be checked.":"";
         if(!TextUtils.equals(coverage.getText(),mic+limitations))coverage.setText(mic+limitations);
     }
     private void begin(String ip){
@@ -254,11 +254,20 @@ public final class Talk extends Activity {
                 failure="Local speech detector unavailable.";
                 try(Detector detector=Detector.forScamDetection(getAssets(),null,false)){
                     Runnable gap=()->update(link,()->{state.coverageGap();refreshCall();});
+                    Runnable unavailable=()->update(link,()->{
+                        state.coverageGap();
+                        state.record(Verdict.inputUnavailable(Verdict.SourceType.REMOTE_AUDIO,
+                            Verdict.REASON_ANALYSIS_UNAVAILABLE,System.currentTimeMillis(),
+                            Verdict.Coverage.unknown()));
+                        refreshCall();
+                    });
                     try(CallSession session=new CallSession(detector,r->{
-                        int rank=r.finding.level==Pressure.Level.WARNING?2:r.finding.level==Pressure.Level.REVIEW?1:0;
-                        boolean clearSpeech=!r.transcript.trim().isEmpty();
-                        update(link,()->{state.finding(rank,clearSpeech);refreshCall();});
-                    },gap)){
+                        org.saath.detector.Verdict verdict=org.saath.detector.Verdict.fromResult(r,
+                            org.saath.detector.Verdict.SourceType.REMOTE_AUDIO,null,null,
+                            System.currentTimeMillis(),null,null,
+                            org.saath.detector.Verdict.Coverage.unknown());
+                        update(link,()->{state.record(verdict);refreshCall();});
+                    },unavailable)){
                         failure="Call ended or audio was interrupted.";
                         try{
                             Media.talk(this,link,session,gap,

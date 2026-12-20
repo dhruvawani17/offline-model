@@ -6,10 +6,10 @@ import org.saath.detector.Pressure;
 
 public final class ResultGuidanceTest {
     public static void main(String[] args) {
-        check(Pressure.Level.WARNING, ResultGuidance.WARNING, "Possible scam", "Stop");
-        check(Pressure.Level.REVIEW, ResultGuidance.REVIEW, "Verify this request", "Pause");
-        check(Pressure.Level.INCONCLUSIVE, ResultGuidance.INCONCLUSIVE, "Not enough evidence",
-            "cannot tell if the request is safe");
+        check(Pressure.Level.WARNING, ResultGuidance.WARNING, "Strong fraud evidence", "Stop");
+        check(Pressure.Level.REVIEW, ResultGuidance.REVIEW, "Suspicious evidence", "Pause");
+        check(Pressure.Level.INCONCLUSIVE, ResultGuidance.INCONCLUSIVE, "Inconclusive",
+            "Not enough evidence");
 
         Set<String> titles = new HashSet<>();
         for (Pressure.Level level : Pressure.Level.values()) {
@@ -30,6 +30,18 @@ public final class ResultGuidanceTest {
         next("Leave the link closed", Pressure.Cue.LINK);
         next("Call the person on the number you already know", Pressure.Cue.NEW_NUMBER);
         next("Do not send money");
+        for (Pressure.Level level : Pressure.Level.values()) {
+            ResultGuidance guidance = ResultGuidance.forLevel(level);
+            String copy = (guidance.title + " " + guidance.action).toLowerCase();
+            for (String forbidden : new String[]{"verified caller", "protected"}) {
+                if (copy.contains(forbidden))
+                    throw new AssertionError("Unsafe legacy guidance word: " + forbidden);
+            }
+            if (java.util.regex.Pattern.compile("\\bsafe\\b").matcher(copy).find())
+                throw new AssertionError("Bare safe word in guidance: " + copy);
+        }
+        if (!ResultGuidance.INCONCLUSIVE.action.toLowerCase().contains("cannot confirm"))
+            throw new AssertionError("Inconclusive guidance must not give payment advice");
         System.out.println(titles.size() + " distinct result statuses and their protective action passed");
     }
 
@@ -43,7 +55,7 @@ public final class ResultGuidanceTest {
     private static void check(Pressure.Level level, ResultGuidance expected, String title, String actionCue) {
         ResultGuidance actual = ResultGuidance.forLevel(level);
         if (actual != expected || !actual.title.equals(title) || !actual.action.contains(actionCue)) {
-            throw new AssertionError("Unexpected result guidance for " + level);
+            throw new AssertionError("Unexpected result guidance for " + level + ": " + actual.title + " / " + actual.action);
         }
     }
 }

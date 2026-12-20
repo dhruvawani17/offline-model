@@ -65,23 +65,49 @@ final class SimMonitor {
         });
     }
     static final class Verdict {
-        private int peak;
+        private final CallVerdictLog log=new CallVerdictLog();
         synchronized String voice(float margin){
-            return (peak==2?"Possible scam · End call and verify independently":"Checking Hindi and Hinglish locally")
-                +"\n"+(!Float.isFinite(margin)?"Voice unscorable":margin>=3?"Experimental synthetic voice signal · unconfirmed":"Voice origin unknown");
+            String voice=!Float.isFinite(margin)?"Voice unscorable":margin>=3?"Experimental synthetic voice signal · unconfirmed":"Voice origin unknown";
+            String base=displayText();
+            return base.isEmpty()?"Checking Hindi and Hinglish locally\n"+voice:base+"\n"+voice;
         }
         synchronized String live(){
-            peak=2;
-            return "Possible scam · End call and verify independently";
+            log.present(org.saath.detector.Verdict.fromRank(2,true,
+                org.saath.detector.Verdict.SourceType.REMOTE_AUDIO,System.currentTimeMillis()));
+            return displayText();
         }
         synchronized String render(Detector.Result r){
-            int rank=r.finding.level==Pressure.Level.WARNING?2:r.finding.level==Pressure.Level.REVIEW?1:0;
-            peak=Math.max(peak,rank);
-            String speech=peak==2?"Possible scam · End call and verify independently":
-                peak==1?"Pause and verify the request":r.transcript.isEmpty()?"No clear speech · coverage uncertain":"Checking speech · identity unknown";
+            log.present(org.saath.detector.Verdict.fromResult(r,
+                org.saath.detector.Verdict.SourceType.REMOTE_AUDIO,null,null,
+                System.currentTimeMillis(),null,null,
+                org.saath.detector.Verdict.Coverage.unknown()));
             String voice=r.windows==0?"Voice unscorable":r.hasSyntheticSignal()?"Experimental synthetic voice signal · unconfirmed":
                 "Voice origin unknown";
-            return speech+"\n"+voice;
+            return displayText()+"\n"+voice;
+        }
+        private String displayText(){
+            CallVerdictLog.Display display=log.snapshot();
+            org.saath.detector.Verdict retained=display.earlierWarningRetained?display.retained:null;
+            org.saath.detector.Verdict current=display.current;
+            org.saath.detector.Verdict primary=retained!=null?retained:current;
+            if(primary==null)return "";
+            StringBuilder out=new StringBuilder();
+            if(retained!=null){
+                out.append(org.saath.detector.Verdict.Copy.retainedLine(retained,display.retainedTimestampMillis)).append('\n');
+                out.append(org.saath.detector.Verdict.Copy.detail(retained));
+                String action=org.saath.detector.Verdict.Copy.action(retained);
+                if(!action.isEmpty())out.append(' ').append(action);
+                if(current!=null && current!=retained){
+                    out.append("\nCurrent check: ").append(org.saath.detector.Verdict.Copy.title(current))
+                        .append(" — ").append(org.saath.detector.Verdict.Copy.detail(current));
+                }
+            }else{
+                out.append(org.saath.detector.Verdict.Copy.title(primary)).append('\n')
+                    .append(org.saath.detector.Verdict.Copy.detail(primary));
+                String action=org.saath.detector.Verdict.Copy.action(primary);
+                if(!action.isEmpty())out.append(' ').append(action);
+            }
+            return out.toString();
         }
     }
     private void capture(Object id){

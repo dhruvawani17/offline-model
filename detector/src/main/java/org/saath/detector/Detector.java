@@ -32,10 +32,10 @@ public final class Detector implements AutoCloseable {
         public final int windows;
         /** Provisional abstention band. This is a raw logit difference, not a likelihood. */
         public boolean hasSyntheticSignal() { return windows>0 && medianSpoofMargin>=3.0f; }
-        private Result(String text, String lang, float margin, int n, IntentModel.Score score, boolean context, boolean audible) {
+        Result(String text, String lang, float margin, int n, IntentModel.Score score, boolean context, boolean audible) {
             this(text,lang,margin,n,score,context,audible,"");
         }
-        private Result(String text,String lang,float margin,int n,IntentModel.Score score,boolean context,boolean audible,String fallback) {
+        Result(String text,String lang,float margin,int n,IntentModel.Score score,boolean context,boolean audible,String fallback) {
             transcript=text; translation=lang.equals("en") ? text : fallback; language=lang;
             translationReview=!fallback.isEmpty();
             modelVersion=score.version; risk=score.enoughEvidence?score.risk:Double.NaN;
@@ -242,7 +242,7 @@ public final class Detector implements AutoCloseable {
     synchronized Result withHistory(Result current,String previous)throws OrtException{
         if(previous.isEmpty() || current.transcript.isEmpty() ||
                 current.finding.level==Pressure.Level.WARNING)return current;
-        IntentModel.Score combined=analyzeText(previous+" "+current.transcript);
+        IntentModel.Score combined=analyzeText(TranscriptDedup.merge(previous,current.transcript));
         if(combined.finding.level.compareTo(current.finding.level)<=0)return current;
         // Old statements alone must not produce repeat alerts on an unrelated turn.
         if(combined.finding.level.compareTo(analyzeText(previous).finding.level)<=0)return current;

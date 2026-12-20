@@ -59,6 +59,8 @@ jobs:
           python3 -m unittest discover -s benchmark -p test_voice_origin_gate.py
           bash tools/test-pcm-resampler.sh
           bash tools/test-microphone-loop.sh
+          bash tools/test-capture-monitor.sh
+          bash tools/test-verdict-contract.sh
           bash tools/test-call-session-reuse.sh
           bash tools/test-call-session-diagnostics.sh
           bash tools/test-talk-mic-pump.sh
@@ -66,9 +68,10 @@ jobs:
         run: |
           classes="$RUNNER_TEMP/saath-status-test"
           mkdir -p "$classes"
-          javac --release 8 -d "$classes" \
-            app/src/main/java/org/saath/app/{SpeakerphoneStatus,MessageInput,ResultGuidance,SharedInput}.java \
-            detector/src/main/java/org/saath/detector/{Pressure,Lexicon}.java \
+          javac --release 8 -encoding UTF-8 -d "$classes" \
+            tests/java8/org/saath/detector/{Detector,IntentModel}.java \
+            detector/src/main/java/org/saath/detector/{Pressure,Lexicon,Verdict,CallVerdictLog}.java \
+            app/src/main/java/org/saath/app/{CaptureMonitor,SpeakerphoneStatus,MessageInput,ResultGuidance,SharedInput}.java \
             tests/{SpeakerphoneStatusTest,MessageInputTest,ResultGuidanceTest,SharedInputTest}.java
           for test in SpeakerphoneStatusTest MessageInputTest ResultGuidanceTest SharedInputTest; do
             java -cp "$classes" org.saath.app."$test"
@@ -85,7 +88,10 @@ jobs:
         run: |
           classes="$RUNNER_TEMP/saath-talk-presentation"
           mkdir -p "$classes"
-          javac --release 8 -d "$classes" talk/src/main/java/org/saath/talk/TalkPresentation.java tests/TalkPresentationTest.java
+          javac --release 8 -encoding UTF-8 -d "$classes" \
+            tests/java8/org/saath/detector/{Detector,IntentModel}.java \
+            detector/src/main/java/org/saath/detector/{Pressure,Lexicon,Verdict,CallVerdictLog}.java \
+            talk/src/main/java/org/saath/talk/TalkPresentation.java tests/TalkPresentationTest.java
           java -cp "$classes" org.saath.talk.TalkPresentationTest
       - name: Build and verify the separate Saath Talk APK
         run: |

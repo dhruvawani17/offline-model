@@ -1,11 +1,14 @@
 package org.saath.app;
 
+import android.content.res.AssetManager;
 import org.saath.detector.Detector;
+import org.saath.detector.Verdict;
 
 /** Audio coverage and recovery copy; never overrides the detector's warning level. */
 final class AudioResultGuidance {
+    static final int CLIP_LIMIT_SECONDS = 120;
     static final String CLIP_LIMIT =
-        "Audio after " + Detector.MAX_SAMPLES / Detector.RATE + " seconds was not checked. " +
+        "Audio after " + CLIP_LIMIT_SECONDS + " seconds was not checked. " +
         "For a later request, choose a short excerpt that includes what was said before it.";
 
     private AudioResultGuidance(){}

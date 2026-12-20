@@ -125,6 +125,7 @@ public final class CallSessionReuseTest {
 // Host-only doubles covering the surfaces that CallSession itself calls. Only
 // the test observes buffer identities; the actual detector consumes synchronously.
 final class Detector {
+    enum Quality { INSUFFICIENT_AUDIO, NO_TRANSCRIPT, LIMITED_EVIDENCE, ANALYZED }
     static final int RATE=16000, FRAME=64640;
     final boolean pipelineVoice=false;
     final List<float[]> buffers=new ArrayList<>();
@@ -132,7 +133,12 @@ final class Detector {
     Consumer<float[]> inspect=ignored->{};
     static final class Result {
         final String transcript="";
-        final Pressure.Finding finding=new Pressure.Finding();
+        final Pressure.Finding finding=new Pressure.Finding(Pressure.Level.WARNING,EnumSet.of(Pressure.Cue.CREDENTIALS));
+        final Quality quality=Quality.ANALYZED;
+        final String modelVersion="",language="";
+        final Set<String> languages=Collections.emptySet();
+        final double risk=1;
+        final boolean translationReview=false;
     }
     Result analyzeWindow(float[] samples,Object ignored,Float[] scores) {
         buffers.add(samples);
@@ -143,8 +149,4 @@ final class Detector {
     Result withHistory(Result result,String previous) { return result; }
     Result analyze(float[] samples) { throw new AssertionError("Research preview enabled"); }
     float scoreFrame(float[] samples,int offset) { throw new AssertionError("Voice pipeline enabled"); }
-}
-final class Pressure {
-    enum Level { WARNING }
-    static final class Finding { final Level level=Level.WARNING; }
 }

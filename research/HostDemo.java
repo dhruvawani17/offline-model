@@ -24,7 +24,15 @@ public final class HostDemo {
                 }
                 var result=queue.poll(45,TimeUnit.SECONDS);
                 if(result==null || result.finding.level!=Pressure.Level.WARNING)throw new AssertionError();
-                System.out.println("Mock OEM stream, 400 synthetic 20 ms packets, "+result.finding.level);
+                Verdict verdict=Verdict.fromResult(result,Verdict.SourceType.HOST_AUDIO,
+                    null,null,System.currentTimeMillis(),null,null,Verdict.Coverage.unknown());
+                CallVerdictLog log=new CallVerdictLog();
+                CallVerdictLog.Display display=log.present(verdict);
+                if(!display.title().equals(Verdict.State.STRONG_FRAUD_EVIDENCE.label))
+                    throw new AssertionError("Unexpected verdict title: "+display.title());
+                System.out.println("Mock OEM stream, 400 synthetic 20 ms packets, "+display.title()
+                    +" — "+Verdict.Copy.detail(verdict)+" "+Verdict.Copy.action(verdict));
+                log.end();
             }
         }
     }

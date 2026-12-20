@@ -112,8 +112,8 @@ public final class MainActivity extends Activity {
         if(button.getParent()==liveFooter)clearLiveFooter();
     }
     private void startPage(String title) {
+        if(concealTranscript!=null){concealTranscript.run();concealTranscript=null;}
         clearLiveFooter();
-        concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
         TextView heading=text(title,32,INK,28,false);
@@ -232,8 +232,8 @@ public final class MainActivity extends Activity {
             box(primary?0xff155b48:0xffeff4f0,24),null));
     }
     private void home(){
+        if(concealTranscript!=null){concealTranscript.run();concealTranscript=null;}
         clearLiveFooter();
-        concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         TextView brand=text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",21,INK,0,true);
         brand.setCompoundDrawablePadding(dp(10));
@@ -247,7 +247,7 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
         text("Keep Saath open to check what the microphone hears on speakerphone.",17,DIM,6,false);
         homeAction("Start speakerphone check","Manual microphone check · Experimental",3,true,this::speakerphoneConsent);
-        text("Android may block the mic during calls. No alert does not mean safe.",14,DIM,8,false);
+        text("Android may block the mic during calls. No alert does not confirm the call is legitimate.",14,DIM,8,false);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
 
         resultSection("Check a message",28);
@@ -270,7 +270,7 @@ public final class MainActivity extends Activity {
 
     private void speakerphoneConsent(){
         new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
-            .setMessage("Get everyone’s consent before starting. Switching apps or locking the phone stops this microphone check. Android may block it even on speakerphone. No alert does not mean the call is safe. Stop Saath when the call ends.")
+            .setMessage("Get everyone’s consent before starting. Switching apps or locking the phone stops this microphone check. Android may block it even on speakerphone. No alert does not confirm the call is legitimate. Stop Saath when the call ends.")
             .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
                 else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
@@ -383,7 +383,8 @@ public final class MainActivity extends Activity {
                     if(textEngine==null)textEngine=new IntentModel(getAssets(),BuildConfig.SAATH_LAB);
                     score=textEngine.inspect(s);
                 }
-                runOnUiThread(()->{if(!disposed)show(score.finding,null,false,null,null);});
+                Verdict verdict=Verdict.fromText(score,Verdict.SourceType.TEXT,System.currentTimeMillis());
+                runOnUiThread(()->{if(!disposed)show(verdict,null,verdict.coverage,null,null);});
             }catch(Exception | LinkageError e){
                 closeTextEngine();
                 fail("The local classifier is unavailable.");
@@ -468,23 +469,48 @@ public final class MainActivity extends Activity {
                 }
                 if(!TextUtils.equals(coverage.getText(),state.coverage()))coverage.setText(state.coverage());
             };
+            final CaptureMonitor monitor=new CaptureMonitor(Verdict.SourceType.SPEAKERPHONE_MICROPHONE,
+                ()->System.nanoTime()/1_000_000L,
+                (m,event)->runOnUiThread(()->{
+                    if(!disposed){state.capture(m,event);refresh.run();}
+                }));
+            final Verdict.Coverage[] finalCoverage={Verdict.Coverage.unknown()};
+            final CallSession[] sessionRef={null};
             work.execute(()->{
                 try {
                     if(stop || disposed)return;
                     readyAudio();
-                    Runnable gap=()->runOnUiThread(()->{
+                    Runnable onGap=()->runOnUiThread(()->{
                         if(!disposed){state.markGap();refresh.run();}
                     });
-                    try(CallSession session=new CallSession(engine,r->{
-                        int level=r.finding.level==Pressure.Level.WARNING?2:r.finding.level==Pressure.Level.REVIEW?1:0;
-                        boolean hasSpeech=!r.transcript.trim().isEmpty();
+                    Runnable onUnavailable=()->{
+                        CallSession active=sessionRef[0];
+                        Verdict.Coverage at=active==null?finalCoverage[0]:active.coverage(stop);
+                        finalCoverage[0]=at;
                         runOnUiThread(()->{
-                            if(!disposed){state.result(level,hasSpeech);refresh.run();}
+                            if(!disposed){
+                                state.markGap();
+                                state.coverage(at);
+                                state.record(Verdict.inputUnavailable(Verdict.SourceType.SPEAKERPHONE_MICROPHONE,
+                                    Verdict.REASON_ANALYSIS_UNAVAILABLE,System.currentTimeMillis(),at));
+                                refresh.run();
+                            }
                         });
-                    },gap)){
+                    };
+                    try(CallSession session=new CallSession(engine,r->{
+                        CallSession active=sessionRef[0];
+                        Verdict.Coverage at=active==null?finalCoverage[0]:active.coverage(stop);
+                        finalCoverage[0]=at;
+                        Verdict verdict=Verdict.fromResult(r,Verdict.SourceType.SPEAKERPHONE_MICROPHONE,
+                            null,null,System.currentTimeMillis(),null,null,at);
+                        runOnUiThread(()->{
+                            if(!disposed){state.coverage(at);state.record(verdict);refresh.run();}
+                        });
+                    },onUnavailable)){
+                        sessionRef[0]=session;
                         try {
                             if(!stop){
-                                AudioInput.microphone(this,()->stop || disposed,session,gap,
+                                AudioInput.microphone(this,()->stop || disposed,session,onGap,
                                     ()->runOnUiThread(()->{
                                         if(disposed || stop)return;
                                         indicator.setText("MICROPHONE CHECK ON");
@@ -493,8 +519,9 @@ public final class MainActivity extends Activity {
                                         time.setBase(SystemClock.elapsedRealtime());
                                         time.start();
                                         state.start();
+                                        state.capture(monitor,monitor.state());
                                         refresh.run();
-                                    }));
+                                    }),monitor);
                             }
                         } finally {
                             runOnUiThread(()->{
@@ -504,18 +531,20 @@ public final class MainActivity extends Activity {
                                 indicator.setBackground(box(DIM,24));
                                 indicator.setText("MICROPHONE OFF · FINISHING CHECK");
                             });
-                            session.finishInput();
+                            try { session.finishInput(); }
+                            finally { finalCoverage[0]=session.coverage(stop); }
                         }
                     }
                 }catch(Exception | LinkageError e){
                     runOnUiThread(()->{if(!disposed)state.fail();});
                 }finally {runOnUiThread(()->{
                     recording=false;time.stop();
+                    state.coverage(finalCoverage[0]);
+                    state.finish(finalCoverage[0],stop);
                     if(disposed)return;
                     indicator.setBackground(box(DIM,24));
                     indicator.setText("MICROPHONE OFF");
                     finishLiveFooter(end);
-                    state.finish();
                     refresh.run();
                     action("Back to home",true,this::home);
                 });}
@@ -528,40 +557,32 @@ public final class MainActivity extends Activity {
             try {
                 clip=AudioInput.read(getContentResolver(),uri,()->disposed);
                 if(disposed) return;
-                if(clip.samples.length<2*Detector.RATE) {fail("Too short. Try a longer clip.");return;}
                 readyAudio();
-                Detector.Result r=engine.analyze(clip.samples);
-                boolean cut=clip.truncated;
+                ClipAnalysis.Outcome outcome=ClipAnalysis.run(engine,clip.samples,sourceType(mode),
+                    ()->disposed || stop,clip.totalSeconds,clip.truncated);
+                Verdict verdict=outcome.verdict;
+                Detector.Result r=outcome.strongest;
+                Verdict.Coverage coverage=outcome.coverage;
                 AudioInput.Quality q=clip.quality;
-                runOnUiThread(()->{if(!disposed)show(r.finding,r,cut,mode,q);});
+                runOnUiThread(()->{if(!disposed)show(verdict,r,coverage,mode,q);});
             }catch(Exception | LinkageError e){fail("Couldn’t check this audio. Try a local WAV, MP3, M4A, OGG or AAC file with clear speech.");}
             finally {if(clip!=null)Arrays.fill(clip.samples,0);}
         });
+    }
+    private static Verdict.SourceType sourceType(SourceMode mode){
+        if(mode==null)return Verdict.SourceType.TEXT;
+        switch(mode){
+            case SPEAKERPHONE:return Verdict.SourceType.SPEAKERPHONE_MICROPHONE;
+            case SHARED_VOICE_NOTE:return Verdict.SourceType.SHARED_VOICE_NOTE;
+            case FILE:
+            default:return Verdict.SourceType.FILE;
+        }
     }
     private void fail(String msg){runOnUiThread(()->{recording=false;if(!disposed)error(msg);});}
     private void error(String msg){
         startPage("Unable to check");note(msg);
         if(fromShare)action("Done",true,this::finish);
         else action("Back",true,this::home);
-    }
-    private String cue(Pressure.Cue c){
-        switch(c){
-            case LANGUAGE_PATTERN:return "Experimental language check. Similar wording can occur in ordinary messages.";
-            case LINK:return "Link needs independent verification";
-            case JOB_FEE:return "Upfront fee connected to a job offer";
-            case MOVE_CHAT:return "Request to switch messaging apps";
-            case INSTALL_APP:return "App installation or APK link";
-            case COLLECT_REQUEST:return "Payment action presented as receiving money";
-            case PAYMENT: return "Money or payment";
-            case CREDENTIALS:return "Request for a private code";
-            case URGENCY:return "Time pressure";
-            case ISOLATION:return "Pressure to keep quiet or stay connected";
-            case EMERGENCY:return "Emergency claim";
-            case AUTHORITY:return "Reference to an authority";
-            case REMOTE_ACCESS:return "Request for device or screen access";
-            case NEW_NUMBER:return "Change of phone number";
-            default:return "";
-        }
     }
     private void resultSection(String title,int gap){
         TextView heading=text(title,19,INK,gap,true);
@@ -588,33 +609,35 @@ public final class MainActivity extends Activity {
         return line;
     }
 
-    private void show(Pressure.Finding f,Detector.Result r,boolean cut,SourceMode mode,AudioInput.Quality audioQuality){
-        ResultGuidance guidance=ResultGuidance.forLevel(f.level);
-        boolean warning=guidance==ResultGuidance.WARNING;
-        boolean review=guidance==ResultGuidance.REVIEW;
+    private void show(Verdict verdict,Detector.Result r,Verdict.Coverage coverage,SourceMode mode,AudioInput.Quality audioQuality){
+        boolean warning=verdict.isWarning();
+        boolean caution=verdict.isCaution();
+        boolean cut=coverage!=null ? coverage.truncated : verdict.coverage.truncated;
 
         startPage("Check result");
         LinearLayout summary=new LinearLayout(this);
         summary.setOrientation(LinearLayout.VERTICAL);
         summary.setPadding(dp(20),dp(18),dp(20),dp(18));
-        summary.setBackground(box(warning?0xffffede7:review?0xfffff3dd:0xffeef5f1,24));
+        summary.setBackground(box(warning?0xffffede7:caution?0xfffff3dd:0xffeef5f1,24));
         add(summary,16);
-        int accent=warning?RED:review?GOLD:INK;
-        summary.addView(resultSummaryText(guidance.title,25,accent,true));
-        TextView actionCopy=resultSummaryText(guidance.action,18,INK,false);
-        actionCopy.setPadding(0,dp(12),0,0);summary.addView(actionCopy);
-        TextView next=resultSummaryText(ResultGuidance.nextStep(f.cues),18,INK,true);
-        next.setPadding(0,dp(12),0,0);summary.addView(next);
+        int accent=warning?RED:caution?GOLD:INK;
+        summary.addView(resultSummaryText(Verdict.Copy.title(verdict),25,accent,true));
+        TextView detailCopy=resultSummaryText(Verdict.Copy.detail(verdict),18,INK,false);
+        detailCopy.setPadding(0,dp(12),0,0);summary.addView(detailCopy);
+        String actionCopy=Verdict.Copy.action(verdict);
+        if(!actionCopy.isEmpty()){
+            TextView next=resultSummaryText(actionCopy,18,INK,true);
+            next.setPadding(0,dp(12),0,0);summary.addView(next);
+        }
+        String coverageCopy=Verdict.Copy.coverageLine(verdict);
+        if(!coverageCopy.isEmpty())resultCard(coverageCopy,16,GOLD,0xfffff3dd,0xffdcc088,12);
+        String position=Verdict.Copy.evidencePosition(verdict);
+        if(!position.isEmpty())note(position);
 
         resultSection("What was checked",22);
+        note(Verdict.Copy.sourceLabel(verdict.sourceType));
         if(mode==SourceMode.SPEAKERPHONE)
-            note("Speakerphone check · Remote audio may be incomplete. Room echo and background noise can cause missed cues.");
-        else if(mode==SourceMode.SHARED_VOICE_NOTE)
-            note("Shared voice note · Offline check");
-        else if(r!=null)
-            note("Selected audio · Offline check");
-        else
-            note("Local checks only. Links were not opened or verified. No voice was analyzed.");
+            note("Room echo and background noise can cause missed cues.");
         if(r!=null){
             if(cut)resultCard(AudioResultGuidance.CLIP_LIMIT,16,GOLD,0xfffff3dd,0xffdcc088,10);
             String recovery=AudioResultGuidance.recovery(r.quality);
@@ -623,9 +646,12 @@ public final class MainActivity extends Activity {
                 note(AudioResultGuidance.recordingQuality(audioQuality.clipped()));
         }
 
-        if(!f.cues.isEmpty()) {
+        if(verdict.isRisk() && !verdict.evidenceCodes.isEmpty()) {
             resultSection("Signs Saath noticed",22);
-            for(Pressure.Cue c:f.cues)text("•  "+cue(c),17,INK,6,false);
+            for(String code:verdict.evidenceCodes){
+                String label=Verdict.Copy.evidenceLabel(code);
+                if(!label.isEmpty())text("•  "+label,17,INK,6,false);
+            }
         }
         if(r!=null){
             if(r.translationReview)note("A second check using an offline translation suggested a possible request. Translation errors can cause false alarms.");

@@ -1,38 +1,29 @@
 package org.saath.app;
 
+import java.util.Collections;
+import java.util.Set;
 import org.saath.detector.Pressure;
+import org.saath.detector.Verdict;
 
-/** Result copy only. Does not infer safety, identity, or a new verdict. */
+/** Legacy result copy adapter. All wording now comes from the central shared verdict contract. */
 enum ResultGuidance {
-    WARNING("Possible scam", "Stop before you act."),
-    REVIEW("Verify this request", "Pause before you act."),
-    INCONCLUSIVE("Not enough evidence", "This check cannot tell if the request is safe.");
+    WARNING(Verdict.fromRank(2, true, Verdict.SourceType.TEXT, 0L)),
+    REVIEW(Verdict.fromRank(1, true, Verdict.SourceType.TEXT, 0L)),
+    INCONCLUSIVE(Verdict.fromRank(0, false, Verdict.SourceType.TEXT, 0L));
 
-    static final String VERIFY = "Do not send money or share codes. Use an official app or call a number you already trust.";
+    static final String VERIFY = Verdict.Copy.nextStep(Collections.<Pressure.Cue>emptySet());
 
-    static String nextStep(java.util.Set<Pressure.Cue> cues) {
-        // One safe action first. The other observed signs remain visible beneath it.
-        if (cues.contains(Pressure.Cue.CREDENTIALS))
-            return "Don’t share the code. Contact the organisation through its official app or a number you already trust.";
-        if (cues.contains(Pressure.Cue.COLLECT_REQUEST))
-            return "Don’t approve the request. Open your UPI app directly and check who would receive the payment.";
-        if (cues.contains(Pressure.Cue.INSTALL_APP) || cues.contains(Pressure.Cue.REMOTE_ACCESS))
-            return "Don’t install the app or give anyone access to your screen. Contact the organisation through its official app.";
-        if (cues.contains(Pressure.Cue.PAYMENT) || cues.contains(Pressure.Cue.JOB_FEE))
-            return "Don’t pay yet. Verify the request through the official app or a number you already trust.";
-        if (cues.contains(Pressure.Cue.LINK))
-            return "Leave the link closed. Open the official app yourself to check the request.";
-        if (cues.contains(Pressure.Cue.NEW_NUMBER))
-            return "Call the person on the number you already know before acting.";
-        return VERIFY;
+    static String nextStep(Set<Pressure.Cue> cues) {
+        return Verdict.Copy.nextStep(cues);
     }
 
     final String title;
     final String action;
 
-    ResultGuidance(String title, String action) {
-        this.title = title;
-        this.action = action;
+    ResultGuidance(Verdict verdict) {
+        this.title = Verdict.Copy.title(verdict);
+        String sharedAction = Verdict.Copy.action(verdict);
+        this.action = sharedAction.isEmpty() ? Verdict.Copy.detail(verdict) : sharedAction;
     }
 
     static ResultGuidance forLevel(Pressure.Level level) {

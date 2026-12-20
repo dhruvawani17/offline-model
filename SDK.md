@@ -29,21 +29,41 @@ Initialize once on a worker. For a clip, call `engine.analyze(mono)` on that wor
 
 For text up to 8,192 characters, call `engine.analyzeText(text)` or create `new IntentModel(context.getAssets())` in a try-with-resources block on a worker. `Pressure.inspect` alone runs only the legacy policy. Trained scores cover the transcript, while the final decision includes rule evidence. `Score.risk` is an uncalibrated model output outside the training domain. Disregard it when `enoughEvidence` is false. A standalone signal may still prompt review. None of the levels should be used to approve a transaction.
 
-For rolling checks, create a fresh session for each conversation. Host methods below represent the host's own warning UI. Callbacks run on the SDK worker. Post any UI work to the main thread.
+For rolling checks, create a fresh session for each conversation. Host methods below represent the host's own warning UI. Callbacks run on the SDK worker. Post any UI work to the main thread. Present every host through the shared `Verdict` states and `Verdict.Copy`:
+
+- `Input unavailable`, `Insufficient speech` and `Inconclusive` show no warning and no payment advice.
+- `Assessed without indicators` shows no warning and never says the call is safe or verified.
+- `Suspicious evidence` shows caution; `Strong fraud evidence` shows high risk and only the evidence codes that matched the finding.
+- `Verdict.score` is nullable: null when analysis did not run. Never substitute zero.
+- `CallVerdictLog` keeps earlier supported warnings with their first timestamp, shows the current state separately, and clears all references on `end()`.
 
 ```java
 Detector engine = Detector.forScamDetection(context.getAssets(), null, false);
+CallVerdictLog presentation = new CallVerdictLog();
 CallSession session = new CallSession(engine, result -> {
-    if (result.finding.level == Pressure.Level.WARNING) {
-        presentWarning(result.finding.cues);
-    } else if (result.finding.level == Pressure.Level.REVIEW) {
-        suggestIndependentCheck();
-    }
-}, () -> markAnalysisUnavailable());
+    Verdict verdict = Verdict.fromResult(result, Verdict.SourceType.HOST_AUDIO,
+        null, null, System.currentTimeMillis(), null, null, Verdict.Coverage.unknown());
+    CallVerdictLog.Display display = presentation.present(verdict);
+    showState(display.title(), display.detail());
+}, () -> showUnavailable(Verdict.Copy.detail(
+    Verdict.inputUnavailable(Verdict.SourceType.HOST_AUDIO, Verdict.REASON_ANALYSIS_UNAVAILABLE,
+        System.currentTimeMillis(), Verdict.Coverage.unknown()))));
 
 // For each decoded frame, 16 kHz mono signed PCM16. A 20 ms packet is 320 samples.
 boolean accepted = session.offer(frame, frame.length);
-if (!accepted) markAnalysisGap();
+if (!accepted) showCoverageGap(session.coverage(false));
+```
+
+Ending a call:
+
+```java
+try {
+    session.finishInput();
+    Verdict.Coverage coverage = session.coverage(false);
+} finally {
+    session.close();
+    presentation.end();
+}
 ```
 
 One session collects eight seconds before the first inference and advances every four seconds. It takes packets up to four seconds. Inference is asynchronous. If the worker is occupied when the next window completes, that window is dropped and offer returns false. No growing queue or blocking inference on the audio thread. A bounded transcript history combines consecutive windows for up to 60 seconds of input and at most 3,600 preceding characters. Expiration is checked on submission. Closing clears the history. A paused session retains references until the next submission or close. Overlapping speech may repeat. The engine only uses a combined assessment when its level increases above both pieces. The host should deduplicate repeated alerts and end the session on hangup.

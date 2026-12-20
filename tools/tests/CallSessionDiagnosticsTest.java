@@ -8,9 +8,27 @@ public final class CallSessionDiagnosticsTest {
     private static final int STEP=4*Detector.RATE;
 
     public static void main(String[] args)throws Exception {
+        coverageIncludesCurrentCallback();
         countsOneQueuedTwoDroppedAndOneTail();
         distinguishesDetectorAndHostCallbackFailures();
         System.out.println("PASS: per-session CallSession diagnostics");
+    }
+
+    private static void coverageIncludesCurrentCallback()throws Exception {
+        CallSession[] active=new CallSession[1];
+        double[] observed=new double[2];
+        AtomicInteger count=new AtomicInteger();
+        try(CallSession session=new CallSession(new Detector(), r->{
+            observed[count.getAndIncrement()]=active[0].coverage(false).checkedSeconds;
+        },()->{throw new AssertionError("Unexpected unavailable");})) {
+            active[0]=session;
+            for(int i=0;i<3;i++){
+                session.offer(new short[STEP],STEP);
+                session.awaitIdle();
+            }
+            require(count.get()==2 && observed[0]==8 && observed[1]==12,
+                "Coverage must include current analysis without counting overlap twice");
+        }
     }
 
     private static void countsOneQueuedTwoDroppedAndOneTail()throws Exception {

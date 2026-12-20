@@ -1,5 +1,9 @@
 # Saath work plan
 
+## 20 December 2026 · Verdict and coverage integration
+
+Next verify interrupted microphone input, route changes, permission loss and partial file coverage on Android devices. Require accurate coverage and visible retained warnings without carrying history to the next call. Complete target SDK migration and release artifact testing. Keep real-call accuracy and power claims pending independent field and physical-device measurements.
+
 ## 20 December 2026 · Local branch integration
 
 BUILD-001 passed the real Mac regression run after adding the missing TextEngineTest dependency. API 37 consent and share smoke checks passed. Next verify API 26/29/30, migrate target SDK and benchmark the optional speech gate against baseline on physical phones before enabling it. Require equal or better warning coverage, no increase in benign interruptions and measured energy benefit.
