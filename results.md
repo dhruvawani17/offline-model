@@ -489,3 +489,31 @@ The combined JDK 17 / SDK 35 cloud build assembled the standard debug APK, instr
 
 - Standard Launcher now opens the checker directly. The redesigned screen has a live-call action, an embedded text/link composer and secondary file/tools entry points. PhoneActivity retains its dialer routes and remains available through settings. The mic remains off until explicit consent. While capture is active, the first strong warning requests one platform haptic and an assertive accessibility update; later windows do not repeat the same cue. No thresholds or model weights changed.
 - Reviewed lightweight and large ASR options and added a scoped cross-model comparison to the run sheet. Whisper Base remains the shipped ASR baseline until Tiny or another candidate passes actual Hindi/Hinglish cue and old-phone performance checks. No phone, physical haptic, field detection or new model performance result from this patch. Android CI is triggered on push.
+
+## Offline reliability install · 19 December 2026
+
+At fd1b645, `./gradlew :app:installDebug` succeeded in 46 seconds on one Android 17 emulator (Medium_Phone_API_37.0). [Local APK](app/build/outputs/apk/debug/app-debug.apk) · [Gradle warnings](build/reports/problems/problems-report.html). Install only. No physical device, call or unseen audio test in this run.
+
+## Branch and release audit · 19 December 2026
+
+- [Audit and decisions](REPO-AUDIT.md). Verified both remote heads and three unique local heads. Fresh checks on fd1b645 only. 48 tools and 11 benchmark Python tests passed. Call diagnostics, reuse, microphone, PCM and Talk pump scripts passed. Forced backlog dropped two full windows. Debug APK zip alignment passed at 16 KB. Native loading remains untested.
+- Offline lint failed on missing lint-gradle 31.12.0. After dependency retrieval, [app lint](app/build/reports/lint-results-debug.txt) failed with five errors and 16 warnings. Talk had 13 warnings and detector two, both zero errors. SDK metadata confirms the API 30 content capture method is guarded at 29 in two activities. No physical crash reproduction.
+- Host scripts initially lacked ANDROID_HOME. After setting it, text checks passed including 65 policy cases. [Mac runner](tools/test-mac.sh) failed with 45 compilation errors from test dependencies. First narrowed retry omitted TextEngineTest. Restricting the test sources to EngineTest, AudioTest and TextEngineTest completed engine checks and 21 fixture replays with 2 warnings, 8 reviews and 11 inconclusive results. Hindi emergency fixture received review and English warning. These are host regression outputs without a field accuracy denominator. No new live call, unseen clone, training, device latency or Google comparison result. No source fixes or merges in this audit.
+
+## Consumer product requirements · 19 December 2026
+
+Reviewed [MainActivity](app/src/main/java/org/saath/app/MainActivity.java#L589), [PhoneService](app/src/main/java/org/saath/app/PhoneService.java), [build configuration](app/build.gradle) and [Play target requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en). Current manual recording stops on pause and target SDK 35 needs updating. Documented [screen contracts, background modes and proposed energy tests](MARKET-READY.md). No runtime changes, battery results, usability trials or new detection measurements in this review.
+
+## Dot operating prompt · 19 December 2026
+
+Prepared [company roles, implementation assignments and release gates](DOT-CEO.md). This is an instruction handoff only. No agents were launched, no software changed and no release was approved.
+
+## Autonomous discovery setup · 19 December 2026
+
+Added discovery and prioritization to [DOT-CEO.md](DOT-CEO.md). Initial scheduling request lacked a thread destination. Retry returned ACTIVE for the device-only daily Codex automation. Execution and product outcomes remain unverified.
+
+## 20 December 2026 · AND-001 and UX-001
+
+Reproduced five lint errors and 16 warnings. Updated [privacy regression](tools/test_phone_privacy.py) failed before the fix. Guarded both inputs at [Android API 30](https://developer.android.com/reference/android/view/View#setImportantForContentCapture(int)), retained secure windows, added dark navigation fallback for API 26, qualified the light variant at 27 and corrected typeface constants. Added app and detector lint to CI. Made foreground-only microphone limits and denial explicit.
+
+Offline debug assembly and all three lint tasks succeeded. [App lint](app/build/reports/lint-results-debug.txt) now reports zero errors and 14 warnings. Independent static review passed and all 48 tooling tests passed twice across implementation and review. [Debug APK](app/build/outputs/apk/debug/app-debug.apk) SHA-256 50778709612226c9aa0f13654ed363187031f4389e26a0ac7fa8ee1f21479e94. No runtime, field audio, battery or model evaluation this cycle. Release remains pending.

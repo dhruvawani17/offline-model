@@ -220,7 +220,7 @@ public final class MainActivity extends Activity {
         TextView hero=text("Check while you talk",42,INK,6,false);
         hero.setLetterSpacing(-.035f);
         if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
-        text("Get warnings about risky requests during a speakerphone call.",17,DIM,6,false);
+        text("Keep Saath open to check what the microphone hears on speakerphone.",17,DIM,6,false);
         homeAction("Start speakerphone check","Manual microphone check · Experimental",3,true,this::speakerphoneConsent);
         text("Saath does not listen automatically and may miss what the other caller says.",14,DIM,8,false);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
@@ -244,7 +244,7 @@ public final class MainActivity extends Activity {
 
     private void speakerphoneConsent(){
         new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
-            .setMessage("Put the call on speakerphone and get everyone’s consent before starting. Saath listens through the microphone while this screen is open. It can miss quiet or unclear speech. Stop the check when the call ends.")
+            .setMessage("Get everyone’s consent and turn on speakerphone. Saath uses the microphone and may miss the caller’s voice. Switching apps or locking the phone stops this check. Tap Stop when the call ends.")
             .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
                 else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
@@ -278,7 +278,7 @@ public final class MainActivity extends Activity {
         input.setBackground(editorStates);
         input.setPadding(dp(16),dp(16),dp(16),dp(16));
         input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        if(Build.VERSION.SDK_INT>=29)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
+        if(Build.VERSION.SDK_INT>=30)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setMinLines(2); input.setMaxLines(5);
@@ -346,7 +346,9 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] p,int[] r){
         super.onRequestPermissionsResult(code,p,r);
-        if(code==2 && r.length>0 && r[0]==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
+        if(code!=2)return;
+        if(r.length>0 && r[0]==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
+        else error("Check not started. Microphone access is off. You can still check messages and audio files.");
     }
     private void progress(){
         startPage("Checking audio…");

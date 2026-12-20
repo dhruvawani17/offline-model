@@ -21,7 +21,10 @@ class PhonePrivacyTest(unittest.TestCase):
         source = (APP / "PhoneActivity.java").read_text()
         self.assertIn("number.setSaveEnabled(false)", source)
         self.assertIn("number.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO)", source)
-        self.assertRegex(source, r'if\(Build\.VERSION\.SDK_INT>=29\)\s+number\.setImportantForContentCapture')
+        for filename, field in (("PhoneActivity.java", "number"), ("MainActivity.java", "input")):
+            view = (APP / filename).read_text()
+            self.assertRegex(view, rf'if\(Build\.VERSION\.SDK_INT>=30\)\s*{field}\.setImportantForContentCapture\(View\.IMPORTANT_FOR_CONTENT_CAPTURE_NO\)')
+            self.assertIn("WindowManager.LayoutParams.FLAG_SECURE", view)
         self.assertIn("IME_FLAG_NO_PERSONALIZED_LEARNING", source)
         self.assertIn("WindowManager.LayoutParams.FLAG_SECURE", source)
         self.assertIn("extends PhonePage", source)

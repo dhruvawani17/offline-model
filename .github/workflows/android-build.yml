@@ -87,7 +87,7 @@ jobs:
           java -cp "$classes" org.saath.talk.TalkPresentationTest
       - name: Build and verify the separate Saath Talk APK
         run: |
-          ./gradlew --no-daemon :talk:assembleDebug :talk:assembleDebugAndroidTest :talk:lintDebug
+          ./gradlew --no-daemon :talk:assembleDebug :talk:assembleDebugAndroidTest :talk:lintDebug :app:lintDebug :detector:lintDebug
           apk=talk/build/outputs/apk/debug/talk-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_talk_manifest.py

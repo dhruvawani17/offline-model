@@ -1,5 +1,29 @@
 # Saath work plan
 
+## 20 December 2026 · Android compatibility
+
+AND-001 passed build, lint and independent static review. UX-001 consent and denial feedback implemented. Next test launcher and dialer on API 26/29/30, plus lock, app switch and denied microphone without silent restart. Only API 37 system images installed here. Prioritize BUILD-001 Mac regression runner next while older device checks are pending, then PLATFORM-002 SDK migration. Hold release pending runtime evidence.
+
+## Autonomous discovery
+
+Daily at 09:00 local time, follow [the discovery cycle](DOT-CEO.md) in the scheduled Codex thread. Check active work before editing. Rank evidence-backed opportunities, implement the highest-value feasible improvement, test it and record any remaining blockers. Start with open release blockers.
+
+## Dot implementation handoff · 19 December 2026
+
+Use [DOT-CEO.md](DOT-CEO.md) for ownership and review. Start with AND-001, UX-001 and QA-001. Require evidence from a separate reviewer for independent acceptance. Record unavailable staffing, devices and datasets as pending. No release authorization is implied.
+
+## Consumer launch and background reliability · 19 December 2026
+
+Use the [product specification](MARKET-READY.md) for release scope. First fix API compatibility, target API 36 or higher and separate checker and phone permissions. Then validate localized coverage states, interruption handling and event-driven screening. Qualify partner audio separately. Measure idle and call energy against matched controls on physical older phones before advertising battery performance. Require the specified safety, accessibility and rollback gates before rollout.
+
+## All-branch release review · 19 December 2026
+
+Follow the [prioritized audit](REPO-AUDIT.md). Hold the reliability merge for zero app lint errors, API 26/29 launch checks and a reproducible Mac test runner. Investigate the Hindi emergency fixture against English without tuning on the holdout. Require a verified partner audio route and sustained physical-phone evidence before claiming automatic SIM support. Keep VAD experimental and voice verdicts disabled pending independent validation against the linked gates.
+
+## Offline reliability build · 19 December 2026
+
+Debug install passed on API 37. Next verify offline launch and microphone consent on an older physical phone. Installation alone cannot establish detection quality.
+
 ## Model candidate decision · 19 December 2026
 
 Use the [model runtime candidate matrix](benchmark/model-runtime-candidates.md). Test one-thread text inference first on Android, then compare no-spin with two threads; do not combine host percentages. Keep the latency-favorable speech default and existing warning gates until handset evidence supports a different configuration. Keep the synthetic conversation-state challenger out of production until it improves timely recall on fresh, consented Hindi/Hinglish audio without adding unacceptable benign interruptions.
