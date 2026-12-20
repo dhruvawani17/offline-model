@@ -79,6 +79,8 @@ jobs:
         run: python3 tools/fetch.py
       - name: Assemble standard debug app, benchmark runner, and detector SDK
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+      - name: Check standard app and detector API compatibility and lint
+        run: ./gradlew --no-daemon :app:lintDebug :detector:lintDebug
       - name: Verify Saath Talk presentation states
         run: |
           classes="$RUNNER_TEMP/saath-talk-presentation"
@@ -87,7 +89,7 @@ jobs:
           java -cp "$classes" org.saath.talk.TalkPresentationTest
       - name: Build and verify the separate Saath Talk APK
         run: |
-          ./gradlew --no-daemon :talk:assembleDebug :talk:assembleDebugAndroidTest :talk:lintDebug :app:lintDebug :detector:lintDebug
+          ./gradlew --no-daemon :talk:assembleDebug :talk:assembleDebugAndroidTest :talk:lintDebug
           apk=talk/build/outputs/apk/debug/talk-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_talk_manifest.py

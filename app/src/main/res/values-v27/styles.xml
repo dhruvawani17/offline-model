@@ -1,5 +1,5 @@
 <resources>
-    <style name="AppTheme" parent="BaseAppTheme">
+    <style name="AppTheme" parent="@style/SaathBase">
         <item name="android:navigationBarColor">#F7F8F4</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

@@ -116,7 +116,7 @@ def missing_outcome_bounds(events, measured, enrolled):
     }
 
 
-def summarize_arm(trials, index):
+def summarize_arm(trials, index, harm_deadlines=False):
     counts, delays = Counter(), []
     states = {label: Counter() for label in ("benign", "risky")}
     measured_benign_ms = 0
@@ -136,6 +136,11 @@ def summarize_arm(trials, index):
         counts["risky"] += 1
         timely = on_time(warning, cue, deadline)
         counts["risky_timely_any"] += int(timely or on_time(review, cue, deadline))
+        if harm_deadlines:
+            warning_5s = timely and warning - cue <= 5000
+            review_5s = on_time(review, cue, deadline) and review - cue <= 5000
+            counts["risk_warning_5s"] += int(warning_5s)
+            counts["risk_any_5s"] += int(warning_5s or review_5s)
         if timely:
             counts["risky_timely_warning"] += 1
             delays.append(warning - cue)
@@ -165,6 +170,10 @@ def summarize_arm(trials, index):
             if not scored:
                 observation_flags.append(label + "_none_scored")
     return {
+        **({
+            "five_second_warning_recall_all_risky": rate(counts["risk_warning_5s"], recall_total),
+            "five_second_any_recall_all_risky": rate(counts["risk_any_5s"], recall_total),
+        } if harm_deadlines else {}),
         "coverage": rate(counts["scored"] + counts["abstained"], len(trials)),
         "abstention": rate(counts["abstained"], counts["scored"] + counts["abstained"]),
         "coverage_by_label": coverage_by_label,
@@ -189,7 +198,7 @@ def summarize_arm(trials, index):
     }
 
 
-def summarize(trials):
+def summarize(trials, harm_deadlines=False):
     matched = Counter()
     for meta, asr, gold in trials:
         _, _, _, _, label, cue, deadline, _ = meta
@@ -198,7 +207,8 @@ def summarize(trials):
         a, g = on_time(asr[2], cue, deadline), on_time(gold[2], cue, deadline)
         matched["both" if a and g else "asr_only" if a else "gold_only" if g else "neither"] += 1
     return {
-        "trials": len(trials), "asr": summarize_arm(trials, 0), "gold": summarize_arm(trials, 1),
+        "trials": len(trials), "asr": summarize_arm(trials, 0, harm_deadlines),
+        "gold": summarize_arm(trials, 1, harm_deadlines),
         "timely_warning_matched_risky": {
             "total": sum(matched.values()),
             **{key: matched[key] for key in ("both", "asr_only", "gold_only", "neither")},
@@ -206,7 +216,7 @@ def summarize(trials):
     }
 
 
-def score(manifest, observations, digest):
+def score(manifest, observations, digest, *, harm_deadlines=False):
     require(hashlib.sha256(manifest).hexdigest() == digest, "Manifest SHA-256 mismatch")
     cases, observed = read_manifest(manifest), rows(observations, OBSERVATIONS)
     require(cases.keys() == observed.keys(), "Report one outcome for every registered case")
@@ -217,9 +227,9 @@ def score(manifest, observations, digest):
     # Never pool public speech controls or scripted trials with genuine calls.
     report_cohorts = {
         cohort: {
-            "overall": summarize(trials),
+            "overall": summarize(trials, harm_deadlines),
             "by_language_device_route": [
-                {"language": language, "device": device, "route": route, **summarize(group)}
+                {"language": language, "device": device, "route": route, **summarize(group, harm_deadlines)}
                 for (language, device, route), group in sorted(stratify(trials).items())
             ],
         }
@@ -255,6 +265,8 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("observations", nargs="?", type=Path)
     parser.add_argument("--sha256")
+    parser.add_argument("--harm-deadlines", action="store_true",
+                        help="Report 5-second recall only for independently frozen, uncapped harm deadlines")
     args = parser.parse_args()
     try:
         raw = args.manifest.read_bytes()
@@ -262,7 +274,8 @@ def main():
             read_manifest(raw)
             print(hashlib.sha256(raw).hexdigest())
         else:
-            print(json.dumps(score(raw, args.observations.read_bytes(), args.sha256), indent=2))
+            print(json.dumps(score(raw, args.observations.read_bytes(), args.sha256,
+                                   harm_deadlines=args.harm_deadlines), indent=2))
     except (OSError, ValueError) as exc:
         # Do not echo local paths, input rows or recordings in diagnostics.
         parser.error(str(exc) if isinstance(exc, ValueError) else "Could not read local CSV")

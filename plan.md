@@ -253,3 +253,14 @@ Make the path from **Share → Saath** to the first safe action fast and clear. 
 ## Live-first Android entry and model selection · 19 December 2026
 
 Put the consented foreground speakerphone route on the actual launcher, alongside a direct paste composer and a separate optional settings screen. Preserve all explicit mic, share, and dialer paths. Test tactile strong-warning delivery and cancellation on hardware. Use the [Hindi/Hinglish model shortlist](benchmark/model-runtime-candidates.md#shortlist-for-hindi-and-hinglish-live-scam-checks) to compare verified text, Base and Tiny before changing the on-device defaults. Native SIM downlink requires authorized system integration and is not part of the standard APK promise.
+
+## Compatibility release guard · 19 December 2026
+
+Run standard app lint in the Android build workflow. Guard Android 11 content-capture APIs on Android 10 and keep a legible navigation fallback on Android 8. Device launch, text entry and dialer settings on distinct API 26/29 phones remain required; passing portable CI does not replace them.
+
+## Local product sprint · 19 December 2026
+
+- AND-001: preserve Android 8 navigation and Android 10 guard fixes; resolve standard app lint's remaining Typeface errors using the named normal style. Reviewer checks the same source snapshot.
+- UX-001: add permission-free guided refund practice and explicit local coverage states; retain live-first launcher and no changes to microphone or dialer wiring. Acceptance: practice, back, and denial paths with role absent; no app launches, permissions, storage or detector work from practice. Verify layout on smaller physical phones before expansion.
+- QA-001: record failures and exact tests, then verify integrated debug/SDK/Talk builds and app lint locally. Do not push. Emulator/device calls, TalkBack, API 26/29, VAD/energy and field validation stay open until measured.
+- Next separate work: API 36 migration with 16 KB native compatibility, independent held-out field samples, and authorized live partner integration. Keep background capture and clone warnings disabled by default.

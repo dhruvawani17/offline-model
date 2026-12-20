@@ -107,6 +107,16 @@ public final class OfflineBenchmark extends Instrumentation {
         }
     }
     @Override public void onStart(){
+        if ("true".equals(arguments.getString("consent_smoke"))) {
+            ConsentSmoke.run(this);
+            return;
+        }
+        String shareSmoke=arguments.getString("share_entry_smoke");
+        if ("true".equals(shareSmoke) || "recreate".equals(shareSmoke)) {
+            ShareEntrySmoke.run(this, "recreate".equals(shareSmoke));
+            return;
+        }
+
         Bundle metrics=new Bundle();
         Context app=getTargetContext();
         PowerManager power=app.getSystemService(PowerManager.class);

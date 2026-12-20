@@ -133,6 +133,28 @@ class FieldQualityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.evaluate()
 
+    def test_five_second_boundary(self):
+        self.manifest_rows = [
+            f"{key(i)},{key(i+10)},scripted-call,hi-en,arm32,host,risky,1000,{d},10000"
+            for i, d in enumerate((9000, 6000, 9000, 9000, 9000), 1)
+        ]
+        self.outcome_rows = [
+            f"{key(1)},scored,,6000,not-run,,",
+            f"{key(2)},scored,6000,6000,not-run,,",
+            f"{key(3)},scored,6000,6001,not-run,,",
+            f"{key(4)},abstained,,,not-run,,",
+            f"{key(5)},scored,,999,not-run,,",
+        ]
+        manifest = csv_bytes(MANIFEST, self.manifest_rows)
+        report = score(manifest, csv_bytes(OBSERVATIONS, self.outcome_rows),
+                       hashlib.sha256(manifest).hexdigest(), harm_deadlines=True)
+        arm = report["cohorts"]["scripted-call"]["overall"]["asr"]
+        self.assertEqual(arm["timely_warning_recall_all_risky"]["events"], 2)
+        self.assertEqual(arm["five_second_warning_recall_all_risky"]["estimate"], 1 / 5)
+        self.assertEqual(arm["five_second_any_recall_all_risky"]["estimate"], 2 / 5)
+        self.assertNotIn("five_second_warning_recall_all_risky",
+                         self.evaluate()["cohorts"]["scripted-call"]["overall"]["asr"])
+
     def test_cli_hash_flow(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -146,6 +168,9 @@ class FieldQualityTest(unittest.TestCase):
             score_cmd = command + [str(outcomes), "--sha256", freeze]
             output = json.loads(subprocess.check_output(score_cmd, text=True))
             self.assertEqual(output, self.evaluate())
+            opted_in = json.loads(subprocess.check_output(score_cmd + ["--harm-deadlines"], text=True))
+            self.assertEqual(opted_in["cohorts"]["field-call"]["overall"]["asr"]
+                             ["five_second_warning_recall_all_risky"]["events"], 1)
             manifest.write_bytes(manifest.read_bytes().replace(b"arm32", b"arm99", 1))
             check = subprocess.run(score_cmd, capture_output=True, text=True)
             self.assertEqual(check.returncode, 2)

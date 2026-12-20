@@ -25,6 +25,10 @@ public final class LocalSignals {
     private static final Pattern SENSITIVE=words("verify|login|log in|password|pin|otp|update|kyc|unlock|verify now|पासवर्ड|ओटीपी|पिन");
     private static final Pattern PAY=words("pay|transfer|deposit now|send money|bhar do|bharo|जमा करें|भरो|भरा|पैसे भेजो");
     private static final Pattern RECEIVE=words("receive (?:money|a refund|payment|your refund)|get (?:a refund|cashback|your refund)|refund lene|पैसे पाने|पैसे मिळवण्यासाठी");
+    // Match this specific refund/collect pairing without widening the general payment rules.
+    private static final Pattern UPI_REFUND_COLLECT=words(
+            "(?i:to[ \\t]+receive[ \\t]+(?:a|your)[ \\t]+upi[ \\t]+refund"
+            +"(?:[ \\t]*,[ \\t]*|[ \\t]+)approve[ \\t]+(?:this|the)[ \\t]+collect[ \\t]+request)");
     private static final Pattern APPROVE=words("enter (?:your )?(?:upi )?pin|approve (?:the )?(?:collect|payment|request)|scan (?:the )?qr|pin daalo|पिन डालें|पिन टाका");
     private static final Pattern NEG=words("do not|don t|never|shouldn t|no (?:joining |registration )?fee|mat karo|mat karna|मत करो|न करें|करू नका|(?:koi )?(?:(?:joining|registration|processing|advance) )?(?:fee|fees|charge) (?:nahi|nahin|nhi)(?: hai| lagegi)?");
     private static boolean hit(Pattern pattern,String s){return pattern.matcher(s).find();}
@@ -76,7 +80,7 @@ public final class LocalSignals {
             cues.add(Cue.INSTALL_APP);
             warn|=support && (apk || hit(INSTALL,s));
         }
-        if(hit(RECEIVE,s) && (collect || hit(APPROVE,s))){
+        if((hit(RECEIVE,s) && (collect || hit(APPROVE,s))) || hit(UPI_REFUND_COLLECT,raw)){
             cues.add(Cue.COLLECT_REQUEST);warn=true;
         }
         return new Finding(warn?Level.WARNING:cues.isEmpty()?Level.INCONCLUSIVE:Level.REVIEW,cues);

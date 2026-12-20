@@ -19,7 +19,7 @@ public final class MainActivity extends Activity {
     private static final int INK=0xff103c34, DIM=0xff45645e, GREEN=0xff105849, BG=0xfff7f8f4,
         RED=0xff902d19, GOLD=0xff744409;
     private final ExecutorService work=Executors.newSingleThreadExecutor();
-    private LinearLayout page;
+    private LinearLayout page, liveFooter;
     private ScrollView scroll;
     // Detector sessions are owned only by the serial worker.
     private Detector engine;
@@ -90,6 +90,9 @@ public final class MainActivity extends Activity {
     }
     private void note(String s){text(s,16,DIM,10,false);}
     private Button action(String msg,boolean primary,Runnable fn){
+        return add(newAction(msg,primary,fn),13);
+    }
+    private Button newAction(String msg,boolean primary,Runnable fn){
         Button b=new Button(this);b.setText(msg);b.setAllCaps(false);b.setTextSize(17);
         b.setTextColor(primary?Color.WHITE:GREEN);b.setMinHeight(dp(56));
         b.setSingleLine(false);b.setEllipsize(null);
@@ -98,9 +101,18 @@ public final class MainActivity extends Activity {
         if(!primary)bg.setStroke(dp(1),0xff748b82);
         b.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(primary?0x33ffffff:0x22105849),bg,null));
-        b.setOnClickListener(v->fn.run());return add(b,13);
+        b.setOnClickListener(v->fn.run());return b;
+    }
+    private void clearLiveFooter() {
+        liveFooter.removeAllViews();
+        liveFooter.setVisibility(View.GONE);
+    }
+    private void finishLiveFooter(Button button) {
+        button.setVisibility(View.GONE);
+        if(button.getParent()==liveFooter)clearLiveFooter();
     }
     private void startPage(String title) {
+        clearLiveFooter();
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",20,INK,0,true);
@@ -112,10 +124,16 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setFillViewport(true);
+        LinearLayout screen=new LinearLayout(this);screen.setOrientation(LinearLayout.VERTICAL);
+        screen.setBackgroundColor(BG);
+        scroll=new ScrollView(this);scroll.setFillViewport(true);
         page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(22),dp(25),dp(22),dp(36));scroll.addView(page);
-        scroll.setOnApplyWindowInsetsListener((v,i)->{
+        screen.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
+        liveFooter=new LinearLayout(this);liveFooter.setOrientation(LinearLayout.VERTICAL);
+        liveFooter.setPadding(dp(22),dp(8),dp(22),dp(12));liveFooter.setVisibility(View.GONE);
+        screen.addView(liveFooter,new LinearLayout.LayoutParams(-1,-2));
+        screen.setOnApplyWindowInsetsListener((v,i)->{
             if(Build.VERSION.SDK_INT>=35){
                 Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
                 v.setPadding(b.left,b.top,b.right,b.bottom);
@@ -124,11 +142,17 @@ public final class MainActivity extends Activity {
         });
         selection=getPreferences(MODE_PRIVATE).getString("speech","");
         if(!LanguagePack.installed(this).contains(selection))selection="";
-        setContentView(scroll);home();
+        setContentView(screen);
         Intent share=getIntent();
-        fromShare=state==null && Intent.ACTION_SEND.equals(share.getAction());
+        boolean freshShare=state==null && share!=null && Intent.ACTION_SEND.equals(share.getAction());
+        fromShare=freshShare || (state!=null && state.getBoolean("saath.fromShare",false));
         setIntent(new Intent());
-        if(fromShare){
+        if(fromShare && !freshShare){
+            error("This check wasn’t kept. Share the item again to recheck.");
+            return;
+        }
+        home();
+        if(freshShare){
             try{
                 switch(SharedInput.kind(share.getType())){
                     case TEXT:
@@ -208,6 +232,7 @@ public final class MainActivity extends Activity {
             box(primary?0xff155b48:0xffeff4f0,24),null));
     }
     private void home(){
+        clearLiveFooter();
         concealTranscript=null;
         page.removeAllViews();scroll.scrollTo(0,0);
         TextView brand=text(BuildConfig.SAATH_LAB?"Saath Lab 2.1":"Saath",21,INK,0,true);
@@ -222,14 +247,15 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
         text("Keep Saath open to check what the microphone hears on speakerphone.",17,DIM,6,false);
         homeAction("Start speakerphone check","Manual microphone check · Experimental",3,true,this::speakerphoneConsent);
-        text("Saath does not listen automatically and may miss what the other caller says.",14,DIM,8,false);
+        text("Android may block the mic during calls. No alert does not mean safe.",14,DIM,8,false);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
 
         resultSection("Check a message",28);
         text("Paste here or share a message from another app. Links stay closed.",15,DIM,6,false);
         messageComposer();
         homeAction("Check a voice note or audio file","Choose a file stored on this phone",2,false,this::pickAudio);
-        action("Settings and limits",false,this::checkSettings);
+        action("Try a practice check",false,this::practice);
+        action("Protection settings",false,this::checkSettings);
         // Don't pop up the keyboard or focus the editor while opening the app.
         page.setFocusableInTouchMode(true);
         page.requestFocus();
@@ -244,19 +270,63 @@ public final class MainActivity extends Activity {
 
     private void speakerphoneConsent(){
         new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
-            .setMessage("Get everyone’s consent and turn on speakerphone. Saath uses the microphone and may miss the caller’s voice. Switching apps or locking the phone stops this check. Tap Stop when the call ends.")
+            .setMessage("Get everyone’s consent before starting. Switching apps or locking the phone stops this microphone check. Android may block it even on speakerphone. No alert does not mean the call is safe. Stop Saath when the call ends.")
             .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
                 else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
             }).show();
     }
 
+    private void practice(){
+        startPage("Practice check");
+        note("Fictional example only. No message, payment or call is sent.");
+        resultCard("“To get your refund, approve this payment request first.”",
+                20,INK,0xffe4f1e9,0xffb6d3c9,18);
+        resultSection("What would you do?",20);
+        action("Approve the request",false,()->practiceResult(false));
+        action("Open my payment app myself",false,()->practiceResult(true));
+        action("Exit practice",false,this::home);
+    }
+
+    private void practiceResult(boolean verifiedIndependently){
+        startPage("Practice result");
+        resultSection(verifiedIndependently?"That’s the safer choice":"Pause before approving",20);
+        resultCard("Approving a payment request can send money. A refund should not require you to approve a debit.",
+                18,INK,0xffe4f1e9,0xffb6d3c9,12);
+        resultSection("What to do",20);
+        note("Open your payment app yourself and check who would receive the money. Don’t approve a request to receive a refund.");
+        note("This was a guided example, not an AI accuracy test.");
+        action("Back to checks",true,this::home);
+    }
+
+    private String callerScreeningStatus(){
+        if(Build.VERSION.SDK_INT<29)return "Android’s screening role is not available on this version.";
+        try {
+            android.app.role.RoleManager roles=getSystemService(android.app.role.RoleManager.class);
+            if(roles==null || !roles.isRoleAvailable(android.app.role.RoleManager.ROLE_CALL_SCREENING))
+                return "The screening role is unavailable on this device.";
+            if(roles.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING))
+                return "On for eligible calls. Checks caller information, not speech.";
+            return "Not enabled. Optional in Phone and caller ID settings.";
+        } catch(RuntimeException unavailable){
+            return "Unable to confirm whether caller screening is on.";
+        }
+    }
+
     private void checkSettings(){
-        startPage("Settings and limits");
+        startPage("Protection settings");
+        resultSection("Caller ID screening",18);
+        note(callerScreeningStatus());
+        resultSection("Call speech",18);
+        note(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
+            ?"Manual speakerphone only in this screen. The microphone stays off until you start a check."
+            :"Manual speakerphone only in this screen. Saath asks for the microphone after consent.");
+        resultSection("Messages and audio files",18);
+        note("Ready offline when you paste, share, or choose a file. No microphone needed.");
+        note("These checks can miss scams. They do not verify voice or video authenticity.");
         action("Speech language: "+selectedName(),false,this::language);
         action("Phone and caller ID settings",false,
                 ()->startActivity(new Intent(this,PhoneActivity.class)));
-        note("Caller ID checks do not listen to speech. Saath can miss scams and does not tell whether a voice is cloned.");
         action("Back to checks",true,this::home);
     }
 
@@ -278,7 +348,7 @@ public final class MainActivity extends Activity {
         input.setBackground(editorStates);
         input.setPadding(dp(16),dp(16),dp(16),dp(16));
         input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        if(Build.VERSION.SDK_INT>=30)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R)input.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO);
         input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setMinLines(2); input.setMaxLines(5);
@@ -372,10 +442,13 @@ public final class MainActivity extends Activity {
             status.setPadding(dp(20),dp(18),dp(20),dp(18));
             status.setBackground(box(0xffe8f0eb,24));
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            Button end=action("Cancel check",true,()->{
+            // Keep the only microphone stop action reachable as warnings grow or scroll.
+            Button end=newAction("Cancel check",true,()->{
                 stop=true;
                 indicator.setText("STOPPING CHECK");
             });
+            liveFooter.addView(end,new LinearLayout.LayoutParams(-1,-2));
+            liveFooter.setVisibility(View.VISIBLE);
             TextView coverage=text(state.coverage(),16,DIM,12,false);
             note("Stopping Saath does not end your phone call.");
             Chronometer time=new Chronometer(this);
@@ -414,7 +487,7 @@ public final class MainActivity extends Activity {
                                 AudioInput.microphone(this,()->stop || disposed,session,gap,
                                     ()->runOnUiThread(()->{
                                         if(disposed || stop)return;
-                                        indicator.setText("MICROPHONE RECORDING ACTIVE");
+                                        indicator.setText("MICROPHONE CHECK ON");
                                         indicator.setBackground(box(GREEN,24));
                                         end.setText("Stop Saath check");
                                         time.setBase(SystemClock.elapsedRealtime());
@@ -427,7 +500,7 @@ public final class MainActivity extends Activity {
                             runOnUiThread(()->{
                                 if(disposed)return;
                                 time.stop();
-                                end.setVisibility(View.GONE);
+                                finishLiveFooter(end);
                                 indicator.setBackground(box(DIM,24));
                                 indicator.setText("MICROPHONE OFF · FINISHING CHECK");
                             });
@@ -441,7 +514,7 @@ public final class MainActivity extends Activity {
                     if(disposed)return;
                     indicator.setBackground(box(DIM,24));
                     indicator.setText("MICROPHONE OFF");
-                    end.setVisibility(View.GONE);
+                    finishLiveFooter(end);
                     state.finish();
                     refresh.run();
                     action("Back to home",true,this::home);
@@ -587,6 +660,10 @@ public final class MainActivity extends Activity {
         TranscriptControl control=new TranscriptControl();
         control.hide();
         concealTranscript=control::hide;
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(fromShare)state.putBoolean("saath.fromShare",true);
     }
     @Override protected void onPause(){
         if(recording)stop=true;
