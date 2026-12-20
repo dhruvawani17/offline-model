@@ -245,9 +245,9 @@ public final class MainActivity extends Activity {
         TextView hero=text("Check while you talk",42,INK,6,false);
         hero.setLetterSpacing(-.035f);
         if(Build.VERSION.SDK_INT>=28)hero.setAccessibilityHeading(true);
-        text("Get warnings about risky requests during a speakerphone call.",17,DIM,6,false);
+        text("Try an on-device check for risky requests.",17,DIM,6,false);
         homeAction("Start speakerphone check","Manual microphone check · Experimental",3,true,this::speakerphoneConsent);
-        text("Saath does not listen automatically and may miss what the other caller says.",14,DIM,8,false);
+        text("Android may block the mic during calls. No alert does not mean safe.",14,DIM,8,false);
         if(BuildConfig.SAATH_LAB)note("Experimental build for controlled testing only.");
 
         resultSection("Check a message",28);
@@ -270,7 +270,7 @@ public final class MainActivity extends Activity {
 
     private void speakerphoneConsent(){
         new AlertDialog.Builder(this).setTitle("Check a speakerphone call?")
-            .setMessage("Put the call on speakerphone and get everyone’s consent before starting. Saath listens through the microphone while this screen is open. It can miss quiet or unclear speech. Stop the check when the call ends.")
+            .setMessage("Ask everyone before starting. Saath uses the microphone while this screen is open. Android may block it even on speakerphone. No alert does not mean the call is safe. Stop Saath when the call ends.")
             .setNegativeButton("Cancel",null).setPositiveButton("Start microphone",(d,w)->{
                 if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) analyze(null,SourceMode.SPEAKERPHONE);
                 else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},2);
@@ -485,7 +485,7 @@ public final class MainActivity extends Activity {
                                 AudioInput.microphone(this,()->stop || disposed,session,gap,
                                     ()->runOnUiThread(()->{
                                         if(disposed || stop)return;
-                                        indicator.setText("MICROPHONE RECORDING ACTIVE");
+                                        indicator.setText("MICROPHONE CHECK ON");
                                         indicator.setBackground(box(GREEN,24));
                                         end.setText("Stop Saath check");
                                         time.setBase(SystemClock.elapsedRealtime());
