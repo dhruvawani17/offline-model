@@ -16,6 +16,7 @@ public final class Detector implements AutoCloseable {
     public enum Quality { INSUFFICIENT_AUDIO, NO_TRANSCRIPT, LIMITED_EVIDENCE, ANALYZED }
     private final OrtSession acoustic;
     final boolean pipelineVoice;
+    private final StreamingVad vad;
     private boolean closed;
     public static final class Result {
         public final Pressure.Finding finding;
@@ -64,19 +65,33 @@ public final class Detector implements AutoCloseable {
     public static Detector forScamDetection(AssetManager assets, LanguagePack pack, boolean trial) throws Exception {
         return new Detector(Objects.requireNonNull(assets),"",pack,trial,false);
     }
+    /** Experimental conversation risk with Silero streaming VAD gate. */
+    static Detector forScamDetectionWithVad(AssetManager assets, LanguagePack pack, boolean trial, String vadModelPath) throws Exception {
+        StreamingVad v = new StreamingVad(Objects.requireNonNull(vadModelPath), 0.30f, 0.25f, 0.10f);
+        try {
+            return new Detector(Objects.requireNonNull(assets), "", pack, trial, false, v);
+        } catch (Exception | Error e) {
+            v.close();
+            throw e;
+        }
+    }
     Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial) throws Exception {
         this(assets,dir,pack,trial,true);
     }
     Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic) throws Exception {
-        this(assets,dir,pack,trial,voiceDiagnostic,-1,3);
+        this(assets,dir,pack,trial,voiceDiagnostic,null);
+    }
+    Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic,StreamingVad vad) throws Exception {
+        this(assets,dir,pack,trial,voiceDiagnostic,-1,3,vad);
     }
     public static Detector profileCall(AssetManager assets,int padding,int threads)throws Exception {
-        return new Detector(assets,"",null,false,true,padding,threads);
+        return new Detector(assets,"",null,false,true,padding,threads,null);
     }
     public static Detector forSystemCall(AssetManager assets)throws Exception {
         return profileCall(assets,50,1);
     }
-    private Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic,int padding,int threads) throws Exception {
+    private Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic,int padding,int threads,StreamingVad vad) throws Exception {
+        this.vad=vad;
         pipelineVoice=voiceDiagnostic && padding==50;
         selected=pack==null ? "" : pack.language;
         OfflineRecognizerConfig cfg = new OfflineRecognizerConfig();
@@ -99,9 +114,9 @@ public final class Detector implements AutoCloseable {
         model.setDebug(false);
         acoustic = voiceDiagnostic ? openAcoustic(assets,dir,Math.min(threads,2)) : null;
         try { intent=new IntentModel(assets,dir,trial); }
-        catch(Exception | Error e){if(acoustic!=null)acoustic.close();throw e;}
+        catch(Exception | Error e){if(acoustic!=null)acoustic.close();if(this.vad!=null)this.vad.close();throw e;}
         try { speech = new OfflineRecognizer(pack==null?assets:null,cfg); }
-        catch(RuntimeException | Error e) { intent.close();if(acoustic!=null)acoustic.close();throw e; }
+        catch(RuntimeException | Error e) { intent.close();if(acoustic!=null)acoustic.close();if(this.vad!=null)this.vad.close();throw e; }
     }
     private static OrtSession openAcoustic(AssetManager assets,String dir,int threads) throws IOException,OrtException {
         return openAcoustic(assets,dir,threads,false);
@@ -146,12 +161,20 @@ public final class Detector implements AutoCloseable {
         }
     }
     synchronized Result analyzeWindow(float[] pcm,Timings timings,Float[] prepared) throws OrtException {
+        return analyzeWindow(pcm,timings,prepared,false);
+    }
+    synchronized Result analyze(float[] pcm,Timings timings,boolean bypassAudibleGate) throws OrtException {
+        return analyzeWindow(pcm,timings,null,bypassAudibleGate);
+    }
+    private Result analyzeWindow(float[] pcm,Timings timings,Float[] prepared,boolean bypassAudibleGate) throws OrtException {
         if (closed) throw new IllegalStateException("Closed");
         if (pcm.length>MAX_SAMPLES) throw new IllegalArgumentException("Maximum window is 24 seconds");
         for (float sample : pcm)
             if (!Float.isFinite(sample) || Math.abs(sample)>1.001f)
                 throw new IllegalArgumentException("Expected normalized PCM");
-        if (pcm.length<2*RATE || !audible(pcm,0,pcm.length)) return new Result("","",Float.NaN,0,intent.inspect(""),false,false);
+        boolean minDuration = vad != null ? pcm.length < StreamingVad.FRAME : pcm.length < 2 * RATE;
+        boolean speechPresent = !minDuration && (bypassAudibleGate || (vad != null ? vadGate(vad, pcm) : audible(pcm, 0, pcm.length)));
+        if (!speechPresent) return new Result("","",Float.NaN,0,intent.inspect(""),false,false);
         long start=timings==null ? 0 : System.nanoTime();
         int n=0;
         float median=Float.NaN;
@@ -234,10 +257,23 @@ public final class Detector implements AutoCloseable {
         }
         return active>=35;
     }
+    private static boolean vadGate(StreamingVad v, float[] x) {
+        v.reset();
+        for (int pos = 0; pos < x.length; pos += 320) {
+            v.accept(x, pos, Math.min(320, x.length - pos));
+        }
+        return v.finishWindow();
+    }
     @Override public synchronized void close() throws OrtException {
         if (!closed) {
             closed=true;
-            try { speech.release(); } finally { try {intent.close();} finally {if(acoustic!=null)acoustic.close();} }
+            try { speech.release(); } finally {
+                try { intent.close(); } finally {
+                    try { if(acoustic!=null)acoustic.close(); } finally {
+                        if(vad!=null)vad.close();
+                    }
+                }
+            }
         }
     }
 }

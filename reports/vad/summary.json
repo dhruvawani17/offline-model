@@ -1,0 +1,89 @@
+{
+  "gates": {
+    "energy": {
+      "benign_alerts_remaining": 4,
+      "dropped_speech": [
+        "quiet_hi_36db",
+        "quiet_en_36db",
+        "short_0p5_en"
+      ],
+      "non_speech_asr_ms_if_run": 3961.88,
+      "non_speech_asr_ms_saved": 1927.272,
+      "non_speech_skipped": "3/5",
+      "passed_non_speech": [
+        "noise_m34",
+        "noise_m28"
+      ],
+      "quiet_speech_retained": "8/10",
+      "risky_warnings_retained": "27/28",
+      "short_speech_retained": "3/4",
+      "speech_recall": "55/58",
+      "stream25_speech_retained": "20/20",
+      "vad_p50_ms": 0.134,
+      "vad_p95_ms": 0.17,
+      "vad_total_ms": 10.314,
+      "vs_speakerphone_retained": "12/12"
+    },
+    "silero_0.20": {
+      "benign_alerts_remaining": 4,
+      "dropped_speech": [],
+      "non_speech_asr_ms_if_run": 3961.88,
+      "non_speech_asr_ms_saved": 3961.88,
+      "non_speech_skipped": "5/5",
+      "passed_non_speech": [],
+      "quiet_speech_retained": "10/10",
+      "risky_warnings_retained": "28/28",
+      "short_speech_retained": "4/4",
+      "speech_recall": "58/58",
+      "stream25_speech_retained": "20/20",
+      "vad_p50_ms": 43.083,
+      "vad_p95_ms": 97.147,
+      "vad_total_ms": 3179.371,
+      "vs_speakerphone_retained": "12/12"
+    },
+    "silero_0.30": {
+      "benign_alerts_remaining": 4,
+      "dropped_speech": [],
+      "non_speech_asr_ms_if_run": 3961.88,
+      "non_speech_asr_ms_saved": 3961.88,
+      "non_speech_skipped": "5/5",
+      "passed_non_speech": [],
+      "quiet_speech_retained": "10/10",
+      "risky_warnings_retained": "28/28",
+      "short_speech_retained": "4/4",
+      "speech_recall": "58/58",
+      "stream25_speech_retained": "20/20",
+      "vad_p50_ms": 46.653,
+      "vad_p95_ms": 103.627,
+      "vad_total_ms": 3416.753,
+      "vs_speakerphone_retained": "12/12"
+    },
+    "silero_0.50": {
+      "benign_alerts_remaining": 4,
+      "dropped_speech": [],
+      "non_speech_asr_ms_if_run": 3961.88,
+      "non_speech_asr_ms_saved": 3961.88,
+      "non_speech_skipped": "5/5",
+      "passed_non_speech": [],
+      "quiet_speech_retained": "10/10",
+      "risky_warnings_retained": "28/28",
+      "short_speech_retained": "4/4",
+      "speech_recall": "58/58",
+      "stream25_speech_retained": "20/20",
+      "vad_p50_ms": 55.331,
+      "vad_p95_ms": 94.914,
+      "vad_total_ms": 3874.716,
+      "vs_speakerphone_retained": "12/12"
+    }
+  },
+  "model": {
+    "bytes": 2327524,
+    "commit": "6478567951ae5c9979ad7b234185b5515f4be7a1",
+    "license": "MIT",
+    "name": "snakers4/silero-vad",
+    "sha256": "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f"
+  },
+  "non_speech_clips": 5,
+  "speech_clips": 58,
+  "total_clips": 63
+}

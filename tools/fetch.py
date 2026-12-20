@@ -52,3 +52,7 @@ if '--mac-tests' in sys.argv:
     ensure('.local-build/mac.tar.bz2',sherpa+'sherpa-onnx-v1.12.20-osx-arm64-jni.tar.bz2',
            '13375baae361414eaec35eacdd69a0637358493015f9be22c07edb52f9184fb6')
     ensure_host_ort()
+if '--vad' in sys.argv:
+    ensure('.local-build/ml/vad/silero_vad.onnx',
+           'https://raw.githubusercontent.com/snakers4/silero-vad/6478567951ae5c9979ad7b234185b5515f4be7a1/src/silero_vad/data/silero_vad.onnx',
+           '2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f')
