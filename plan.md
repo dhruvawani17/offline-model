@@ -1,5 +1,9 @@
 # Saath work plan
 
+## 20 December 2026 · Local branch integration
+
+BUILD-001 passed the real Mac regression run after adding the missing TextEngineTest dependency. API 37 consent and share smoke checks passed. Next verify API 26/29/30, migrate target SDK and benchmark the optional speech gate against baseline on physical phones before enabling it. Require equal or better warning coverage, no increase in benign interruptions and measured energy benefit.
+
 ## 20 December 2026 · Android compatibility
 
 AND-001 passed build, lint and independent static review. UX-001 consent and denial feedback implemented. Next test launcher and dialer on API 26/29/30, plus lock, app switch and denied microphone without silent restart. Only API 37 system images installed here. Prioritize BUILD-001 Mac regression runner next while older device checks are pending, then PLATFORM-002 SDK migration. Hold release pending runtime evidence.
