@@ -1,6 +1,6 @@
-
 # Preserve checksum-pinned upstream label bytes.
 app/src/main/assets/lid/lid-labels.txt -text whitespace=cr-at-eol
-
 # Preserve portable checkpoint and vocabulary checksums across platforms.
 portable/** -text
+*.onnx filter=lfs diff=lfs merge=lfs -text
+*.aar filter=lfs diff=lfs merge=lfs -text
