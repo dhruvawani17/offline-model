@@ -1,0 +1,24 @@
+{
+  "model": "pro",
+  "depth": 6,
+  "vocab": 8200,
+  "width": 1152,
+  "trainable": 889730,
+  "epochs": [
+    0.111683,
+    0.096332,
+    0.087363,
+    0.077801,
+    0.077524,
+    0.077809,
+    0.08716,
+    0.085097,
+    0.088906
+  ],
+  "bytes": 50379877,
+  "fp32_bytes": 199068153,
+  "temperature": 1.4717136395972943,
+  "validation_agreement": 0.998641304347826,
+  "sha256": "c785b1c6671d8834c47af9eacbc5ba57762d4b2c66d95fe1fd7f52a020999f90",
+  "quantization": "weight-only per-channel INT8 with FP32 activations"
+}

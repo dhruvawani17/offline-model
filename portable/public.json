@@ -1,0 +1,252 @@
+{
+  "independent/data.json": {
+    "url": "https://huggingface.co/datasets/bolewara/hinglish-scam-text-dataset/resolve/743799229923fc80fd7e9f2c764b5e9bd4ab3c9a/data.json",
+    "bytes": 472689,
+    "sha256": "4c2ea6d6c9303f6b7e27740cb3bbebde57ec3cc10ec7b7f9e565e99b5d483f16"
+  },
+  "independent/README.md": {
+    "url": "https://huggingface.co/datasets/bolewara/hinglish-scam-text-dataset/resolve/743799229923fc80fd7e9f2c764b5e9bd4ab3c9a/README.md",
+    "bytes": 1641,
+    "sha256": "2b9975d2c5959cea5db7cdbdeac77c1d61b31fe6295c8820d2d59f61c3d9468a"
+  },
+  "seerie/test.jsonl": {
+    "url": "https://huggingface.co/datasets/seerror-technologies/seerie-dataset/resolve/ad6b5f8f31531377b072ded1103b5cb967725163/test.jsonl",
+    "bytes": 2543369,
+    "sha256": "4e8bfeb09b8b328afdd44df95a56b67b7ec0a6431f3f8405135cc8809b90e24d"
+  },
+  "seerie/train.jsonl": {
+    "url": "https://huggingface.co/datasets/seerror-technologies/seerie-dataset/resolve/ad6b5f8f31531377b072ded1103b5cb967725163/train.jsonl",
+    "bytes": 254513211,
+    "sha256": "b9ede5c2d05b7e40e86bbf737f6e55e491959de4046f2c51625c21f7436d76fc"
+  },
+  "seerie/README.md": {
+    "url": "https://huggingface.co/datasets/seerror-technologies/seerie-dataset/resolve/ad6b5f8f31531377b072ded1103b5cb967725163/README.md",
+    "bytes": 9276,
+    "sha256": "7ff6ad08b29b15f14d4f9afb45a7c06bf08db1275a3a381e2ad1e8daac0200eb"
+  },
+  "calls/India_Cyber_Scam_Hinglish_Dataset.csv": {
+    "url": "https://huggingface.co/datasets/ysangam/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset/resolve/8e80dd576610feede6a4c456f95fbd6b8ac13c2c/India_Cyber_Scam_Hinglish_Dataset.csv",
+    "bytes": 1343946,
+    "sha256": "4140227408ac907c2b9d4c3ae40a211a7ef482f5c857a6f376b3a8ec55c59547"
+  },
+  "calls/README.md": {
+    "url": "https://huggingface.co/datasets/ysangam/Indian_Cyber_Scam_PhoneCall_Hinglish_Dataset/resolve/8e80dd576610feede6a4c456f95fbd6b8ac13c2c/README.md",
+    "bytes": 2552,
+    "sha256": "ed8e95398e873a10b67f406a5c2bbdc3b4bc3a7ae5a7563152b8297bba43b9a3"
+  },
+  "sms/scam_hum_india.csv": {
+    "url": "https://huggingface.co/datasets/carnageiron/scam-ham-india/resolve/3034b86e21ec64e13f374be89742cb8b2bebcbbb/scam_hum_india.csv",
+    "bytes": 255834,
+    "sha256": "b1d78936cc18c0251d2f865f7ce190e9caccbb0164489624ba7507bc80303901"
+  },
+  "sms/README.md": {
+    "url": "https://huggingface.co/datasets/carnageiron/scam-ham-india/resolve/3034b86e21ec64e13f374be89742cb8b2bebcbbb/README.md",
+    "bytes": 1702,
+    "sha256": "aa2c66b5b1a805a8f1a0dd254d2c1d7b8d0af5c1a3a509ae7d02c3a708ab3955"
+  },
+  "teacher/config.json": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/config.json",
+    "bytes": 411,
+    "sha256": "be7bd5c3ffdc23ce6151d589b6844a9fe488beab2324ac854060ae6ba61fd1af"
+  },
+  "teacher/tokenizer_config.json": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/tokenizer_config.json",
+    "bytes": 206,
+    "sha256": "0f2c28bab3018be1dff3f9989db82107a21c802250864f4c63e8defaad39025f"
+  },
+  "teacher/vocab.txt": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/vocab.txt",
+    "bytes": 3162999,
+    "sha256": "b96cc938b4009d063a605930cb82aef2c91ee52a94e94e6fcb78510d4ee5310b"
+  },
+  "teacher/special_tokens_map.json": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/special_tokens_map.json",
+    "bytes": 113,
+    "sha256": "88bbdf754dd64c44fff9e61b2c7d4380ded1bdf5c6d386be827ee28d79596cb9"
+  },
+  "teacher/pytorch_model.bin": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/pytorch_model.bin",
+    "bytes": 953477430,
+    "sha256": "e65e3b7aaa3ce16d23fc4218783efd0417880655f8f398e6cb1a111a0de0c95f"
+  },
+  "teacher/README.md": {
+    "url": "https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/README.md",
+    "bytes": 9037,
+    "sha256": "b825f744cd6d70c0170bb0eadce356595a6b78aa1916f5baac62994a88ea9e61"
+  },
+  "audio/data/test-00000-of-00002.parquet": {
+    "url": "https://huggingface.co/datasets/dianavdavidson/MUCS-Hinglish/resolve/3c66ee127a7b0e0a746d4df1002858567135edc1/data/test-00000-of-00002.parquet",
+    "bytes": 294626218,
+    "sha256": "4cd48e997261c0952fb31c2867c2a90cc80ae311a078b120fe38f0dcd1835a67"
+  },
+  "audio/README.md": {
+    "url": "https://huggingface.co/datasets/dianavdavidson/MUCS-Hinglish/resolve/3c66ee127a7b0e0a746d4df1002858567135edc1/README.md",
+    "bytes": 3392,
+    "sha256": "c7cda6e9990e35f3576df97162e12e440cb7766edca6b43101dc02aa22610aa8"
+  },
+  "fleurs/data/hi_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/dev.tsv",
+    "bytes": 249853,
+    "sha256": "cea87c57a37a0d38ed0afce30e68a35ad7b3945414648430fee09a54ca7b72ba"
+  },
+  "fleurs/data/hi_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/audio/dev.tar.gz",
+    "bytes": 131741732,
+    "sha256": "9adbca6d6fc70e40c121910941bcd7c8906eee60b402b6d21b4bd160e20030c7"
+  },
+  "fleurs/data/mr_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/mr_in/dev.tsv",
+    "bytes": 513623,
+    "sha256": "aa8219008c8a14584acb7b7e3cd20c1c32b55c3fb96f45d6e901e8eacbe43c9c"
+  },
+  "fleurs/data/mr_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/mr_in/audio/dev.tar.gz",
+    "bytes": 292468044,
+    "sha256": "a8cdc2253a0de4b1d43170e836313a2139c2451946a49344b43cef1a200fc6c1"
+  },
+  "fleurs/data/bn_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/bn_in/dev.tsv",
+    "bytes": 465963,
+    "sha256": "239a59e4d60a76d4d388d44f72df6d28b91e4526d829186d15ef33fde7a089db"
+  },
+  "fleurs/data/bn_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/bn_in/audio/dev.tar.gz",
+    "bytes": 278667778,
+    "sha256": "b7f380b67d50bc59f328af3e1bd8096ab9e728bd0103349b9746ca95ab75ff30"
+  },
+  "fleurs/data/ta_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ta_in/dev.tsv",
+    "bytes": 507783,
+    "sha256": "0a5ad9f10d3284f48c268e947efba178ec41c368dce191f652a09a6697a54a8b"
+  },
+  "fleurs/data/ta_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ta_in/audio/dev.tar.gz",
+    "bytes": 238893728,
+    "sha256": "63faa53c804949dae73c9a953927fb50d59540830261cff374588ba4c901f09e"
+  },
+  "fleurs/data/te_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/te_in/dev.tsv",
+    "bytes": 350269,
+    "sha256": "fbedc2a5b7e394ff5a6e8c269f616017d2ac9a247ffa707c10efaa08132a0630"
+  },
+  "fleurs/data/te_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/te_in/audio/dev.tar.gz",
+    "bytes": 166827973,
+    "sha256": "2ac52fa35be22b05ad041e2a2a443d10f4ef59449db07fe42cd644eb81ed7123"
+  },
+  "fleurs/data/gu_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/gu_in/dev.tsv",
+    "bytes": 474781,
+    "sha256": "91711c64667a6cac092ccf2eac2e48b0945ad49d10712ea41852d00f96d8d724"
+  },
+  "fleurs/data/gu_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/gu_in/audio/dev.tar.gz",
+    "bytes": 225657147,
+    "sha256": "67b61fe0b78c80585ffc3743eba2528e18d756819495abd3c603e0824c0b78bc"
+  },
+  "fleurs/data/kn_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/kn_in/dev.tsv",
+    "bytes": 443713,
+    "sha256": "6fa1228559d5f4681ba12ff0084fa66d5091bd4120179fecda48577c737d3639"
+  },
+  "fleurs/data/kn_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/kn_in/audio/dev.tar.gz",
+    "bytes": 250757423,
+    "sha256": "328125e46f46552790fb8ad83f0ad8abab9a5701c61f8ff73231c82a958055ed"
+  },
+  "fleurs/data/ml_in/dev.tsv": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ml_in/dev.tsv",
+    "bytes": 563228,
+    "sha256": "65a428af64908ec909f33aebec430719695e8d942b0f8af1ba61cec2cca4215c"
+  },
+  "fleurs/data/ml_in/audio/dev.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ml_in/audio/dev.tar.gz",
+    "bytes": 309781739,
+    "sha256": "dea4629cd7dd0bcd2ba1d306f51e8864a82aa0c2dc630444c6ef0be70c36c3a6"
+  },
+  "fleurs/README.md": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/README.md",
+    "bytes": 385614,
+    "sha256": "688f79f2a5c731af3796e9f683eb02f9b3f09d040decd8c5625d0f37098e71c6"
+  },
+  "asr/tokens.txt": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/tokens.txt",
+    "bytes": 67605,
+    "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+  },
+  "asr/hi/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/hi/model.int8.onnx",
+    "bytes": 197595593,
+    "sha256": "915c71e04dd7e5378a4057fdebb252b3a587188e4e99db6d7ce0909ad5ad05fa"
+  },
+  "asr/mr/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/mr/model.int8.onnx",
+    "bytes": 197595593,
+    "sha256": "1ea81e55c4b9b12624c9d02a5b9c1b6f7c871c78a55ff52d333f81cb5136eaf2"
+  },
+  "asr/bn/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/bn/model.int8.onnx",
+    "bytes": 197595578,
+    "sha256": "e9120a534f69df065314be468bf15579f1b92a4cd8c07ad119b80b69244718a8"
+  },
+  "asr/ta/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/ta/model.int8.onnx",
+    "bytes": 197595513,
+    "sha256": "abb7b59d706b8d27ba3fb5e5e3db7671c9e1a09bf7bc6122de507c60030e65fb"
+  },
+  "asr/te/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/te/model.int8.onnx",
+    "bytes": 197595693,
+    "sha256": "710f176e33080f1be84b4f38bb5f33be3f522dcf4f191bf4d5cc89f7a85924f3"
+  },
+  "asr/gu/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/gu/model.int8.onnx",
+    "bytes": 197595461,
+    "sha256": "822ed7f0b809bbd479275bf91c913d05564b88c0d082bbcba2f37999b88cb598"
+  },
+  "asr/kn/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/kn/model.int8.onnx",
+    "bytes": 197595728,
+    "sha256": "b226ce7e4ea35b0dd66991964bd00e011b6b14b0fcdf4f7d1cccd777781c94dc"
+  },
+  "asr/ml/model.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/ml/model.int8.onnx",
+    "bytes": 197595555,
+    "sha256": "dcbdfa9f773db910508b40b703cb76c5974e8d4c6f123ea81265b40853c3f0c2"
+  },
+  "asr/hi-hinglish-swift/tokens.txt": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/hi-hinglish-swift/tokens.txt",
+    "bytes": 816730,
+    "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+  },
+  "asr/hi-hinglish-swift/decoder.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/hi-hinglish-swift/decoder.int8.onnx",
+    "bytes": 130781044,
+    "sha256": "19e88530a38a00af1744bc2c9340e72d4687f017e19b37b1b6c69c2b5128fc12"
+  },
+  "asr/hi-hinglish-swift/encoder.int8.onnx": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/hi-hinglish-swift/encoder.int8.onnx",
+    "bytes": 29122029,
+    "sha256": "817f10919051ba8c784935a54da22683fceefd45a8c3547e68369204fc36c5ff"
+  },
+  "asr/README.md": {
+    "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a/README.md",
+    "bytes": 21249,
+    "sha256": "f3b4755f4949f292f2db80084a982fdcd3908a36bd457f493cd86b058e580265"
+  },
+  "spoof/README.md": {
+    "url": "https://huggingface.co/datasets/satwc-reddy/indian-language-deepfake-speech/resolve/1fc81c017f89f74cfb399720aff2f7ed8c4c18d8/README.md",
+    "bytes": 1538,
+    "sha256": "d8c605b3779731193e9a10521886ff783be464032e75f2f6ac1dee58f4388974"
+  },
+  "dhwani/mix.parquet": {
+    "url": "https://huggingface.co/datasets/dianavdavidson/MUCS-Hinglish/resolve/3c66ee127a7b0e0a746d4df1002858567135edc1/data/test-00001-of-00002.parquet",
+    "bytes": 267948404,
+    "sha256": "2dcb618f898fa009d2f48947059fd5ce416b99a81339a6c86f254cb3d54f513d"
+  },
+  "v31/hindi.tar.gz": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/audio/test.tar.gz",
+    "bytes": 249331325,
+    "sha256": "47c238b9cf7016ba596639bb3038b0c89dc6e85759f16d09c4f58c6dfa25c65f"
+  }
+}

@@ -356,3 +356,7 @@ For promotion, require fresh speaker- and generator-disjoint confirmation, genui
 ## 2026-12-30 · GitHub source snapshot
 
 Publish the non-ignored project tree to main and verify the remote commit. Keep private inputs, development keys, local caches and generated packages out of Git. Full recovery of research data requires separate storage.
+
+## 2026-12-30 · Second laptop
+
+Transfer trained checkpoints in Git and restore pinned public assets by checksum. Verify a new laptop build separately. Full-folder replication remains pending a private storage destination with sufficient capacity and permission for restricted data.

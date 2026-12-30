@@ -652,3 +652,7 @@ Independent QA verified both real pairs and rejected five malformed or ambiguous
 ## 2026-12-30 · Source snapshot preflight
 
 Origin main and local HEAD matched before staging. All 63 host tooling tests and four [language asset checksums](tests/lid-assets.sha256) passed. Existing ignore rules exclude the training workspace, Android outputs and exports. This source snapshot does not back up private datasets or all research weights. No new audio or device results.
+
+## 2026-12-30 · Portable research inputs
+
+[Restore tool](tools/restore_laptop.py) checked 21 saved inputs, 50 public source files (5,668,029,055 bytes) and all 11 registry groups with local caches. Fresh temporary checkpoint restore and refusal to replace differing data passed. No complete network redownload or second-machine build. Git LFS was unavailable and local free space about 2.1 GiB. Excluded private keys, raw recording archives and generated build outputs. No claim of a complete folder backup.
