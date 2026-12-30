@@ -107,6 +107,29 @@ public final class OfflineBenchmark extends Instrumentation {
         }
     }
     @Override public void onStart(){
+        if ("true".equals(arguments.getString("lid_smoke"))) {
+            Bundle report=new Bundle();
+            int status=Activity.RESULT_CANCELED;
+            // Test-only synthetic Hindi speech supplied to the debug app's cache.
+            File fixture=new File(getTargetContext().getCacheDir(),"lid-test.f32");
+            try (ai.saath.lid.SaathLid lid=LanguageAssets.open(getTargetContext().getAssets())) {
+                if(fixture.length()<128000 || fixture.length()>4*16000*30)throw new IOException();
+                FloatBuffer data=ByteBuffer.wrap(java.nio.file.Files.readAllBytes(fixture.toPath()))
+                    .order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+                float[] pcm=new float[data.remaining()];
+                data.get(pcm);
+                java.util.List<ai.saath.lid.SaathLid.Candidate> scores=lid.rank(pcm);
+                if(scores.size()!=107 || !"hi".equals(scores.get(0).code)
+                    || !lid.rank(new float[32000]).isEmpty())throw new IllegalStateException();
+                report.putString("lid_smoke","passed");
+                status=Activity.RESULT_OK;
+            } catch(Exception | LinkageError e) {
+                report.putString("lid_error",e.getClass().getSimpleName());
+                status=Activity.RESULT_CANCELED;
+            }
+            finish(status,report);
+            return;
+        }
         if ("true".equals(arguments.getString("consent_smoke"))) {
             ConsentSmoke.run(this);
             return;

@@ -50,6 +50,9 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+          fi
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           test -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
       - name: Run privacy, packaging, benchmark, and scoring regressions
@@ -78,10 +81,17 @@ jobs:
           done
       - name: Run the shipped text detector on Linux
         run: bash tools/test-host-text.sh
+      - name: Verify language assets and run offline language inference
+        run: |
+          sha256sum -c tests/lid-assets.sha256
+          classes="$RUNNER_TEMP/saath-lid-test"
+          mkdir -p "$classes"
+          javac --release 17 -cp .local-build/ort.jar -d "$classes" app/src/main/java/ai/saath/lid/SaathLid.java tests/SaathLidTest.java
+          java -ea -cp "$classes:.local-build/ort.jar" ai.saath.lid.SaathLidTest
       - name: Fetch checksummed public model and runtime assets
         run: python3 tools/fetch.py
       - name: Assemble standard debug app, benchmark runner, and detector SDK
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :detector:assembleRelease :app:bundleRelease
       - name: Check standard app and detector API compatibility and lint
         run: ./gradlew --no-daemon :app:lintDebug :detector:lintDebug
       - name: Verify Saath Talk presentation states
@@ -113,6 +123,9 @@ jobs:
       - name: Verify standard APK signature, offline manifest, and ARM runtimes
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
+          PYTHONPATH=tools python3 -c 'from package_assets import verify_pair; verify_pair("app/build/outputs/apk/debug/app-debug.apk", "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk")'
+          python3 tools/package_assets.py "$apk" detector/build/outputs/aar/detector-release.aar app/build/outputs/bundle/release/app-release.aab
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest target-sdk "$apk")" -ge 36
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_offline_manifest.py
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" resources xml --file /res/xml/saath_data_extraction_rules.xml "$apk" | python3 tools/check_offline_manifest.py --backup-rules
@@ -126,6 +139,7 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
             "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" | python3 tools/check_offline_manifest.py
             "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" resources xml --file /res/xml/saath_data_extraction_rules.xml "$apk" | python3 tools/check_offline_manifest.py --backup-rules
+            python3 tools/package_assets.py "$apk"
             python3 tools/package_abis.py "$apk" vendor/sherpa.aar --only-abi "$abi"
             test "$(stat -c %s "$apk")" -lt "$(stat -c %s "$universal")"
           done

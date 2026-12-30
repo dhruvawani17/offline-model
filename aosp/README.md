@@ -4,7 +4,7 @@ The system package is `org.saath.app.system`. This directory is a product integr
 
 ## Reproduce the application build
 
-Use JDK 17 and Android SDK 35. The Android test APK uses the existing generated English float PCM fixture in `.local-build/speech/en.pcm`. The system release excludes that fixture.
+Use JDK 17, Android SDK platforms 35 and 36, and Build Tools 35.0.0. The Android test APK uses the existing generated English float PCM fixture in `.local-build/speech/en.pcm`. The system release excludes that fixture.
 
 ```sh
 ./gradlew --offline -PsaathSystem=true :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
@@ -19,10 +19,9 @@ Use a stock emulator for that regression. Installing the debug APK cannot grant 
 
 #### Hindi Lite memory and coverage test
 
-Use JDK 17, the Stage 27 assets described below and an isolated ARM device. The lite option applies to system debug only. It selects one Hindi/Hinglish CTC recognizer plus the acoustic diagnostic for the live call path. The full Whisper transcription, translation, learned intent classifier and REVIEW path are absent during lite calls. File checks are unchanged. Do not deploy this build as the multilingual default.
+Use JDK 17, the Stage 27 assets described below and an isolated ARM device. The lite option applies to system debug only. It selects one Hindi/Hinglish CTC recognizer. The default below excludes acoustic weights. For a separate ARM64 diagnostic run, prepare [Dhwani](../reports/roadmap/dhwani.md) and add `-Pdhwani=true` to the Gradle command. The full Whisper transcription, translation, learned intent classifier and REVIEW path are absent during lite calls. File checks are unchanged. Do not deploy this build as the multilingual default.
 
 ```sh
-python3 ml/tile_voice.py
 ./gradlew --offline -PsaathSystem=true -Pincremental=true -PliteHindi=true :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 adb install -r app/build/system/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/system/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -31,7 +30,7 @@ adb shell am instrument -w -e lite Lekha-upi-0,Lekha-upi-1 -e delay 12 org.saath
 adb shell am instrument -w -e live true org.saath.app.system.test/org.saath.app.SystemTest
 ```
 
-Use a local environment with onnx, numpy and onnxruntime. The tile script compares four generated speech fixtures to the original model. The lite test includes worker startup and replays 20 ms packets. Each 250 ms block runs on one worker. Calls starting within 30 seconds reuse reset recognizer weights. For each file, subtract cue from first to get callback delay. A -1 indicates a miss on a risky clip or no interruption on a benign one. A -2 indicates failure. Compare processed blocks with offered blocks, two acoustic frames per complete eight-second window and one window every four seconds after the first. Check elapsed against clip length including delay. Process PSS is sampled every 250 ms from instrumentation and can miss brief peaks. Use 292,968 KiB as a conservative 300 MB decimal limit. Repeat after a cold process start, under memory pressure and over a long call. The live command isolates recognition and omits the acoustic model.
+Check voice_model_installed before interpreting acoustic metrics. The lite test includes worker startup and replays 20 ms packets. Each 250 ms block runs on one worker. Calls starting within 30 seconds reuse reset recognizer weights. For each file, subtract cue from first to get callback delay. A -1 indicates a miss on a risky clip or no interruption on a benign one. A -2 indicates failure. Compare processed blocks with offered blocks, two acoustic frames per complete eight-second window with Dhwani (zero without it) and one window every four seconds after the first. Check elapsed against clip length including delay. Process PSS is sampled every 250 ms from instrumentation and can miss brief peaks. Use 292,968 KiB as a conservative 300 MB decimal limit. Repeat after a cold process start, under memory pressure and over a long call. The live command isolates recognition and omits the acoustic model.
 
 #### Incremental Hindi and Hinglish
 
@@ -77,3 +76,7 @@ Require 15 completed windows, no skips and p95 callback delay under 4,000 ms aft
 5. Call from an ordinary SIM phone with no Saath installation. Test with the local party silent and remote speech first, then remote silence and local speech. Confirm remote-only capture, no false coverage on blocked audio, and stop on hold, disconnect, a second call or opt-out. Repeat with handset, wired and Bluetooth routes. A permission grant alone cannot establish audio routing.
 
 Record only aggregate timings, skipped windows, device/OS, memory and power metrics. Treat voice results as research diagnostics. Require independent human and cloned-speaker controls under matched carrier codecs before any public claim.
+
+### Local-only test audio
+
+System instrumentation APKs embed audio fixtures. Keep them local. Only explicitly passing `-Pcontrols30=true` includes the optional human controls. The mixed voice regression set needs both `-Pdhwani=true` and `-Pvoice31Test=true`. Omit these flags for ordinary work. False values exclude the respective sets. Even without these options, the system test APK contains baseline audio. Never substitute it for a standard or lab test APK.

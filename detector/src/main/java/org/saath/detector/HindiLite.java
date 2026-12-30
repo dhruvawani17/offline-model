@@ -73,7 +73,7 @@ public final class HindiLite implements AutoCloseable {
         int size=0,index=0;
         float a=Float.NaN,b=Float.NaN;
         LiveHindi speech=null;
-        try(OrtSession acoustic=Detector.openAcoustic(assets,"",1,true)){
+        try(OrtSession acoustic=Detector.openAcoustic(assets,"",1)){
             speech=take(assets);
             initMs=(System.nanoTime()-start)/1000000;
             while(!closed){
@@ -83,13 +83,13 @@ public final class HindiLite implements AutoCloseable {
                     if(speech.step(next)&&!closed)warning.run();
                     System.arraycopy(next,0,ring,size,next.length);
                     size+=next.length;
-                    while(index<2 && size>=Detector.FRAME+index*(Detector.FRAME/2)){
+                    while(acoustic!=null && index<2 && size>=Detector.FRAME+index*(Detector.FRAME/2)){
                         float score=Detector.scoreFrame(acoustic,ring,index*Detector.FRAME/2);
                         if(index==0)a=score;else b=score;
                         index++;frames++;
                     }
                     if(size==ring.length){
-                        if(!closed)voice.accept(!Float.isFinite(a)?b:!Float.isFinite(b)?a:(a+b)/2);
+                        if(acoustic!=null && !closed)voice.accept(!Float.isFinite(a)?b:!Float.isFinite(b)?a:(a+b)/2);
                         windows++;index=0;size/=2;
                         System.arraycopy(ring,size,ring,0,size);
                     }

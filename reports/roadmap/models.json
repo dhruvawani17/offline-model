@@ -1,0 +1,295 @@
+{
+  "ECAPA": [
+    {
+      "path": "app/src/main/assets/lid/lid-ecapa-voxlingua107.int8.onnx",
+      "bytes": 26602386,
+      "sha256": "3f1504000353f1da5015ae0df0bdae8d1fd7064680e45a8c9cb02740d78c4fa9"
+    },
+    {
+      "path": "app/src/main/assets/lid/lid-labels.txt",
+      "bytes": 432,
+      "sha256": "8be3791b6a1dfe2db769f32e93d6e7571a42662f3336a33ad837409745d5af04"
+    },
+    {
+      "path": "app/src/main/assets/lid/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  ],
+  "Silero": [
+    {
+      "path": ".local-build/ml/vad/silero_vad.onnx",
+      "bytes": 2327524,
+      "sha256": "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f"
+    }
+  ],
+  "IndicConformer": [
+    {
+      "path": ".local-build/ml/asr/tokens.txt",
+      "bytes": 67605,
+      "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+    },
+    {
+      "path": ".local-build/ml/asr/hi/model.int8.onnx",
+      "bytes": 197595593,
+      "sha256": "915c71e04dd7e5378a4057fdebb252b3a587188e4e99db6d7ce0909ad5ad05fa"
+    },
+    {
+      "path": ".local-build/ml/asr/mr/model.int8.onnx",
+      "bytes": 197595593,
+      "sha256": "1ea81e55c4b9b12624c9d02a5b9c1b6f7c871c78a55ff52d333f81cb5136eaf2"
+    },
+    {
+      "path": ".local-build/ml/asr/ta/model.int8.onnx",
+      "bytes": 197595513,
+      "sha256": "abb7b59d706b8d27ba3fb5e5e3db7671c9e1a09bf7bc6122de507c60030e65fb"
+    },
+    {
+      "path": ".local-build/ml/asr/te/model.int8.onnx",
+      "bytes": 197595693,
+      "sha256": "710f176e33080f1be84b4f38bb5f33be3f522dcf4f191bf4d5cc89f7a85924f3"
+    },
+    {
+      "path": ".local-build/ml/asr/gu/model.int8.onnx",
+      "bytes": 197595461,
+      "sha256": "822ed7f0b809bbd479275bf91c913d05564b88c0d082bbcba2f37999b88cb598"
+    },
+    {
+      "path": ".local-build/ml/asr/bn/model.int8.onnx",
+      "bytes": 197595578,
+      "sha256": "e9120a534f69df065314be468bf15579f1b92a4cd8c07ad119b80b69244718a8"
+    },
+    {
+      "path": ".local-build/ml/asr/kn/model.int8.onnx",
+      "bytes": 197595728,
+      "sha256": "b226ce7e4ea35b0dd66991964bd00e011b6b14b0fcdf4f7d1cccd777781c94dc"
+    },
+    {
+      "path": ".local-build/ml/asr/ml/model.int8.onnx",
+      "bytes": 197595555,
+      "sha256": "dcbdfa9f773db910508b40b703cb76c5974e8d4c6f123ea81265b40853c3f0c2"
+    }
+  ],
+  "Whisper": [
+    {
+      "path": "detector/src/main/assets/base-encoder.int8.onnx",
+      "bytes": 29120534,
+      "sha256": "0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11"
+    },
+    {
+      "path": "detector/src/main/assets/base-decoder.int8.onnx",
+      "bytes": 130672026,
+      "sha256": "9759d217388a01b3a4c7c15533201067b48ae819c4daafc8624e64b9409dc02d"
+    },
+    {
+      "path": "detector/src/main/assets/base-tokens.txt",
+      "bytes": 816730,
+      "sha256": "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
+    }
+  ],
+  "MuRIL teacher": [
+    {
+      "path": ".local-build/ml/teacher/config.json",
+      "bytes": 411,
+      "sha256": "be7bd5c3ffdc23ce6151d589b6844a9fe488beab2324ac854060ae6ba61fd1af"
+    },
+    {
+      "path": ".local-build/ml/teacher/pytorch_model.bin",
+      "bytes": 953477430,
+      "sha256": "e65e3b7aaa3ce16d23fc4218783efd0417880655f8f398e6cb1a111a0de0c95f"
+    },
+    {
+      "path": ".local-build/ml/teacher/vocab.txt",
+      "bytes": 3162999,
+      "sha256": "b96cc938b4009d063a605930cb82aef2c91ee52a94e94e6fcb78510d4ee5310b"
+    },
+    {
+      "path": ".local-build/ml/teacher/tokenizer_config.json",
+      "bytes": 206,
+      "sha256": "0f2c28bab3018be1dff3f9989db82107a21c802250864f4c63e8defaad39025f"
+    },
+    {
+      "path": ".local-build/ml/teacher/special_tokens_map.json",
+      "bytes": 113,
+      "sha256": "88bbdf754dd64c44fff9e61b2c7d4380ded1bdf5c6d386be827ee28d79596cb9"
+    },
+    {
+      "path": ".local-build/ml/adapter.pt",
+      "bytes": 627461,
+      "sha256": "71d792812571107e2a76642d08a177fd588513ed9e1dbb79dee223396a2ac4d3"
+    }
+  ],
+  "Distilled intent": [
+    {
+      "path": "detector/src/main/assets/intent.onnx",
+      "bytes": 579428,
+      "sha256": "bfd07218a66f650ef3ab4382d778cd1762badd473c7b7756e11520e2c58dd44d"
+    },
+    {
+      "path": "detector/src/main/assets/intent.tsv",
+      "bytes": 33928,
+      "sha256": "c67f07dee52ff7a52134360ea66759a07e40529dc4582b288c9115effde965f2"
+    }
+  ],
+  "Dhwani XLS-R and AASIST": [
+    {
+      "path": ".local-build/ml/dhwani/best_model.onnx",
+      "bytes": 1262760439,
+      "sha256": "d1c232bf4d7990526804b375c15804c0ee4e9b566478b908c5a57431491b7342",
+      "url": "https://huggingface.co/ayush2635/Dhwani-Multilingual-Deepfake-Audio-Detection-Model/resolve/ee0187142973e1f02050e47d2a31c55ee0263065/best_model.onnx"
+    }
+  ],
+  "Frame classifier": [
+    {
+      "path": ".local-build/ml/roadmap/vision/model_uint8.onnx",
+      "bytes": 87333629,
+      "sha256": "3519c22b9695f99ddc00821228eeac91239065a90bfbdb4917858b3ec1dcfc42",
+      "url": "https://huggingface.co/onnx-community/Deep-Fake-Detector-v2-Model-ONNX/resolve/4ea3d66dfb1bedca29727c6a0c6fa061d5f3f9c9/onnx/model_uint8.onnx"
+    },
+    {
+      "path": ".local-build/ml/roadmap/vision/config.json",
+      "bytes": 781,
+      "sha256": "d4de7306401cddb6101a46c48d167f9d7bae0ce065e28fae2693c983797e64c8",
+      "url": "https://huggingface.co/onnx-community/Deep-Fake-Detector-v2-Model-ONNX/resolve/4ea3d66dfb1bedca29727c6a0c6fa061d5f3f9c9/config.json"
+    },
+    {
+      "path": ".local-build/ml/roadmap/vision/preprocessor_config.json",
+      "bytes": 353,
+      "sha256": "ae9bb157b9629887cc74913a4e7c12c9308f374f0930e8072320e8f2e1583c5e",
+      "url": "https://huggingface.co/onnx-community/Deep-Fake-Detector-v2-Model-ONNX/resolve/4ea3d66dfb1bedca29727c6a0c6fa061d5f3f9c9/preprocessor_config.json"
+    },
+    {
+      "path": ".local-build/ml/roadmap/vision/README.md",
+      "bytes": 6216,
+      "sha256": "d6aa7b277ea93b9b656132053d3bc8178f7f440e1281ff4f6a0ac73eee43178d",
+      "url": "https://huggingface.co/onnx-community/Deep-Fake-Detector-v2-Model-ONNX/resolve/4ea3d66dfb1bedca29727c6a0c6fa061d5f3f9c9/README.md"
+    }
+  ],
+  "Phishing URL": [
+    {
+      "path": ".local-build/ml/roadmap/url/url.onnx",
+      "bytes": 228,
+      "sha256": "414223c2f9a9dbdfa6c8d2e8d991f41adb9b6dc68d1a932bd8bd8cc6cbf9b461"
+    },
+    {
+      "path": "reports/roadmap/url.json",
+      "bytes": 893,
+      "sha256": "7bd675c17238d651fea3fbd4e6c42b7a11b618e295b7ef079e337e2f14a9c9ce"
+    },
+    {
+      "path": ".local-build/ml/roadmap/url/uci.zip",
+      "bytes": 15376007,
+      "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+      "url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip"
+    },
+    {
+      "path": ".local-build/ml/roadmap/url/public_suffix_list.dat",
+      "bytes": 355527,
+      "sha256": "b16474c7928c9cfba39539a6b40d546266e4b1f5576b4d8d5fe849ec5b2a0272",
+      "url": "https://publicsuffix.org/list/public_suffix_list.dat"
+    }
+  ],
+  "Tesseract": [
+    {
+      "path": ".local-build/ml/roadmap/ocr/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/asm.traineddata",
+      "bytes": 2045427,
+      "sha256": "299c7f6135ac72ca4820d4c39e3cf65b32b24127fc78c4938d11153adbb9fa77",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/asm.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/ben.traineddata",
+      "bytes": 855841,
+      "sha256": "31163084c279aaebd376216f0c3d5c17ad4b5fee8db49dae79c20000b5de5964",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ben.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/guj.traineddata",
+      "bytes": 1418394,
+      "sha256": "fa69658614b4946a9afae8853d67e0689838803dfa3d12c2e35ec53ee6f8df34",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/guj.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/hin.traineddata",
+      "bytes": 1122751,
+      "sha256": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/hin.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/kan.traineddata",
+      "bytes": 3608331,
+      "sha256": "bd31e6b6ae93271e3bcf5383d306d8eefbb91542937cd6d735a5930c970e61d8",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/kan.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/mal.traineddata",
+      "bytes": 5275996,
+      "sha256": "bd05cbf1b197e7810d2903419aedb06f9ef77bfedf50b358673c1d18d707cdb4",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/mal.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/mar.traineddata",
+      "bytes": 2118233,
+      "sha256": "0ba3f2d116972e72fe9e176bc84c38e81dfb6670f4ed1f7f6c8e16a27da7cb61",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/mar.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/ori.traineddata",
+      "bytes": 1480066,
+      "sha256": "36f3135e61d501a3acfad41f5fe60b8e791274fff4c5375c969fdcca980cdbac",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ori.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/pan.traineddata",
+      "bytes": 497721,
+      "sha256": "1ec0907fc3534065ea9ae190c6bb7ec9e5c74fd9d2fa996aaec7407f11ad8131",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/pan.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/tam.traineddata",
+      "bytes": 3237963,
+      "sha256": "d02fbec24be4b07e32e80d0ccfc3b6b67a3c5d61c9d0a7c8532677990912c6ec",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tam.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/tel.traineddata",
+      "bytes": 2769654,
+      "sha256": "d10691fddd5b67802e1c12800ebb321d3b8bcd8d24a2ac3ff206f93188c04ab5",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tel.traineddata"
+    },
+    {
+      "path": ".local-build/ml/roadmap/ocr/urd.traineddata",
+      "bytes": 1398718,
+      "sha256": "62e8250ce2a994106e313a82e26a516a39e2cf159d0ce3c5b5008387fd0d555f",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/urd.traineddata"
+    }
+  ],
+  "Conversation logic": [
+    {
+      "path": "detector/src/main/java/org/saath/detector/CallSession.java",
+      "bytes": 16364,
+      "sha256": "953e9f9b2dd801620110c7e2c3d19439cc12d326e696b07e142f8b86a9ef598c"
+    },
+    {
+      "path": "detector/src/main/java/org/saath/detector/Detector.java",
+      "bytes": 16047,
+      "sha256": "73362b62105651231281751cc835873b89cd5280a881cf1f7d06ca233a5d7be8"
+    },
+    {
+      "path": "detector/src/main/java/org/saath/detector/Verdict.java",
+      "bytes": 33229,
+      "sha256": "3c186e1877bf23e49e2b7759f591577fe6f327235132705504d8c9277f5f98d5"
+    }
+  ]
+}

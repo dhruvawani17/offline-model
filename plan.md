@@ -1,5 +1,21 @@
 # Saath work plan
 
+## 23 December 2026 · LID input validation
+
+Host validation and asset integrity checks passed. Next verify on physical ARM hardware with ASR loaded and mixed speech. Include the untracked language assets, loader, test and checksum manifest together in the next authorized commit. Defer automatic switching until independent calibration.
+
+## 22 December 2026 · Offline spoken language suggestions
+
+Next verify the file and share UI on physical ARM phones, including manual language selection, a quiet tail, mixed Hindi-English and an unavailable model. Measure load time, p95 over 100 windows and peak memory alongside ASR. Keep language suggestions separate from automatic routing until calibrated on independent speakers and languages.
+
+## 22 December 2026 · Audio file coverage
+
+Host checks now cover the two-minute boundary. Next verify real Android decoding and visible results using synthetic 30, 120 and 121 second files, including missing and short duration tags. Require an explicit partial result for every discarded tail and no false cutoff on complete files. Keep release signing and physical-device qualification pending.
+
+## 21 December 2026 · PLATFORM-002
+
+App API 36 migration built locally. Next test the release splits and native loading on a 16 KB ARM64 device, verify API 26/29/30 compatibility and API 36 insets, navigation, permissions and call controls. Review ARM32 library alignment separately. Keep signing and distribution pending. Test file coverage at 30 and 121 seconds and check End call visibility on compact screens at large font.
+
 ## 20 December 2026 · Verdict and coverage integration
 
 Next verify interrupted microphone input, route changes, permission loss and partial file coverage on Android devices. Require accurate coverage and visible retained warnings without carrying history to the next call. Complete target SDK migration and release artifact testing. Keep real-call accuracy and power claims pending independent field and physical-device measurements.
@@ -272,3 +288,71 @@ Run standard app lint in the Android build workflow. Guard Android 11 content-ca
 - UX-001: add permission-free guided refund practice and explicit local coverage states; retain live-first launcher and no changes to microphone or dialer wiring. Acceptance: practice, back, and denial paths with role absent; no app launches, permissions, storage or detector work from practice. Verify layout on smaller physical phones before expansion.
 - QA-001: record failures and exact tests, then verify integrated debug/SDK/Talk builds and app lint locally. Do not push. Emulator/device calls, TalkBack, API 26/29, VAD/energy and field validation stay open until measured.
 - Next separate work: API 36 migration with 16 KB native compatibility, independent held-out field samples, and authorized live partner integration. Keep background capture and clone warnings disabled by default.
+
+## 2026-12-23 · Model integration gates
+
+Use the [inventory](reports/roadmap/README.md) to separate training assets from optional local inference packs. Before changing defaults, verify offline checksums, preprocessing and output parity on Android. Load one ASR pack at a time. Test an older physical phone for peak memory below 300 MB, skipped windows, battery drain and warning delay from actionable speech within 3–5 seconds. Compare against the same baseline on fresh speaker-separated Hindi and Hinglish calls and targeted clones. Require no loss in recall or increase in false alarms. Report abstentions separately.
+
+Blockers include licensed representative call and clone samples, representative devices, commercial rights review and Android integration for OCR, URL and video. Validate recent Indian phishing links on independent domains, payment screenshots per script and authentic versus manipulated videos across compression levels before enabling warnings.
+
+## 2026-12-23 · Dhwani replaces standalone AASIST
+
+Use the [pinned Dhwani build](reports/roadmap/dhwani.md) for ARM64 system diagnostics. Keep the standard build free of acoustic weights. Require checksum verification, Java and Python agreement, silence abstention and APK inspection. No connected device for Android runtime checks. Before enabling wider use, test native memory, load time, dropped windows and battery alongside ASR on physical phones. The 1.26 GB graph needs a smaller validated derivative to target 300 MB. Validate label direction and calibrate a separate threshold on representative development calls before fresh Hindi and Hinglish human and targeted clone tests. Do not tune against the v31 regression set.
+
+## 2026-12-23 · Dhwani label and preprocessing audit
+
+Compare the pinned full-precision model card with the live capture format, normalized frames and both decision boundaries. Require identical gating, class votes and margin-3 decisions plus maximum absolute logit-margin difference below 0.01 on the desktop parity sample. Keep the compressed candidate separate. Independent confirmation of training labels requires publisher training code or a class map. Device parity and calibration remain separate gates.
+
+## 2026-12-23 · Locked voice calibration experiment
+
+Use [the frozen split generator](ml/dhwani_split.py) and [CPU comparison](ml/dhwani_compare.py). Before testing each model, choose its own decision threshold on 80 validation clips. Maximize balanced accuracy subject to pooled human false alarms ≤5%, breaking ties by lower false alarms then higher threshold. Preserve the prior margin-3 metrics. Test once on 128 disjoint clip prefixes. Include full Dhwani, its weight-only INT4 candidate, original AASIST and v31. Use identical common speech gating, native input lengths, CPU thread limits and separate processes. Report coverage, sensitivity, false alarms, accuracy, p50/p95 and process peak RSS.
+
+For promotion, require fresh speaker- and generator-disjoint confirmation, genuine targeted clone and call coverage, no false-alarm regression by language, and device tests under the 300 MB memory budget. The public controls and local synthesized voices cannot meet those requirements alone.
+
+2026-12-23 decision after [held-out comparison](reports/roadmap/voice/comparison.md) — keep all candidate thresholds experimental. Both Dhwani variants failed the Hinglish false-alarm target. Collect independent Hinglish speakers and additional TTS engines for development. Require ≤5% false alarms in each language on a new locked test set and measure older Android performance before deployment. Retire these 128 clips to regression use only.
+
+## 2026-12-24 · System call warning safety
+
+1. Implemented the small local change to hide unvalidated voice-origin alerts for callers. Success means both paths preserve scam warnings without synthetic accusations. Trade-off is less debug visibility. Diagnostics stay local. Roll back presentation only after validation.
+2. Next QA ticket — run SystemTest with and without Dhwani on authorized ARM64 hardware, including silence after a warning. No private calls required. Hardware cost and missing runtime evidence defer sign-off.
+3. Defer wider voice rollout until both languages meet false-alarm gates. Reducing inference overhead without losing research diagnostics needs device measurements.
+
+## 2026-12-25 · Optional voice coverage
+
+1. Fixed three remaining system benchmark assumptions to prevent false failures and misleading zero flags for QA. Small test-only change, no data collection. Consumers must check voice_state before counting flags. Revert only the test adapter if counters change.
+2. Next run control, paced Lite and early warning fixtures on ARM64 with and without the model. Require full conversation coverage and correct acoustic state. No connected device today.
+3. Defer model promotion and costly phone optimization until these measurements exist. Keep current UI suppression.
+
+## 2026-12-26 · Distribution audit
+
+1. Built a local and CI asset check for phone users and SDK integrators. Reject stale models, missing or duplicate assets and changed content before copying outputs. Explicit lists need maintenance for new intentional assets. Revert the packaging and workflow changes together if the archive layout changes.
+2. Corrected the Hindi Lite setup so testers can distinguish speech-only from optional voice diagnostics. Next QA ticket remains a paired ARM64 replay after a device is available. No upload required.
+3. Defer a model default change pending independent language and device results.
+
+## 2026-12-27 · Benchmark privacy
+
+1. Protect testers and speakers by excluding optional audio unless explicitly enabled and rejecting unexpected benchmark APK entries before export. Local-only verification adds minimal cost. A changed toolchain may require a reviewed entry list update. Keep packaging paused rather than bypassing failures.
+2. Next verify the manifest instrumentation target for standard and lab outputs. Entry checks cannot establish identity. Test swapped harnesses before accepting distribution.
+3. Paired device replay remains blocked by no attached Android device. Avoid distribution of system test fixtures.
+
+## 2026-12-28 · Benchmark target verification
+
+1. Implemented the standard and Lab test APK target gate. Testers avoid exporting the wrong runner. Local inspection adds an SDK dependency and no network access. If AAPT2 formatting changes, hold export until the parser is retested.
+2. Next verify a fresh Lab harness against both modes in an isolated build directory. Keep the standard outputs intact. Verify the paired application ID separately.
+3. Device replay remains pending. File inspection cannot establish runtime behavior.
+
+## 2026-12-29 · Prevent cross-variant exports
+
+1. Isolated Lab outputs and enforced matching application, test and target IDs. Testers retain the standard pair. Costs extra disk space and local AAPT2 inspection. If output paths change, update both Lab inputs together and rerun the eight pairings.
+2. Next verify both APKs share a signer before export. Wrong signer should fail without copying files. No key access or uploads needed. Matching IDs do not establish a shared build revision.
+3. Defer device replay until an authorized ARM64 target is available. Local storage is tight at about 2.2 GiB free. No cleanup performed.
+
+## 2026-12-30 · Debug signer check
+
+1. Added local pair verification before export so testers do not receive a mismatched harness. Two SDK checks add packaging time. If output format changes, hold export and update the parser against verified fixtures. No private key processing.
+2. Next investigate interrupted audio checks on older phones. Audit failure messaging and test that a stopped capture cannot appear as a clean result. Prefer offline regression fixtures until device access is available.
+3. Defer signing identity pinning until a distribution identity is chosen. The debug pair check does not confer release approval.
+
+## 2026-12-30 · GitHub source snapshot
+
+Publish the non-ignored project tree to main and verify the remote commit. Keep private inputs, development keys, local caches and generated packages out of Git. Full recovery of research data requires separate storage.

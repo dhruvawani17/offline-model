@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 from zipfile import ZipFile, ZIP_STORED
 
+from package_assets import verify_assets, verify_pair
 from package_abis import verify_phone_abis
 
 root = Path(__file__).resolve().parents[1]
@@ -17,22 +18,19 @@ app_debug = root/'app/build/outputs/apk/debug/app-debug.apk'
 with ZipFile(app_debug) as check:
     if 'assets/saath21.bin' in check.namelist():
         raise ValueError('Lab build detected. Use tools/package21.py or rebuild without -Psaath21=true.')
+test=root/'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+verify_pair(app_debug, test)
+verify_assets(app_debug)
+verify_assets(aar)
 for abi in verify_phone_abis(app_debug, root/'vendor/sherpa.aar'):
     print('Verified native runtime libraries for', abi)
-shutil.copyfile(root/'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk',benchmark)
+shutil.copyfile(test,benchmark)
 shutil.copyfile(app_debug,apk)
 def digest(stream):
     h=hashlib.sha256()
     for block in iter(lambda: stream.read(1024*1024),b''):
         h.update(block)
     return h.hexdigest()
-for bundle in [apk,aar]:
-    with ZipFile(bundle) as z:
-        for model in (root/'detector/src/main/assets').iterdir():
-            with model.open('rb') as a, z.open('assets/'+model.name) as b:
-                if digest(a)!=digest(b):
-                    raise ValueError('Asset mismatch '+model.name)
-        print('Verified bundled assets in',bundle.name)
 with ZipFile(sdk,'w',ZIP_STORED) as z:
     z.write(aar,aar.name)
     z.write(root/'vendor/sherpa.aar','sherpa.aar')

@@ -541,3 +541,114 @@ API 37 emulator initially failed all three smoke preconditions due to an existin
 Reviewed development/saath-implementation over dc46ec8. Initial builds failed on missing monotonic history timestamps and an unreachable interruption handler. Four host checks failed on missing compile dependencies and a warning test assuming object identity after evidence merging. Fixed the builds and exercised retained evidence and original timestamp. Added a [callback regression](tools/tests/CallSessionDiagnosticsTest.java) that failed before [CallSession](detector/src/main/java/org/saath/detector/CallSession.java) published coverage ahead of callbacks. It now observes 8 and 12 checked seconds across overlapping windows. Forced backlog still drops two windows.
 
 Standard, Talk and system debug builds and instrumentation APK assembly passed, along with detector release AAR and debug lint. 54 tooling and 12 benchmark Python checks passed. Host capture, verdict, session, PCM, microphone, Talk, text and Java 8 UI checks passed. Mac runner processed 21 regression fixtures. Initial demo invocation used the wrong model directory. [Lab demo](tools/demo21.sh) passed with its configured test assets and 400 synthetic packets. No new Android runtime, real-call, unseen-clone or battery evidence. No Play release approval.
+
+## 21 December 2026 · Local API 36 release build
+
+Prior APK targeted 35. [Play target requirements](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) require 36 or higher for new phone apps and updates. Installed Platform 36 under existing SDK licenses. Updated [app](app/build.gradle) and [CI](.github/workflows/android-build.yml), retaining 35 for Talk, detector and host fixtures. The audio recovery CI test failed because it equated a 24-second inference with a 120-second file check. Shared the file limit and corrected the regression. Independent review and all nine audio guidance checks passed. Tooling tests passed 54/54.
+
+Offline rebuild passed debug, instrumentation assembly, release APK, [unsigned AAB](app/build/outputs/bundle/release/app-release.aab) and both lint tasks (0 errors, 14 warnings each). AAB SHA-256 27f753a1830888e4e0567f1245aad28c6c81e1c0a6191c6307603d71bade092c. Both APKs reported target 36 and passed 16 KB ZIP alignment. ARM64 ELF load alignment ≥16384. ARM32 libonnxruntime4j_jni.so has 4096 alignment. Runtime loading and delivery splits unverified. No device, field, accuracy or power result. No signing or upload.
+
+## 22 December 2026 · Audio file coverage
+
+The [boundary test](tools/tests/PcmResamplerTest.java) failed when a short duration tag hid discarded audio. Android [MediaCodec documentation](https://developer.android.com/reference/android/media/MediaCodec) confirms the final buffer can contain audio. [ClipCoverage](app/src/main/java/org/saath/app/ClipCoverage.java) now uses decoded frame count including one lookahead sample. Unknown tails no longer show an apparently complete 120 of 120 seconds. The UI reserves the two-minute warning for checks reaching that limit.
+
+Independent QA and local PCM and verdict tests passed. Call-session diagnostics passed. Debug and instrumentation APK assembly, unsigned release bundle and both lint tasks passed with 14 warnings per lint report. Local AAB SHA-256 3e803acc5e2e93bfd04b8e00f010dd1067e67f3e59b731a608671da585a3c7af. Host regressions only. No device decoding, real calls or new accuracy measurements.
+
+## 22 December 2026 · SaathLidAndroid
+
+Adapted the supplied wrapper to [Java](app/src/main/java/ai/saath/lid/SaathLid.java) and reused ONNX Runtime 1.22.0. Preserved [model attribution](app/src/main/assets/lid/README.md). Verified all four downloaded assets against SHA-256 in both debug APK and unsigned release bundle. Added about 25.4 MiB of assets. Debug and release lint passed with 14 warnings each.
+
+[Host test](tests/SaathLidTest.java) ranked Hindi, English and Tamil first on one synthetic fixture each. [API 37 emulator smoke](ANDROID-QA.md) passed with the actual APK model, 107 candidates, synthetic Hindi first and silence rejected. No field accuracy, live-call integration, physical performance or full UI test. Suggestions use up to eight seconds at the end of the analyzed clip and do not control transcription or fraud risk.
+
+## 23 December 2026 · Language model boundary checks
+
+The new [host test](tests/SaathLidTest.java) reproduced an invalid final sample accepted at length 32,001. [SaathLid](app/src/main/java/ai/saath/lid/SaathLid.java) now validates the entire selected input before [ONNX tensor creation](https://onnxruntime.ai/docs/api/java/ai/onnxruntime/OnnxTensor.html), counting only complete frames toward activity. Added CI validation of the four supplied files and offline model inference without recordings.
+
+Independent local QA passed checksum, inference and boundary checks. The three synthetic Hindi, English and Tamil regression fixtures retained their top labels. All 54 tooling tests passed. Debug APK and unsigned release bundle built with 0 lint errors and 14 warnings in each variant. No new Android runtime, accuracy or battery measurement. No push.
+
+## 2026-12-23 · Local model staging and research
+
+[Inventory](reports/roadmap/README.md) and [offline verifier](ml/roadmap.py) cover 11 groups and 52 files. All hashes passed and ONNX graphs loaded on desktop CPU. Eight IndicConformer probes passed after accounting for intentional negative-infinity vocabulary masks. MuRIL returned finite synthetic embeddings. Six VAD checks passed. State28 checked 172 prefixes from 62 synthetic scripts for isolation. These are regression checks. No new phone or genuine call tests.
+
+[URL evaluation](reports/roadmap/url.json) used 190,633 training, 22,572 validation and 22,165 held-out examples grouped by domain. Accuracy 97.83%, recall 96.05%, 137 false positives among 13,450 benign URLs. Dense training emitted numerical warnings. Sparse rerun passed with warnings treated as errors and independent scalar scoring agreed with ONNX. Same corpus reused for parity.
+
+[Voice head](reports/v31/head.json) used 290 training and 104 validation clips. [Held-out evaluation](reports/v31/test.json) used 181 clips. Hindi false alerts fell from 14/30 to 0/30 with two more clips unscored. Hinglish fell from 26/32 to 3/32. Other human clips fell from 4/16 to 3/16. Targeted non-Indian clones rose from 39/93 to 43/93 detected, including only 1/16 each for Fish Speech and F5. Hindi ordinary TTS rose from 5/8 to 7/8. Fit emitted numerical warnings. Independent sums matched test counts and Hindi export spot checks agreed. Speaker separation unconfirmed for Hindi. Keep v31 experimental. This sample cannot establish change from the earlier 19.1% rate.
+
+Signed int8 vision failed on unsupported ConvInteger. Unsigned weights produced three finite test-pattern scores. All 13 OCR packs loaded and two generated lines matched after moving font cache locally. No real screenshot, video or Indian targeted clone accuracy measured. No new release assets enabled.
+
+## 2026-12-23 · Dhwani system debug integration
+
+[Build and regression protocol](reports/roadmap/dhwani.md) · [Java regression](tests/DhwaniTest.java) · [registry](reports/roadmap/models.json)
+
+Pinned revision ee0187142973e1f02050e47d2a31c55ee0263065 and verified 1,262,760,439 bytes against the upstream SHA-256. All registry groups verified. Java and Python ONNX Runtime produced the same synthetic 440 Hz margin of -9.081909. Silence abstained. The first sandboxed Gradle invocation could not lock the cache. Offline standard and ARM64 system debug builds subsequently passed, including system instrumentation source compilation. Inspected APK entries. Standard excludes both weights and system debug contains uncompressed Dhwani without standalone AASIST. Removed temporary staging copies. ADB reported no devices on retry. No Android latency, memory, battery or genuine SIM call evidence.
+
+[Dhwani desktop results](reports/roadmap/dhwani.md) on 181 reused non-call clips at provisional margin 3. Hindi and Hinglish false alerts were 0/30 and 6/31 with three human abstentions combined. Other human false alerts were 0/16. Hindi ordinary TTS detection was 4/8 and non-Indian targeted clone detection was 7/93 compared with v31's 43/93. Different frame coverage limits direct comparison. Median 1,511 ms for 353 scored frames, sampled Java RSS reached 1,382,496 KiB. Peak RSS unavailable due to sysctl denial. Keep Dhwani restricted to experimental system debug builds. No claim of improved accuracy.
+
+## 2026-12-23 · Dhwani label and preprocessing audit
+
+[Protocol and counts](reports/roadmap/dhwani.md#label-and-signal-audit) · [Python reference](ml/dhwani_audit.py) · [Java comparison](tests/DhwaniParityTest.java)
+
+Full-precision desktop regression on 45 reused clips. One shared energy abstention, 44 scored pairs, maximum absolute margin difference 0.00000763, no class or threshold disagreements. Publisher maps index 1 to synthetic. ONNX has no embedded label names. No inversion warranted. Of 18 non-Indian targeted clones, 8 won class 1 and only 1 reached margin 3. Hinglish false flags were 3/8 and 2/8 respectively. No threshold change. No new phone, genuine call or unseen accuracy evidence. Earlier exploratory INT4 export passed structural checking at 241,796,693 bytes. Its inference and accuracy remain unverified and it was excluded from this audit. The separate MUCS shard was downloaded and left unused.
+
+## 2026-12-23 · Separate validation and held-out speech comparison
+
+[Metrics and calibration files](reports/roadmap/voice/comparison.md) · [Sources and protocol](reports/roadmap/voice/README.md). The first local synthesis attempt produced empty audio and an incomplete split failed validation. The successful run locked 80 validation and 128 separate test clips before scoring. All four models scored 124 test clips and abstained on two human clips per language.
+
+| Model | Accuracy | Human false alarms | TTS detected | Median ms | Peak RSS MiB |
+|---|---:|---:|---:|---:|---:|
+| Dhwani | 77.4% | 10/60 | 46/64 | 1814 | 1474 |
+| Dhwani INT4 | 77.4% | 10/60 | 46/64 | 1478 | 611 |
+| AASIST | 70.2% | 0/60 | 27/64 | 288 | 373 |
+| AASIST v31 | 68.5% | 4/60 | 29/64 | 316 | 98 |
+
+Dhwani margin 2.34412 met the validation cap at 2/40. Against margin 3 on test it gained six TTS detections and added four false alarms. Both Dhwani variants flagged 10/30 Hinglish humans and 0/30 Hindi humans. No app threshold changed. Mac CPU measurements only. Speech was read or lecture audio and ordinary TTS with recurring synthetic voices across splits. No real calls or targeted clones. Hindi speaker independence and upstream training overlap unknown.
+
+## 2026-12-24 · System call warning safety
+
+Reviewed the dirty main workspace in place. Android engineering and design flagged duplicate voice claims. Based on [10/30 Hinglish false alarms](reports/roadmap/voice/comparison.md), removed both acoustic UI paths from [SimMonitor](app/src/main/java/org/saath/app/SimMonitor.java). Chose omission over a neutral suffix so late scores cannot overwrite failure messages. Inference remains experimental. [SystemTest](app/src/androidTest/java/org/saath/app/SystemTest.java) previously required voice windows even without weights. It now checks optional coverage and warning text.
+
+Google's [Phone help](https://support.google.com/phoneapp/answer/15654065?hl=en-in), reviewed 2026-12-24 after an unavailable help link, lists India on Pixel 9 and newer with location and SIM restrictions and acknowledges missed scams. Keep conversation guidance distinct from identity verification. This gives no comparative accuracy evidence.
+
+Independent QA reviewed the diff and repeated the passing verdict contract test. Offline system debug assembly and instrumentation source compilation passed without Dhwani. This regenerated the system debug APK without optional weights. No phone, instrumentation execution, new audio or accuracy measurement. Release remains pending.
+
+## 2026-12-25 · System instrumentation coverage
+
+Android engineering and independent QA identified three additional [SystemTest](app/src/androidTest/java/org/saath/app/SystemTest.java) assertions requiring voice frames or windows without Dhwani. Product review flagged misleading zero diagnostics. [Coverage helper](app/src/androidTest/java/org/saath/app/VoiceCoverage.java) separates unavailable, abstained and scored states while retaining conversation checks. No shipping behavior changes.
+
+[Host regression](tools/tests/VoiceCoverageTest.java) passed twice with assertions enabled including independent review. Offline system incremental Hindi Lite debug instrumentation compilation passed. [Android instrumentation guidance](https://developer.android.com/training/testing/instrumented-tests) checked today requires a physical or emulated Android target for execution. ADB listed none. No device, audio or accuracy result claimed.
+
+## 2026-12-26 · Stale release bundle detected and rebuilt
+
+[Android APK Analyzer](https://developer.android.com/studio/debug/apk-analyzer) reviewed today supports inspecting Android APK and AAB contents without physical devices. Archive composition cannot prove runtime behavior. [New verification](tools/package_assets.py) passed on the existing debug APK and rejected the earlier unsigned AAB for unexpected base/assets/aasist.onnx. Offline bundleRelease and detector assembleRelease succeeded and both new archives passed. No release or push. No attached ADB device.
+
+Platform review identified the CI gap. Product review found [obsolete Lite instructions](aosp/README.md). QA independently passed the asset fixtures and debug APK check and flagged a lab ZIP directory sweep, now limited to the two intended lab assets. The initial host suite failed five isolated packaging tests because they lacked the new module and complete fixture set. Updated fixtures and reran all 55 tooling tests successfully. [Regression cases](tools/test_package_assets.py) include duplicate files, unwanted acoustic weights and byte mismatches. Lab and ABI variant behavior remains to be verified on fresh builds. No audio, field accuracy or battery evidence.
+
+## 2026-12-27 · Benchmark privacy
+
+Engineering and product review found that presence-only Gradle properties could include optional audio even when set to false. [System staging](app/build.gradle) now requires literal true and limits early fixtures to the two supported suffixes. Initial check was cached. Forced offline rerun with Dhwani enabled and both data flags false staged 20 baseline files and zero optional files. No connected device. No speech inference or accuracy measurement.
+
+[Android instrumentation guidance](https://developer.android.com/training/testing/instrumented-tests/androidx-test-libraries/runner) reviewed today covers device and emulator testing. Saath uses its own runner. Inspected the local standard test APK separately. Both packaging scripts now run the [benchmark inventory check](tools/package_assets.py) before copying. Standard APK passed, injected fixture and stray file cases failed as expected. All 56 host tests passed. Independent QA repeated nine packaging tests and verified the real standard benchmark APK. No claim of manifest target or DEX authenticity. No evidence of previous disclosure or any new publication.
+
+## 2026-12-28 · Instrumentation target gate
+
+[Android instrumentation reference](https://developer.android.com/guide/topics/manifest/instrumentation-element) checked today identifies the runner and target package for Android instrumentation. Engineering verified the local SDK. The expected apkanalyzer paths were absent, so [packaging](tools/package_assets.py) uses Build Tools 35.0.0 AAPT2 to decode the compiled test manifest. Both packagers require exactly one matching runner, test package and target before copying. CI now checks the standard harness. Product review also corrected [SDK setup](aosp/README.md).
+
+All 59 host tests passed twice, including [variant mismatch tests](tools/test_benchmark_manifest.py). Independent QA confirmed the existing standard test APK passes standard mode and fails Lab mode. Lab acceptance used a synthetic manifest only. Parser formatting is pinned to the tested tool version. No DEX provenance, fresh Lab build, Android execution or speech accuracy claim.
+
+## 2026-12-29 · Paired APK verification
+
+[Android application ID guidance](https://developer.android.com/build/configure-app-module) reviewed today identifies the compiled manifest package as the application ID. [Pair checker](tools/package_assets.py) now inspects both APK manifests before standard or Lab export. Platform and product review confirmed the paths were previously shared. Updated [Lab instructions](V21.md) and packaging together.
+
+Offline Lab app and instrumentation builds succeeded under app/build/lab. Standard APK and harness SHA-256 checks remained unchanged. Both app asset inventories passed. Real APK matrix independently repeated by QA accepted both intended pairs and rejected all six wrong combinations. [Packaging regression tests](tools/test_package_abis.py) include missing manifest and wrong app ID. All 61 host tests passed on retest. No on-device execution, audio evaluation, signing identity check or publication.
+
+## 2026-12-30 · Verify debug APK signatures before copying
+
+Reviewed [Android apksigner documentation](https://developer.android.com/tools/apksigner) and confirmed the certificate field on installed Build Tools 35.0.0. [Pair verification](tools/package_assets.py) now requires successful SDK verification and a single matching SHA-256 certificate digest for both APKs. Product review prompted [documentation](README.md) clarifying identity and revision limits.
+
+Both existing standard and Lab pairs passed. Repacking a temporary copy without a signature failed verification as expected. All 63 tooling tests passed including [simulated differing certificates, missing, ambiguous or malformed records and verifier failure](tools/test_package_abis.py). No real mismatched signing keys were created. No Android runtime or audio tests.
+
+Independent QA verified both real pairs and rejected five malformed or ambiguous mock outputs.
+
+## 2026-12-30 · Source snapshot preflight
+
+Origin main and local HEAD matched before staging. All 63 host tooling tests and four [language asset checksums](tests/lid-assets.sha256) passed. Existing ignore rules exclude the training workspace, Android outputs and exports. This source snapshot does not back up private datasets or all research weights. No new audio or device results.

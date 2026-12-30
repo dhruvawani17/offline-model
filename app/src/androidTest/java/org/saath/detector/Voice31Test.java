@@ -8,7 +8,7 @@ import java.nio.*;
 import java.util.*;
 import ai.onnxruntime.OrtSession;
 
-/** Android parity of the tiled head, with the same frame offsets and silence gate as HindiLite. */
+/** Android parity of Dhwani, with the same frame offsets and silence gate as HindiLite. */
 public final class Voice31Test {
     public static void run(AssetManager assets, AssetManager test, Bundle results)throws Exception{
         String[] files=test.list("voice31");
@@ -16,7 +16,8 @@ public final class Voice31Test {
         Arrays.sort(files);
         Map<String,int[]> counts=new TreeMap<>();
         long start=SystemClock.elapsedRealtime();
-        try(OrtSession net=Detector.openAcoustic(assets,"",1,true)){
+        try(OrtSession net=Detector.openAcoustic(assets,"",1)){
+            if(net==null)throw new IOException("Build with -Pdhwani=true");
             byte[] raw=new byte[256000];
             float[] pcm=new float[128000];
             for(String file:files){

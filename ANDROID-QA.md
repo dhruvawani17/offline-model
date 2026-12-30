@@ -1,5 +1,17 @@
 # Standard Android app release checks
 
+## Offline language ID
+
+Use only the synthetic Hindi float32 fixture produced by `tools/test-clips.sh`. On a dedicated debug emulator with both APKs installed, run from the project root. Require `lid_smoke=passed` and instrumentation code -1. The test exercises the actual APK asset mapping, ranking and silence handling.
+
+```sh
+adb -e shell run-as org.saath.app mkdir -p cache
+adb -e shell -T 'run-as org.saath.app sh -c "cat > cache/lid-test.f32"' < .local-build/speech/hi.pcm
+adb -e shell am instrument -w -e lid_smoke true org.saath.app.test/org.saath.app.OfflineBenchmark
+```
+
+On a physical phone, check an imported synthetic voice note offline. The safety result should appear independently of the language hint. Confirm no automatic language-pack change, no hint for text checks and no new permission prompts. Record peak memory with ASR, latency, long silence and code-switching separately. A correct suggestion on one fixture does not establish language accuracy.
+
 These are device checks, not field accuracy tests. Use the **standard debug APK** only. No uploaded recordings, SIM interception, account access or simulated losses that involve real payments or emergency calls. Record each result as **pass**, **fail** or **not run** with commit, APK digest, phone model, Android API, reported ABI and test date. A host test, emulated result or APK ABI check does not cover a physical handset.
 
 ## Minimum physical-device matrix
@@ -61,7 +73,7 @@ On Android 12 or newer, use a dedicated source/target pair and a fresh test prof
 
 - In the speakerphone test, tap Cancel during model preparation. The badge and timer must not show active capture. Start again and compare the active badge to Android’s microphone indicator where available. Tap Stop immediately and again after several seconds in a separate run. Verify the mic indicator stops, any completed warning remains visible, and the app does not start another recording on return.
 - Repeat by pressing Home, locking the phone, and switching apps mid-check. Saath must not resume capture automatically upon reopening. On a device that restricts microphone access, verify blocked or interrupted capture does not display an active badge or a safe verdict.
-- Use invented local text, a supported consented/synthetic voice note, a silent clip, and a clip longer than the 24-second limit. Check valid shares, cancel and failed file-picking flows, and plain text/audio from the device's built-in share sheet. The result should distinguish unrecognized speech from a meaningful check and explain that audio after the limit was not checked. Do not retain or share sensitive recordings in reports.
+- Use invented local text, a supported consented/synthetic voice note, a silent clip, and a 30-second clip with speech after second 24, and a clip longer than the 120-second file limit. Check valid shares, cancel and failed file-picking flows, and plain text/audio from the device's built-in share sheet. The result should distinguish unrecognized speech from a meaningful check and explain that audio after the limit was not checked. Do not retain or share sensitive recordings in reports.
 
 ## Visual and insets check
 

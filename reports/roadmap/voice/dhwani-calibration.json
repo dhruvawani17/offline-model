@@ -1,0 +1,36 @@
+{
+  "model": "d1c232bf4d7990526804b375c15804c0ee4e9b566478b908c5a57431491b7342",
+  "split": "a5c41ca92ca2c2408b272d8a6e2a2b865c1fe787d1143cdbc2f22986ea15b56e",
+  "threshold": 2.344120502471924,
+  "validation": {
+    "accuracy": 0.875,
+    "fn": 8,
+    "fp": 2,
+    "fpr": 0.05,
+    "groups": {
+      "hi_human": {
+        "flagged": 0,
+        "n": 20,
+        "scored": 20
+      },
+      "hi_tts": {
+        "flagged": 12,
+        "n": 20,
+        "scored": 20
+      },
+      "mix_human": {
+        "flagged": 2,
+        "n": 20,
+        "scored": 20
+      },
+      "mix_tts": {
+        "flagged": 20,
+        "n": 20,
+        "scored": 20
+      }
+    },
+    "recall": 0.8,
+    "tn": 38,
+    "tp": 32
+  }
+}

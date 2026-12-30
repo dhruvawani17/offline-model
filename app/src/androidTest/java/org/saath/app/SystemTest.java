@@ -10,11 +10,14 @@ import org.saath.detector.*;
 
 public final class SystemTest extends Instrumentation {
     private Bundle options;
+    private boolean installed;
     @Override public void onCreate(Bundle args){super.onCreate(args);options=args;start();}
     @Override public void onStart(){
         Bundle metrics=new Bundle();
         int code=Activity.RESULT_CANCELED;
         try{
+            installed=java.util.Arrays.asList(getTargetContext().getAssets().list("dhwani")).contains("best_model.onnx");
+            metrics.putBoolean("voice_model_installed",installed);
             if(!BuildConfig.SYSTEM_PHONE)throw new AssertionError();
             if(options.containsKey("voice31")){
                 Voice31Test.run(getTargetContext().getAssets(),getContext().getAssets(),metrics);
@@ -65,7 +68,7 @@ public final class SystemTest extends Instrumentation {
                         long begin=SystemClock.elapsedRealtime();
                         Detector.Result r=d.analyze(samples,t);
                         Bundle b=new Bundle();
-                        b.putString("clip",name+" total="+(SystemClock.elapsedRealtime()-begin)+" voice="+t.diagnosticNs/1000000+" speech="+t.speechNs/1000000+" intent="+t.intentNs/1000000+" level="+r.finding.level+" voiceSignal="+r.hasSyntheticSignal());
+                        b.putString("clip",name+" total="+(SystemClock.elapsedRealtime()-begin)+" voice="+t.diagnosticNs/1000000+" speech="+t.speechNs/1000000+" intent="+t.intentNs/1000000+" level="+r.finding.level+" voiceState="+VoiceCoverage.state(installed,r.windows)+(r.windows>0?" voiceSignal="+r.hasSyntheticSignal():""));
                         sendStatus(1,b);
                     }
                 }
@@ -104,13 +107,20 @@ public final class SystemTest extends Instrumentation {
                 metrics.putString("risk",r.finding.level.name());
                 metrics.putInt("voice_windows",r.windows);
                 metrics.putFloat("voice_margin",r.medianSpoofMargin);
-                metrics.putBoolean("voice_signal",r.hasSyntheticSignal());
-                if(r.finding.level!=Pressure.Level.WARNING || r.windows==0 || !Float.isFinite(r.medianSpoofMargin))throw new AssertionError();
+                metrics.putString("voice_state",VoiceCoverage.state(installed,r.windows));
+                if(r.windows>0)metrics.putBoolean("voice_signal",r.hasSyntheticSignal());
+                if(r.finding.level!=Pressure.Level.WARNING)throw new AssertionError();
+                if(!VoiceCoverage.speech(installed,r.windows,r.medianSpoofMargin))
+                    throw new AssertionError("Unexpected acoustic coverage");
                 SimMonitor.Verdict v=new SimMonitor.Verdict();
-                if(!v.render(r).startsWith("Possible scam"))throw new AssertionError();
+                String warning=v.render(r);
+                if(!warning.startsWith("Possible scam") || warning.contains("synthetic voice") ||
+                        warning.contains("Voice unscorable") || warning.contains("Voice origin"))
+                    throw new AssertionError("Unexpected call warning");
                 Detector.Result quiet=detector.analyze(new float[8*Detector.RATE]);
                 if(quiet.windows!=0 || !v.render(quiet).startsWith("Possible scam"))throw new AssertionError();
-                metrics.putBoolean("silence_abstention",true);
+                metrics.putString("silence_voice_state",VoiceCoverage.state(installed,quiet.windows));
+                if(installed)metrics.putBoolean("silence_abstention",true);
                 code=Activity.RESULT_OK;
             }
         }catch(Throwable e){metrics.putString("failure",e.toString());}
@@ -143,7 +153,7 @@ public final class SystemTest extends Instrumentation {
                     while(lane.processed<32 && !lane.failed && SystemClock.elapsedRealtime()-start<60000)
                         SystemClock.sleep(10);
                     lane.drain();
-                    if(lane.failed||lane.processed!=32||lane.frames!=2||lane.windows!=1)throw new AssertionError("Coverage "+name+" init="+lane.initMs+" processed="+lane.processed+" failed="+lane.failed);
+                    if(lane.failed||lane.processed!=32||!VoiceCoverage.frames(installed,lane.windows,lane.frames)||lane.windows!=1)throw new AssertionError("Coverage "+name+" init="+lane.initMs+" processed="+lane.processed+" failed="+lane.failed);
                 }
                 runtime[count++]=SystemClock.elapsedRealtime()-start;
                 if(warn[0])warnings++;
@@ -151,7 +161,7 @@ public final class SystemTest extends Instrumentation {
             }
             if(count!=24)throw new AssertionError();
             java.util.Arrays.sort(runtime);
-            metrics.putString(group,"n="+count+" warnings="+warnings+" voice_flags="+positive+" scorable="+scored+
+            metrics.putString(group,"n="+count+" warnings="+warnings+" voice_state="+VoiceCoverage.state(installed,scored)+" voice_flags="+positive+" scorable="+scored+
                 " batch_p50_ms="+(runtime[11]+runtime[12])/2+" batch_p95_ms="+runtime[22]);
             sendStatus(1,new Bundle(metrics));
         }
@@ -184,7 +194,7 @@ public final class SystemTest extends Instrumentation {
                     long elapsed=SystemClock.elapsedRealtime()-start;
                     metrics.putString(id,"cue="+(8000+delay*1000)+" first="+first.get()+" blocks="+lane.processed+"/"+lane.offered+
                         " windows="+lane.windows+" frames="+lane.frames+" init="+lane.initMs+" elapsed="+elapsed+" peakKB="+peak.get());
-                    if(lane.failed||lane.processed!=(20+delay)*4||lane.windows!=4+delay/4||lane.frames!=2*lane.windows)
+                    if(lane.failed||lane.processed!=(20+delay)*4||lane.windows!=4+delay/4||!VoiceCoverage.frames(installed,lane.windows,lane.frames))
                         throw new AssertionError("coverage");
                 }
             }
@@ -277,7 +287,7 @@ public final class SystemTest extends Instrumentation {
                     }
                     Detector.Result result=full.get(40,TimeUnit.SECONDS);
                     metrics.putString(id,"earlyMs="+early[0]+" full="+result.finding.level+" windows="+result.windows);
-                    if(result.windows==0 || (id.endsWith("-0") && early[0]>=0))throw new AssertionError();
+                    if(!VoiceCoverage.speech(installed,result.windows,result.medianSpoofMargin) || (id.endsWith("-0") && early[0]>=0))throw new AssertionError();
                 }
             }
         }

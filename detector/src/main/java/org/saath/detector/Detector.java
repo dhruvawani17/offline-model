@@ -9,7 +9,7 @@ import java.util.*;
 
 /** One instance per worker. No capture, persistence, telemetry or network. */
 public final class Detector implements AutoCloseable {
-    public static final int RATE = 16000, MAX_SAMPLES = 24 * RATE, FRAME = 64600;
+    public static final int RATE = 16000, MAX_SAMPLES = 24 * RATE, FRAME = 48000;
     private final OfflineRecognizer speech;
     private final String selected;
     private final IntentModel intent;
@@ -92,7 +92,6 @@ public final class Detector implements AutoCloseable {
     }
     private Detector(AssetManager assets,String dir,LanguagePack pack,boolean trial,boolean voiceDiagnostic,int padding,int threads,StreamingVad vad) throws Exception {
         this.vad=vad;
-        pipelineVoice=voiceDiagnostic && padding==50;
         selected=pack==null ? "" : pack.language;
         OfflineRecognizerConfig cfg = new OfflineRecognizerConfig();
         OfflineModelConfig model = cfg.getModelConfig();
@@ -113,28 +112,32 @@ public final class Detector implements AutoCloseable {
         model.setNumThreads(threads);
         model.setDebug(false);
         acoustic = voiceDiagnostic ? openAcoustic(assets,dir,Math.min(threads,2)) : null;
+        pipelineVoice=acoustic!=null && padding==50;
         try { intent=new IntentModel(assets,dir,trial); }
         catch(Exception | Error e){if(acoustic!=null)acoustic.close();if(this.vad!=null)this.vad.close();throw e;}
         try { speech = new OfflineRecognizer(pack==null?assets:null,cfg); }
         catch(RuntimeException | Error e) { intent.close();if(acoustic!=null)acoustic.close();if(this.vad!=null)this.vad.close();throw e; }
     }
-    private static OrtSession openAcoustic(AssetManager assets,String dir,int threads) throws IOException,OrtException {
-        return openAcoustic(assets,dir,threads,false);
-    }
-    static OrtSession openAcoustic(AssetManager assets,String dir,int threads,boolean tiled) throws IOException,OrtException {
+    static OrtSession openAcoustic(AssetManager assets,String dir,int threads) throws IOException,OrtException {
         OrtEnvironment environment = OrtEnvironment.getEnvironment();
-        try (OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
-             InputStream stream = assets == null ? new FileInputStream(dir+"aasist.onnx") : assets.open(tiled?"live/voice.onnx":"aasist.onnx")) {
-            if(tiled){
-                opts.setCPUArenaAllocator(false);
-                opts.setMemoryPatternOptimization(false);
-            }
+        try (OrtSession.SessionOptions opts = new OrtSession.SessionOptions()) {
+            opts.setCPUArenaAllocator(false);
+            opts.setMemoryPatternOptimization(false);
             opts.setIntraOpNumThreads(threads);
             opts.setInterOpNumThreads(1);
-            byte[] block = new byte[32768];
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            for(int n; (n=stream.read(block))!=-1;) bytes.write(block,0,n);
-            return environment.createSession(bytes.toByteArray(), opts);
+            opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT);
+            if(assets==null) {
+                File file = new File(System.getProperty("saath.dhwani",dir+"dhwani.onnx"));
+                if(!file.isFile()) return null;
+                return environment.createSession(file.getAbsolutePath(),opts);
+            }
+            // Optional uncompressed debug asset. Never copy the 1.26 GB graph onto the Java heap.
+            if(!Arrays.asList(assets.list("dhwani")).contains("best_model.onnx")) return null;
+            try(android.content.res.AssetFileDescriptor fd=assets.openFd("dhwani/best_model.onnx");
+                FileInputStream in=fd.createInputStream()){
+                return environment.createSession(in.getChannel().map(java.nio.channels.FileChannel.MapMode.READ_ONLY,
+                        fd.getStartOffset(),fd.getLength()),opts);
+            }
         }
     }
     // Only the host profiler supplies a timer. No audio, text or identifiers.
@@ -152,13 +155,30 @@ public final class Detector implements AutoCloseable {
         return closed?Float.NaN:scoreFrame(acoustic,pcm,pos);
     }
     static float scoreFrame(OrtSession acoustic,float[] pcm,int pos)throws OrtException{
-        if(!audible(pcm,pos,FRAME))return Float.NaN;
+        if(acoustic==null || !audible(pcm,pos,FRAME))return Float.NaN;
+        float[] input=normalizeDhwani(pcm,pos);
+        if(input==null)return Float.NaN;
         try(OnnxTensor x=OnnxTensor.createTensor(OrtEnvironment.getEnvironment(),
-                FloatBuffer.wrap(pcm,pos,FRAME).slice(),new long[]{1,FRAME});
-            OrtSession.Result out=acoustic.run(Collections.singletonMap("wav",x))){
+                FloatBuffer.wrap(input),new long[]{1,FRAME});
+            OrtSession.Result out=acoustic.run(Collections.singletonMap(acoustic.getInputNames().iterator().next(),x))){
             float[] logits=((float[][])out.get(0).getValue())[0];
-            return logits[0]-logits[1];
+            return logits[1]-logits[0]; // Dhwani class 1 is synthetic.
+        }finally{Arrays.fill(input,0);}
+    }
+    static float[] normalizeDhwani(float[] pcm,int pos){
+        double sum=0;
+        for(int i=0;i<FRAME;i++)sum+=pcm[pos+i];
+        double mean=sum/FRAME, variance=0;
+        for(int i=0;i<FRAME;i++){
+            double delta=pcm[pos+i]-mean;
+            variance+=delta*delta;
         }
+        variance/=FRAME;
+        if(!(variance>1e-10))return null;
+        double scale=1/Math.sqrt(variance+1e-5);
+        float[] input=new float[FRAME];
+        for(int i=0;i<FRAME;i++)input[i]=(float)((pcm[pos+i]-mean)*scale);
+        return input;
     }
     synchronized Result analyzeWindow(float[] pcm,Timings timings,Float[] prepared) throws OrtException {
         return analyzeWindow(pcm,timings,prepared,false);

@@ -22,22 +22,13 @@ final class ClipCoverage {
         }
     }
 
-    static Result compute(double declaredSeconds, double checkedSeconds, double capSeconds,
-                          boolean capReached, boolean endOfStream) {
-        double checked = Math.max(0d, Math.min(checkedSeconds, Math.max(0d, capSeconds)));
-        double total;
-        boolean truncated;
-        if (declaredSeconds > 0d && Double.isFinite(declaredSeconds)) {
-            total = Math.max(declaredSeconds, checked);
-            truncated = total > checked + TOLERANCE_SECONDS;
-        } else if (capReached && !endOfStream) {
-            // The decoder hit its defensive cap without seeing end-of-stream.
-            total = checked;
-            truncated = true;
-        } else {
-            total = checked;
-            truncated = false;
-        }
-        return new Result(total, checked, truncated);
+    static Result compute(double declaredSeconds, double checkedSeconds, int capSeconds,
+                          int decodedFrames, int sampleRate) {
+        double checked = Math.max(0d, Math.min(checkedSeconds, capSeconds));
+        // A sample beyond the limit proves truncation even in the last codec
+        // buffer and even when the duration tag is absent or understated.
+        boolean discarded = decodedFrames > (long) sampleRate * capSeconds;
+        double total = Double.isFinite(declaredSeconds) ? Math.max(declaredSeconds, checked) : checked;
+        return new Result(total, checked, discarded || total > checked + TOLERANCE_SECONDS);
     }
 }

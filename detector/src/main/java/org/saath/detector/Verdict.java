@@ -535,8 +535,10 @@ public final class Verdict {
         public static String coverageLine(Coverage c) {
             if (c == null) return "";
             if (c.totalSeconds != null && c.checkedSeconds != null && c.partial) {
-                String line = String.format(Locale.ROOT,
-                    "Partial coverage: about %.1f of %.1f seconds was checked.", c.checkedSeconds, c.totalSeconds);
+                String line = c.truncated && c.checkedSeconds >= c.totalSeconds
+                    ? String.format(Locale.ROOT, "Partial coverage: checked about %.1f seconds.", c.checkedSeconds)
+                    : String.format(Locale.ROOT,
+                        "Partial coverage: about %.1f of %.1f seconds was checked.", c.checkedSeconds, c.totalSeconds);
                 if (c.cancelled) line += " The check was cancelled before the end.";
                 if (c.truncated) line += " Remaining audio was not checked.";
                 if (c.droppedWindows > 0) line += " " + c.droppedWindows + " analysis window(s) were dropped.";

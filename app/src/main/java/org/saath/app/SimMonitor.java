@@ -66,11 +66,6 @@ final class SimMonitor {
     }
     static final class Verdict {
         private final CallVerdictLog log=new CallVerdictLog();
-        synchronized String voice(float margin){
-            String voice=!Float.isFinite(margin)?"Voice unscorable":margin>=3?"Experimental synthetic voice signal · unconfirmed":"Voice origin unknown";
-            String base=displayText();
-            return base.isEmpty()?"Checking Hindi and Hinglish locally\n"+voice:base+"\n"+voice;
-        }
         synchronized String live(){
             log.present(org.saath.detector.Verdict.fromRank(2,true,
                 org.saath.detector.Verdict.SourceType.REMOTE_AUDIO,System.currentTimeMillis()));
@@ -81,9 +76,8 @@ final class SimMonitor {
                 org.saath.detector.Verdict.SourceType.REMOTE_AUDIO,null,null,
                 System.currentTimeMillis(),null,null,
                 org.saath.detector.Verdict.Coverage.unknown()));
-            String voice=r.windows==0?"Voice unscorable":r.hasSyntheticSignal()?"Experimental synthetic voice signal · unconfirmed":
-                "Voice origin unknown";
-            return displayText()+"\n"+voice;
+            // Acoustic margins are research diagnostics, never evidence of caller identity.
+            return displayText();
         }
         private String displayText(){
             CallVerdictLog.Display display=log.snapshot();
@@ -115,7 +109,7 @@ final class SimMonitor {
         short[] frame=new short[320];
         Verdict verdict=new Verdict();
         try(HindiLite lite=BuildConfig.LITE_HINDI?new HindiLite(phone.getAssets(),()->post(id,verdict.live()),
-                score->post(id,verdict.voice(score)),()->post(id,"Analysis stopped · audio gap or model failure")):null;
+                ignored -> {},()->post(id,"Analysis stopped · audio gap or model failure")):null;
             LiveLane live=BuildConfig.INCREMENTAL && lite==null?new LiveLane(phone.getAssets(),()->post(id,verdict.live()),
                 ()->post(id,"Hindi preview unavailable · full checks continue")):null;
             Detector engine=lite==null?Detector.forSystemCall(phone.getAssets()):null;

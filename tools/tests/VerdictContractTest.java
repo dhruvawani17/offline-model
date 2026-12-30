@@ -4,6 +4,10 @@ import java.util.*;
 
 public final class VerdictContractTest {
     public static void main(String[] args) {
+        String unknownTail = Verdict.Copy.coverageLine(new Verdict.Coverage(
+            120d,120d,true,true,false,0,null));
+        require(unknownTail.contains("Remaining audio was not checked") && !unknownTail.contains(" of "),
+            "Unknown duration must not look like full coverage");
         stateMappingAndCopy();
         nullableScoresAndTextMapping();
         audioResultMappingAndCoverage();

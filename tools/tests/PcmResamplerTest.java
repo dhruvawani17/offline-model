@@ -6,13 +6,28 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class PcmResamplerTest {
     public static void main(String[] args) throws Exception {
+        checkClipBoundaries();
         sameRateRespectsLimitAndDoesNotMutateInput();
         sameRateChecksCancellationAfterCopy();
         highRateResamplePreservesConstantAndLimitsOutput();
         resamplePreservesPreviouslyUsedFilter();
         resampleChecksCancellationMidLoop();
         interruptedThreadPreservesSignal();
-        System.out.println("PASS: 6 public file PCM lifecycle and parity cases");
+        System.out.println("PASS: PCM lifecycle, parity and file coverage boundaries");
+    }
+
+    private static void checkClipBoundaries() {
+        if (!ClipCoverage.compute(30,120,120,120*16000+1,16000).truncated)
+            throw new AssertionError("Short header concealed discarded audio");
+        if (!ClipCoverage.compute(-1,120,120,120*96000+1,96000).truncated)
+            throw new AssertionError("Last codec buffer concealed discarded audio");
+        if (ClipCoverage.compute(-1,120,120,120*16000,16000).truncated)
+            throw new AssertionError("Exact cap with no extra audio");
+        if (ClipCoverage.compute(30,30,120,30*16000,16000).truncated)
+            throw new AssertionError("Complete 30 second file");
+        ClipCoverage.Result longClip=ClipCoverage.compute(121,120,120,120*16000+1,16000);
+        if (!longClip.truncated || longClip.totalSeconds!=121 || longClip.checkedSeconds!=120)
+            throw new AssertionError("Incorrect 121 second coverage");
     }
 
     private static void sameRateRespectsLimitAndDoesNotMutateInput() throws Exception {

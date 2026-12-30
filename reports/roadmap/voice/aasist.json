@@ -1,0 +1,74 @@
+{
+  "baseline_mib": 40.609375,
+  "bytes": 1615195,
+  "load_ms": 186.27058399943053,
+  "model": "130e536266b7c537f9a13029e1612a9f392fd1cc827783683b6d1c062a3db5e1",
+  "original": {
+    "accuracy": 0.7419354838709677,
+    "fn": 10,
+    "fp": 22,
+    "fpr": 0.36666666666666664,
+    "groups": {
+      "hi_human": {
+        "flagged": 3,
+        "n": 32,
+        "scored": 30
+      },
+      "hi_tts": {
+        "flagged": 22,
+        "n": 32,
+        "scored": 32
+      },
+      "mix_human": {
+        "flagged": 19,
+        "n": 32,
+        "scored": 30
+      },
+      "mix_tts": {
+        "flagged": 32,
+        "n": 32,
+        "scored": 32
+      }
+    },
+    "recall": 0.84375,
+    "tn": 38,
+    "tp": 54
+  },
+  "p50_ms": 287.632728999597,
+  "p95_ms": 359.7877017502924,
+  "peak_mib": 372.921875,
+  "runtime": "1.22.0",
+  "split": "a5c41ca92ca2c2408b272d8a6e2a2b865c1fe787d1143cdbc2f22986ea15b56e",
+  "test": {
+    "accuracy": 0.7016129032258065,
+    "fn": 37,
+    "fp": 0,
+    "fpr": 0.0,
+    "groups": {
+      "hi_human": {
+        "flagged": 0,
+        "n": 32,
+        "scored": 30
+      },
+      "hi_tts": {
+        "flagged": 0,
+        "n": 32,
+        "scored": 32
+      },
+      "mix_human": {
+        "flagged": 0,
+        "n": 32,
+        "scored": 30
+      },
+      "mix_tts": {
+        "flagged": 27,
+        "n": 32,
+        "scored": 32
+      }
+    },
+    "recall": 0.421875,
+    "tn": 60,
+    "tp": 27
+  },
+  "threshold": 14.582267761230469
+}

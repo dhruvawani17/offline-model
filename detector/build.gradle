@@ -10,7 +10,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    androidResources { noCompress += ['onnx'] }
+    androidResources { noCompress += ['onnx']; ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:aasist.onnx' }
 }
 dependencies {
     compileOnly files('../vendor/sherpa.aar')

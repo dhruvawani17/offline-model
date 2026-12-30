@@ -1,6 +1,7 @@
 """Host regression for the real `tools/package.py` entry point."""
 
 from pathlib import Path
+import os
 import struct
 import subprocess
 import sys
@@ -32,6 +33,23 @@ class PackageAbiTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.touch("tools/package.py", (ROOT / "tools/package.py").read_bytes())
         self.touch("tools/package_abis.py", (ROOT / "tools/package_abis.py").read_bytes())
+        from package_assets import CORE, LID
+        self.touch("tools/package_assets.py", (ROOT / "tools/package_assets.py").read_bytes())
+        self.tool = self.root/'build-tools/35.0.0/aapt2'
+        from test_benchmark_manifest import STANDARD
+        stub = """#!/bin/sh
+case "$3" in
+  */app-debug.apk) echo '  E: manifest (line=2)'
+    echo '    A: package="org.saath.app"'
+    exit 0 ;;
+esac
+cat <<'EOF'
+""" + STANDARD + "EOF\n"
+        self.touch('build-tools/35.0.0/aapt2', stub.encode())
+        self.tool.chmod(0o700)
+        self.signer = self.tool.with_name('apksigner')
+        self.signer.write_text("#!/bin/sh\necho 'Signer #1 certificate SHA-256 digest: " + "a"*64 + "'\n")
+        self.signer.chmod(0o700)
         required = (
             "V2-RESULTS.md", "SDK.md", "ml/README.md", "ml/host-tests.tsv",
             "reports/evaluation.json", "reports/model.json", "reports/training.json",
@@ -40,13 +58,18 @@ class PackageAbiTests(unittest.TestCase):
         )
         for file in required:
             self.touch(file, b"fixture")
-        self.touch("detector/src/main/assets/intent.onnx", b"fixture")
-        self.touch("app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk", b"benchmark")
+        for name in CORE.split():
+            self.touch("detector/src/main/assets/"+name, b"fixture")
+        for name in LID.split():
+            self.touch("app/src/main/assets/"+name, b"fixture")
+        self.test_apk = "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+        self.zip(self.test_apk, {"AndroidManifest.xml": b"fixture", "classes.dex": b"fixture"})
         self.zip("detector/build/outputs/aar/detector-release.aar", {
-            "assets/intent.onnx": b"fixture",
+            "assets/"+name: b"fixture" for name in CORE.split()
         })
         self.vendor = {f"jni/{abi}/{SHERPA}": elf(abi) for abi in (ARM64, ARM32)}
-        self.apk = {"assets/intent.onnx": b"fixture"}
+        self.apk = {"assets/"+name: b"fixture" for name in CORE.split()+LID.split()}
+        self.apk["AndroidManifest.xml"] = b"fixture"
         for abi in (ARM64, ARM32):
             self.apk.update({f"lib/{abi}/{lib}": elf(abi) for lib in [SHERPA, *ORT]})
 
@@ -66,7 +89,7 @@ class PackageAbiTests(unittest.TestCase):
         self.zip("app/build/outputs/apk/debug/app-debug.apk", self.apk)
         self.zip("vendor/sherpa.aar", self.vendor)
         return subprocess.run(
-            [sys.executable, "tools/package.py"], cwd=self.root, text=True,
+            [sys.executable, "tools/package.py"], cwd=self.root, text=True, env=dict(os.environ, ANDROID_HOME=str(self.root)),
             capture_output=True, check=False,
         )
 
@@ -75,7 +98,7 @@ class PackageAbiTests(unittest.TestCase):
         self.zip("vendor/sherpa.aar", self.vendor)
         return subprocess.run(
             [sys.executable, "tools/package_abis.py", "test.apk", "vendor/sherpa.aar", "--only-abi", abi],
-            cwd=self.root, text=True, capture_output=True, check=False,
+            cwd=self.root, text=True, env=dict(os.environ, ANDROID_HOME=str(self.root)), capture_output=True, check=False,
         )
 
     def test_explicit_abi_accepts_exact_32_bit_archive(self):
@@ -122,6 +145,49 @@ class PackageAbiTests(unittest.TestCase):
     def test_missing_vendor_jni_rejected(self):
         del self.vendor[f"jni/{ARM32}/{SHERPA}"]
         self.assert_failure(f"Sherpa AAR is missing {ARM32}/{SHERPA}")
+
+    def test_benchmark_payload_rejected_before_export(self):
+        for entry in ("assets/controls30/a.pcm", "base/assets/test", "other.wav", "notes.txt"):
+            with self.subTest(entry=entry):
+                self.zip(self.test_apk, {"AndroidManifest.xml": b"x", "classes.dex": b"x", entry: b"x"})
+                self.assert_failure("Unexpected benchmark APK contents")
+                self.assertFalse((self.root / "out/saath-benchmark.apk").exists())
+
+    def test_signer_mismatch_before_export(self):
+        self.signer.write_text("""#!/bin/sh
+case "$3" in
+  *androidTest.apk) digest=%s ;;
+  *) digest=%s ;;
+esac
+echo "Signer #1 certificate SHA-256 digest: $digest"
+""" % ('a'*64, 'b'*64))
+        self.assert_failure("signing certificates differ")
+        self.assertFalse((self.root / "out/saath-benchmark.apk").exists())
+
+    def test_invalid_verification_before_export(self):
+        valid = self.signer.read_text()
+        for stub, error in [(valid+'exit 1\n','CalledProcessError'),
+                            (valid+valid,'exactly one'), ('#!/bin/sh\n','exactly one'),
+                            (valid.replace('a'*64, 'abc'), 'Invalid debug APK certificate'),
+                            (valid.replace('certificate', 'public key'), 'exactly one')]:
+            with self.subTest(error=error):
+                self.signer.write_text(stub)
+                self.assert_failure(error)
+                self.assertFalse((self.root / "out/saath-benchmark.apk").exists())
+
+    def test_wrong_target_before_copy(self):
+        self.tool.write_text(self.tool.read_text().replace(')="org.saath.app"', ')="org.saath.app.lab"'))
+        self.assert_failure("Unexpected benchmark manifest attribute")
+        self.assertFalse((self.root / "out/saath-benchmark.apk").exists())
+
+    def test_wrong_app_before_copy(self):
+        self.tool.write_text(self.tool.read_text().replace('org.saath.app"', 'org.saath.app.lab"',1))
+        self.assert_failure("Unexpected benchmark manifest attribute")
+        self.assertFalse((self.root / "out/saath-benchmark.apk").exists())
+
+    def test_missing_application_manifest(self):
+        del self.apk["AndroidManifest.xml"]
+        self.assert_failure("Missing or duplicate app manifest")
 
     def test_lab_build_still_rejected(self):
         self.apk["assets/saath21.bin"] = b"lab"

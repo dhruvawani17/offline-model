@@ -1,0 +1,86 @@
+{
+  "head": "3de9336d05293cf3b48c60554145853fd84d5ae1f878c0351020fa7666f35969",
+  "model": "a9b8ba05362a7069e95c490b7fdf73f4122c502a80c11cf04d172a52f9ecfdbf",
+  "groups": {
+    "hi": {
+      "n": 32,
+      "scored": 30,
+      "baseline": 14,
+      "candidate": 0,
+      "added": 0,
+      "removed": 14
+    },
+    "mix": {
+      "n": 32,
+      "scored": 32,
+      "baseline": 26,
+      "candidate": 3,
+      "added": 1,
+      "removed": 24
+    },
+    "maya": {
+      "n": 8,
+      "scored": 8,
+      "baseline": 5,
+      "candidate": 7,
+      "added": 2,
+      "removed": 0
+    },
+    "f5-tts": {
+      "n": 16,
+      "scored": 16,
+      "baseline": 1,
+      "candidate": 1,
+      "added": 1,
+      "removed": 1
+    },
+    "your-tts": {
+      "n": 16,
+      "scored": 16,
+      "baseline": 11,
+      "candidate": 9,
+      "added": 2,
+      "removed": 4
+    },
+    "fish-speech": {
+      "n": 16,
+      "scored": 16,
+      "baseline": 3,
+      "candidate": 1,
+      "added": 0,
+      "removed": 2
+    },
+    "elevenlabs": {
+      "n": 14,
+      "scored": 14,
+      "baseline": 4,
+      "candidate": 9,
+      "added": 6,
+      "removed": 1
+    },
+    "xtts-v1": {
+      "n": 16,
+      "scored": 16,
+      "baseline": 11,
+      "candidate": 14,
+      "added": 4,
+      "removed": 1
+    },
+    "xtts-v2": {
+      "n": 15,
+      "scored": 15,
+      "baseline": 9,
+      "candidate": 9,
+      "added": 4,
+      "removed": 4
+    },
+    "natural": {
+      "n": 16,
+      "scored": 16,
+      "baseline": 4,
+      "candidate": 3,
+      "added": 0,
+      "removed": 1
+    }
+  }
+}

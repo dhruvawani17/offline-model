@@ -157,7 +157,7 @@ public final class CallSession implements AutoCloseable {
                 untrack(prefix);
             }
         }
-        // Start each complete 4.04 s acoustic frame while the rest of the speech arrives.
+        // Start each complete 3 s acoustic frame while the rest of the speech arrives.
         // Same FIFO worker as ASR, so prepared scores are visible before the full window.
         if(detector.pipelineVoice && pending<2){
             while(scheduled<scores.length && size>=Detector.FRAME+scheduled*(Detector.FRAME/2)){

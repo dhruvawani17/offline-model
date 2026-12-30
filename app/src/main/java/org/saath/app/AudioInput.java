@@ -20,7 +20,7 @@ final class AudioInput {
     private AudioInput() {}
     static final int RATE=Detector.RATE;
     /** Defensive cap for a local file. Longer audio is reported as partly unchecked. */
-    static final int MAX_CLIP_SECONDS=120;
+    static final int MAX_CLIP_SECONDS=AudioResultGuidance.CLIP_LIMIT_SECONDS;
     static final int MAX_CLIP_SAMPLES=MAX_CLIP_SECONDS*RATE;
     private static final int MAX_RAW_FLOATS=12_000_000;
     static final class Quality {
@@ -187,7 +187,7 @@ final class AudioInput {
     private static Clip decode(MediaExtractor src,MediaCodec codec,BooleanSupplier stop,double declaredSeconds)
             throws Exception {
         MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
-        boolean done=false,inputEos=false,endOfStream=false,capReached=false;
+        boolean done=false,inputEos=false;
         int rate=0,channels=0,count=0,maxRaw=0;
         float[] raw=null;
         long limit=SystemClock.elapsedRealtime()+120000;
@@ -208,7 +208,6 @@ final class AudioInput {
                 if(out<0) continue;
                 try {
                     boolean end=(info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0;
-                    if(end) endOfStream=true;
                     if(info.size==0) {
                         if(end) done=true;
                         continue;
@@ -236,7 +235,6 @@ final class AudioInput {
                                 Arrays.fill(raw,0);
                                 raw=grown;
                             } else {
-                                capReached=true;
                                 done=true;
                                 break;
                             }
@@ -252,7 +250,7 @@ final class AudioInput {
             float[] speech=PcmResampler.toSpeechRate(raw,count,rate,RATE,MAX_CLIP_SAMPLES,stop);
             double checked=speech.length/(double)RATE;
             ClipCoverage.Result coverage=ClipCoverage.compute(declaredSeconds,checked,
-                MAX_CLIP_SECONDS,capReached,endOfStream);
+                MAX_CLIP_SECONDS,count,rate);
             return new Clip(speech,coverage.totalSeconds,coverage.checkedSeconds,coverage.truncated);
         } finally {
             if(raw!=null) Arrays.fill(raw,0);

@@ -1,23 +1,27 @@
+import java.security.MessageDigest
+
 plugins { id 'com.android.application' }
 def lab = providers.gradleProperty("saath21").getOrElse("false").toBoolean()
 def systemPhone = providers.gradleProperty("saathSystem").getOrElse("false").toBoolean()
 def incremental = systemPhone && providers.gradleProperty("incremental").getOrElse("false").toBoolean()
 def liteHindi = incremental && providers.gradleProperty("liteHindi").getOrElse("false").toBoolean()
-def voice31 = liteHindi && providers.gradleProperty("voice31").getOrElse("false").toBoolean()
-def acousticFile = voice31 ? '../.local-build/ml/v31/voice.onnx' : '../.local-build/voice-lite/voice.onnx'
+def dhwani = providers.gradleProperty("dhwani").getOrElse("false").toBoolean()
+if(dhwani && !systemPhone) throw new GradleException('Dhwani requires the system phone debug build')
 if (systemPhone && lab) throw new GradleException("Build the system phone separately from the Lab")
-def phoneAbis = ['arm64-v8a', 'armeabi-v7a']
+def phoneAbis = dhwani ? ['arm64-v8a'] : ['arm64-v8a', 'armeabi-v7a']
 def selectedAbi = providers.gradleProperty("saathAbi").orNull
 if (selectedAbi != null && !phoneAbis.contains(selectedAbi))
     throw new GradleException("saathAbi must be arm64-v8a or armeabi-v7a")
 if (selectedAbi != null && (systemPhone || lab))
     throw new GradleException("saathAbi is only supported for the standard Saath app")
+if (lab) layout.buildDirectory.set(layout.projectDirectory.dir("build/lab"))
 if (systemPhone) layout.buildDirectory.set(layout.projectDirectory.dir("build/system"))
 // Separate outputs ensure an ABI-specific build cannot overwrite the standard APK.
 if (selectedAbi != null)
     layout.buildDirectory.set(layout.projectDirectory.dir("build/abi/${selectedAbi}"))
 android {
     buildFeatures { buildConfig true }
+    if(dhwani) sourceSets.debug.assets.srcDir(layout.buildDirectory.dir("dhwaniAssets"))
     if(incremental) sourceSets.debug.assets.srcDir(layout.buildDirectory.dir('liveHindi'))
     if (systemPhone) {
         sourceSets.debug.manifest.srcFile 'src/system/AndroidManifest.xml'
@@ -26,7 +30,7 @@ android {
     }
     if (lab) { sourceSets.main.assets.srcDir '../research/assets' }
     namespace 'org.saath.app'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'org.saath.app'
         if(systemPhone) applicationIdSuffix ".system"
@@ -35,7 +39,7 @@ android {
         buildConfigField "boolean", "LITE_HINDI", "false"
         buildConfigField "boolean", "EARLY_TEST", (systemPhone && providers.gradleProperty("earlyTest").getOrElse("false").toBoolean()).toString()
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         if(lab) { applicationIdSuffix ".lab" }
         manifestPlaceholders = [appLabel: systemPhone ? "Saath System" : lab ? "Saath Lab" : "Saath"]
         buildConfigField "boolean", "SAATH_LAB", lab.toString()
@@ -57,13 +61,6 @@ android {
 if(systemPhone) {
     if(incremental) {
         tasks.register('stageLiveHindi', Sync) {
-            if(liteHindi) {
-                from(acousticFile) { into 'live' }
-                doFirst {
-                    if (!file(acousticFile).isFile())
-                        throw new GradleException('Prepare the selected local voice model before building Hindi Lite')
-                }
-            }
             from('../.local-build/ml/streaming/hi-hinglish') {
                 include 'encoder.arm.onnx','tokens.txt','README.md','provenance.json'
                 into 'live'
@@ -73,16 +70,16 @@ if(systemPhone) {
         tasks.configureEach { if(name.contains('Debug')) dependsOn 'stageLiveHindi' }
     }
     tasks.register('stageSystemFixture', Sync) {
-        if (voice31 && project.hasProperty('voice31Test')) {
+        if (dhwani && providers.gradleProperty('voice31Test').orNull == 'true') {
             from('../.local-build/ml/v31/test') { include '*.pcm'; into 'voice31' }
         }
-        if (project.hasProperty('controls30')) {
+        if (providers.gradleProperty('controls30').orNull == 'true') {
             from('../.local-build/ml/v30/controls') { include '*.pcm'; into 'controls30' }
         }
         from('../.local-build/speech') { include 'en.pcm','hi.pcm','safe_english.pcm','safe_hi.pcm' }
         from('../.local-build/ml/v27/suites/voices/pcm') {
             ['Lekha','Aman'].each { voice ->
-                ['kyc','upi','hospital','family'].each { topic -> include "${voice}-${topic}-*.pcm" }
+                ['kyc','upi','hospital','family'].each { topic -> include "${voice}-${topic}-0.pcm", "${voice}-${topic}-1.pcm" }
             }
             into 'early'
         }
@@ -95,4 +92,24 @@ if(systemPhone) {
 dependencies {
     implementation project(':detector')
     implementation files('../vendor/sherpa.aar')
+}
+
+if (dhwani) {
+    def stage = tasks.register('stageDhwani', Sync) {
+        def model = file('../.local-build/ml/dhwani/best_model.onnx')
+        inputs.file(model)
+        from(model) { into 'dhwani' }
+        into layout.buildDirectory.dir('dhwaniAssets')
+        doFirst {
+            def hash = MessageDigest.getInstance('SHA-256')
+            model.withInputStream { stream ->
+                byte[] buffer = new byte[1048576]
+                int n
+                while ((n = stream.read(buffer)) != -1) hash.update(buffer,0,n)
+            }
+            if (hash.digest().encodeHex().toString() != 'd1c232bf4d7990526804b375c15804c0ee4e9b566478b908c5a57431491b7342')
+                throw new GradleException('Unexpected Dhwani model checksum')
+        }
+    }
+    tasks.configureEach { if (name == 'mergeDebugAssets') dependsOn stage }
 }

@@ -12,6 +12,7 @@ import android.text.*;
 import android.view.*;
 import android.widget.*;
 import org.saath.detector.*;
+import ai.saath.lid.SaathLid;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -384,7 +385,7 @@ public final class MainActivity extends Activity {
                     score=textEngine.inspect(s);
                 }
                 Verdict verdict=Verdict.fromText(score,Verdict.SourceType.TEXT,System.currentTimeMillis());
-                runOnUiThread(()->{if(!disposed)show(verdict,null,verdict.coverage,null,null);});
+                runOnUiThread(()->{if(!disposed)show(verdict,null,verdict.coverage,null,null,null);});
             }catch(Exception | LinkageError e){
                 closeTextEngine();
                 fail("The local classifier is unavailable.");
@@ -564,10 +565,27 @@ public final class MainActivity extends Activity {
                 Detector.Result r=outcome.strongest;
                 Verdict.Coverage coverage=outcome.coverage;
                 AudioInput.Quality q=clip.quality;
-                runOnUiThread(()->{if(!disposed)show(verdict,r,coverage,mode,q);});
+                CompletableFuture<String> hint=new CompletableFuture<>();
+                runOnUiThread(()->{if(!disposed)show(verdict,r,coverage,mode,q,hint);});
+                // Publish the safety result first. No audio enters the UI callback.
+                hint.complete(languageHint(clip.samples,r));
             }catch(Exception | LinkageError e){fail("Couldn’t check this audio. Try a local WAV, MP3, M4A, OGG or AAC file with clear speech.");}
             finally {if(clip!=null)Arrays.fill(clip.samples,0);}
         });
+    }
+    private String languageHint(float[] samples, Detector.Result result) {
+        if(disposed || stop || result==null || result.transcript.trim().isEmpty()
+                || !SaathLid.usable(samples)) return null;
+        try(SaathLid lid=LanguageAssets.open(getAssets())){
+            if(disposed || stop)return null;
+            List<SaathLid.Candidate> ranked=lid.rank(samples);
+            if(ranked.isEmpty())return null;
+            String name=Locale.forLanguageTag(ranked.get(0).code).getDisplayLanguage(Locale.ENGLISH);
+            return name.isEmpty()?null:name;
+        }catch(Exception | LinkageError unavailable){
+            // Preserve the transcript, manual language selection and verdict.
+            return null;
+        }
     }
     private static Verdict.SourceType sourceType(SourceMode mode){
         if(mode==null)return Verdict.SourceType.TEXT;
@@ -609,7 +627,8 @@ public final class MainActivity extends Activity {
         return line;
     }
 
-    private void show(Verdict verdict,Detector.Result r,Verdict.Coverage coverage,SourceMode mode,AudioInput.Quality audioQuality){
+    private void show(Verdict verdict,Detector.Result r,Verdict.Coverage coverage,SourceMode mode,AudioInput.Quality audioQuality,
+                      CompletableFuture<String> hint){
         boolean warning=verdict.isWarning();
         boolean caution=verdict.isCaution();
         boolean cut=coverage!=null ? coverage.truncated : verdict.coverage.truncated;
@@ -636,10 +655,20 @@ public final class MainActivity extends Activity {
 
         resultSection("What was checked",22);
         note(Verdict.Copy.sourceLabel(verdict.sourceType));
+        if(hint!=null && r!=null && !r.transcript.trim().isEmpty()){
+            TextView suggestion=text("Checking spoken language on this device…",16,DIM,8,false);
+            hint.thenAcceptAsync(name->{
+                if(disposed)return;
+                suggestion.setText(name==null?"Spoken language unclear. You can select a speech language manually."
+                    :"Possible spoken language: "+name+". Based on up to the last 8 seconds of checked audio. Mixed speech can be misidentified.");
+            },this::runOnUiThread);
+        }
         if(mode==SourceMode.SPEAKERPHONE)
             note("Room echo and background noise can cause missed cues.");
+        if(cut && coverage!=null && coverage.checkedSeconds!=null
+                && coverage.checkedSeconds>=AudioResultGuidance.CLIP_LIMIT_SECONDS)
+            resultCard(AudioResultGuidance.CLIP_LIMIT,16,GOLD,0xfffff3dd,0xffdcc088,10);
         if(r!=null){
-            if(cut)resultCard(AudioResultGuidance.CLIP_LIMIT,16,GOLD,0xfffff3dd,0xffdcc088,10);
             String recovery=AudioResultGuidance.recovery(r.quality);
             if(!recovery.isEmpty())note(recovery);
             if(audioQuality!=null && (audioQuality.clipped() || audioQuality.quiet()))

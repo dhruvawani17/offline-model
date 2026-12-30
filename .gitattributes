@@ -1,0 +1,3 @@
+
+# Preserve checksum-pinned upstream label bytes.
+app/src/main/assets/lid/lid-labels.txt -text whitespace=cr-at-eol

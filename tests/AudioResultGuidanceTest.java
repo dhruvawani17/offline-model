@@ -9,7 +9,9 @@ public final class AudioResultGuidanceTest {
     }
 
     public static void main(String[] args){
-        contains("after "+Detector.MAX_SAMPLES / Detector.RATE+" seconds was not checked",AudioResultGuidance.CLIP_LIMIT);
+        // Files are streamed through multiple windows. The detector's single
+        // inference limit is independent of the two-minute file limit.
+        contains("after 120 seconds was not checked",AudioResultGuidance.CLIP_LIMIT);
         contains("what was said before it",AudioResultGuidance.CLIP_LIMIT);
         contains("wasn't enough audible speech",AudioResultGuidance.recovery(Detector.Quality.INSUFFICIENT_AUDIO));
         contains("couldn't transcribe",AudioResultGuidance.recovery(Detector.Quality.NO_TRANSCRIPT));

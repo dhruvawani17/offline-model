@@ -1,24 +1,21 @@
 """Package separate debug lab builds. Use only whitelisted model artifacts."""
 from pathlib import Path
+from package_assets import verify_assets, verify_pair
 from zipfile import ZipFile,ZIP_DEFLATED
 import hashlib,json,shutil
 root=Path(__file__).resolve().parents[1]
 out=root/'out/v21';out.mkdir(exist_ok=True,parents=True)
 data=root/'.local-build/ml/v21'
-apk=root/'app/build/outputs/apk/debug/app-debug.apk'
-test=root/'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+apk=root/'app/build/lab/outputs/apk/debug/app-debug.apk'
+test=root/'app/build/lab/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
 aar=root/'detector/build/outputs/aar/detector-release.aar'
 assets=root/'detector/src/main/assets'
 def sha(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-with ZipFile(apk) as z, ZipFile(aar) as library:
-    for asset in assets.iterdir():
-        name='assets/'+asset.name
-        for bundle in [z,library]:
-            with bundle.open(name) as f:
-                assert hashlib.file_digest(f,'sha256').hexdigest()==sha(asset)
-    for asset in (root/'research/assets').iterdir():
-        assert z.read('assets/'+asset.name)==asset.read_bytes()
+verify_pair(apk, test, lab=True)
+verify_assets(apk,lab=True)
+verify_assets(aar)
+with ZipFile(apk) as z:
     assert not any(n.endswith(('.pt','.pem','.pcm','.jsonl','.aiff','.csv','.wav')) for n in z.namelist())
 shutil.copyfile(apk,out/'saath-lab-arm64.apk')
 shutil.copyfile(test,out/'saath-lab-benchmark.apk')
@@ -30,7 +27,7 @@ with ZipFile(models,'w',ZIP_DEFLATED,compresslevel=2) as z:
         for f in ('model.onnx','vocab.txt','model.json','head.pt'):z.write(src/f,name+'/'+f)
     for f in ['intent.tsv','intent.onnx','third-party-notices.txt']:z.write(assets/f,'nano/'+f)
     for f in ['voice.onnx','asr21.bin']:z.write(data/f,'experimental/'+f)
-    for f in (root/'research/assets').iterdir():z.write(f,'lab/'+f.name)
+    for name in ('saath21.bin','saath21-notice.txt'):z.write(root/'research/assets'/name,'lab/'+name)
     for f in (root/'ml').iterdir():
         if f.suffix in ('.py','.md','.tsv','.txt'):z.write(f,'ml/'+f.name)
     z.write(root/'vendor/Sherpa-LICENSE','Apache-2.0.txt')
